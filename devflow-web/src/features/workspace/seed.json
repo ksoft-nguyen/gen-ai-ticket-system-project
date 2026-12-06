@@ -1,0 +1,3744 @@
+{
+  "project": "PAY",
+  "role": "Tech Lead",
+  "tickets": [
+    {
+      "id": "INC-1041",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Payment API pods restart after UAT deployment",
+      "requester": "Alex Morgan",
+      "assignee": "Platform Engineering",
+      "priority": "P2",
+      "status": "Waiting Review",
+      "created": "Dec 02, 2026",
+      "description": "Jenkins payment-api/deploy-uat build #482 completed Helm upgrade, but three new payment-api pods repeatedly restart. Application startup logs show a PostgreSQL connection timeout.",
+      "template": "tpl-cicd",
+      "runId": "RUN-482",
+      "tags": ["Kubernetes", "Jenkins", "PostgreSQL", "UAT"],
+      "service": "payment-api",
+      "component": "payment-api",
+      "environment": "UAT / eu-west-2",
+      "impact": "UAT release validation blocked; checkout regression testing cannot continue.",
+      "urgency": "High",
+      "affected": "6 QA and backend engineers",
+      "firstSeen": "2026-12-02 09:14 UTC",
+      "slaDue": "2026-12-02 17:14 UTC",
+      "sourceRef": "Jenkins payment-api/deploy-uat #482",
+      "version": "2.18.0-rc.4",
+      "expected": "New deployment becomes Ready within 5 minutes and /health/ready returns HTTP 200.",
+      "actual": "New pods show CrashLoopBackOff after a successful Helm upgrade. Readiness probes do not pass.",
+      "reproduction": [
+        "Open Jenkins job payment-api/deploy-uat build #482.",
+        "Inspect the deploy stage; Helm reports upgrade success.",
+        "Run kubectl get pods -n payments-uat and inspect restarting payment-api pods.",
+        "Check sanitized application startup log and compare DB_HOST secret reference with prior release."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1041-01",
+          "title": "Jenkins #482 deploy stage",
+          "kind": "Pipeline log",
+          "excerpt": "[09:14:30] helm upgrade payment-api ... status: deployed\n[09:15:52] kubectl rollout status ... timed out waiting for the condition",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1041-02",
+          "title": "Kubernetes container restart",
+          "kind": "Pod event",
+          "excerpt": "Warning BackOff restarting failed container payment-api; restartCount=6",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1041-03",
+          "title": "Sanitised startup exception",
+          "kind": "Application log",
+          "excerpt": "SequelizeConnectionError: connect ETIMEDOUT 10.23.18.42:5432",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1041-04",
+          "title": "Release change comparison",
+          "kind": "Configuration diff",
+          "excerpt": "Changed database endpoint secret reference in chart values; value withheld pending authorised verification",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "CI/CD deployment incident / runtime configuration",
+        "hypotheses": [
+          "Incorrect database endpoint reference in the new Helm chart may explain the timeout.",
+          "Security group or NetworkPolicy could also block access; connection timeout alone does not prove which."
+        ],
+        "risks": [
+          "UAT regression plan is delayed.",
+          "Retrying the deployment without validation could conceal configuration drift."
+        ],
+        "nextActions": [
+          "Verify endpoint and DNS from an approved troubleshooting pod.",
+          "Compare the deployed secret reference to the last successful release.",
+          "Confirm database reachability with Platform Engineering.",
+          "Prepare a reviewed rollback plan if connectivity cannot be restored."
+        ],
+        "missing": [
+          "Verified network reachability test",
+          "Database endpoint ownership confirmation"
+        ]
+      },
+      "acceptance": [
+        "Identify the failing deployment stage and pods.",
+        "Support each root-cause hypothesis with cited evidence.",
+        "Document a safe mitigation and rollback plan.",
+        "Tech Lead approves the action draft before any Jira write or environment change."
+      ],
+      "related": ["INC-1033", "KB-014"],
+      "timeline": [
+        {
+          "time": "2026-12-02 09:14 UTC",
+          "actor": "Jenkins",
+          "event": "Deploy stage completed",
+          "details": "Helm upgrade returned success."
+        },
+        {
+          "time": "2026-12-02 09:18 UTC",
+          "actor": "Alex Morgan",
+          "event": "Ticket created",
+          "details": "Reported failing readiness and attached sanitised logs."
+        },
+        {
+          "time": "2026-12-02 09:20 UTC",
+          "actor": "AI Triage Worker",
+          "event": "Classification proposed",
+          "details": "Deployment incident, P2 recommended subject to policy."
+        },
+        {
+          "time": "2026-12-02 09:24 UTC",
+          "actor": "Workflow Worker",
+          "event": "Evidence package generated",
+          "details": "Input.md and Output.md ready for Tech Lead review."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 02, 2026",
+        "Assigned to Platform Engineering"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "REQ-1042",
+      "project": "PAY",
+      "type": "APPLICATION_ACCESS",
+      "title": "Read access to payments-service repository for new backend engineer",
+      "requester": "Maya Patel",
+      "assignee": "Identity & Access",
+      "priority": "P3",
+      "status": "Pending Approval",
+      "created": "Dec 03, 2026",
+      "description": "Please grant read-only access to the private payments-service Git repository for onboarding and UAT defect investigation. Access is requested for 30 days.",
+      "template": "tpl-access",
+      "runId": "RUN-483",
+      "tags": ["GitHub", "Least privilege", "Onboarding"],
+      "service": "GitHub Enterprise / payments-service",
+      "component": "GitHub Enterprise / payments-service",
+      "environment": "Corporate / Non-production",
+      "impact": "New joiner cannot review the code needed for assigned UAT defect investigation.",
+      "urgency": "Medium",
+      "affected": "1 backend engineer",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Read-only repository access is granted following owner and manager approval; expiry is recorded.",
+      "actual": "User has no repository membership; GitHub returns 404 for private repository.",
+      "reproduction": [
+        "Login using corporate SSO.",
+        "Open the approved repository URL.",
+        "Observe the repository is not visible to the requester."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1042-01",
+          "title": "Onboarding ticket approval",
+          "kind": "HR/Manager request",
+          "excerpt": "Manager: Dana Fox; scope: repository read; access duration: 30 days; request requires owner approval.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1042-02",
+          "title": "Access inventory",
+          "kind": "Permission snapshot",
+          "excerpt": "Current entitlement: none. Requested role: read; no write or admin privileges.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Engineering tool access request",
+        "hypotheses": [
+          "The requester has no entitlement; policy review is necessary before a grant."
+        ],
+        "risks": [
+          "Overprivileged access if write/admin role is selected.",
+          "Access may persist beyond the requested period if expiry is not enforced."
+        ],
+        "nextActions": [
+          "Verify manager and repository owner approval.",
+          "Limit scope to read-only and 30-day duration.",
+          "Simulate entitlement grant after approval; verify effective access."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Approver identity is validated and distinct from requester.",
+        "Role is read-only and expiry is recorded.",
+        "Any payload change invalidates the existing approval.",
+        "Only one simulated grant record is created."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "2026-12-03 10:03 UTC",
+          "actor": "Maya Patel",
+          "event": "Access requested",
+          "details": "Read-only scope for 30 days."
+        },
+        {
+          "time": "2026-12-03 10:07 UTC",
+          "actor": "IAM Policy Worker",
+          "event": "Policy validated",
+          "details": "Eligibility confirmed; awaiting owner approval."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 03, 2026",
+        "Assigned to Identity & Access"
+      ],
+      "approval": {
+        "status": "Pending",
+        "owner": "Repository Owner + IAM",
+        "reason": "Sensitive repository access"
+      }
+    },
+    {
+      "id": "REQ-1043",
+      "project": "PAY",
+      "type": "DEVICE_PROVISIONING",
+      "title": "Android 14 device loan for payment regression tests",
+      "requester": "Sophie Turner",
+      "assignee": "Engineering Asset Desk",
+      "priority": "P4",
+      "status": "Open",
+      "created": "Dec 03, 2026",
+      "description": "QA needs a Pixel-class Android 14 device for 10 working days to validate 3-D Secure redirects and the wallet handoff during regression testing.",
+      "template": "tpl-device",
+      "runId": null,
+      "tags": ["QA", "Android 14", "Test Device"],
+      "service": "Mobile QA Lab",
+      "component": "Mobile QA Lab",
+      "environment": "QA Device Pool / London",
+      "impact": "Android-specific checkout test coverage is incomplete until a device is available.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Appropriate Android 14 device is reserved, approved, allocated, and returned after loan end.",
+      "actual": "No dedicated Android 14 physical test handset assigned to the test suite.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1043-01",
+          "title": "Regression test matrix",
+          "kind": "QA plan",
+          "excerpt": "MOBILE-PAY-REG-27: Android 14 physical device required for wallet handoff and 3DS redirect.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1043-02",
+          "title": "Asset inventory snapshot",
+          "kind": "Asset registry",
+          "excerpt": "Android 14 test device: 2 available, 1 reserved; serial numbers redacted.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Engineering device provisioning",
+        "hypotheses": [
+          "Inventory appears available but must be rechecked at allocation."
+        ],
+        "risks": ["Asset may be reassigned before approval."],
+        "nextActions": [
+          "Validate loan window and project cost centre.",
+          "Request approval from QA manager.",
+          "Simulate asset allocation and handover."
+        ],
+        "missing": ["Confirmed return date"]
+      },
+      "acceptance": [
+        "Requested OS and test purpose are recorded.",
+        "Inventory is checked at allocation time.",
+        "Manager approval is recorded before simulated assignment."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 03, 2026",
+          "actor": "Sophie Turner",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 03, 2026",
+        "Assigned to Engineering Asset Desk"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-1039",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Maven release build fails when artifact mirror returns HTTP 503",
+      "requester": "Oliver Reed",
+      "assignee": "Build Engineering",
+      "priority": "P3",
+      "status": "Resolved",
+      "created": "Nov 30, 2026",
+      "description": "Maven dependency resolution stopped at internal artifact proxy during nightly build, returned HTTP 503; a retry later completed successfully.",
+      "template": "tpl-triage",
+      "runId": null,
+      "tags": ["Maven", "Artifact Proxy", "Build"],
+      "service": "payments-billing-service",
+      "component": "payments-billing-service",
+      "environment": "Jenkins / Build",
+      "impact": "Nightly build failed; no production impact.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Nov 30, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Maven resolves approved dependencies from the configured proxy.",
+      "actual": "Artifact mirror returned HTTP 503 for a known dependency.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1039-01",
+          "title": "Build log #469",
+          "kind": "Jenkins console",
+          "excerpt": "Could not transfer artifact ... status: 503 Service Unavailable",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1039-02",
+          "title": "Mirror health check",
+          "kind": "Monitoring",
+          "excerpt": "Artifact proxy experienced a brief 503 response window and recovered.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Build infrastructure incident",
+        "hypotheses": [
+          "Transient artifact mirror unavailability corroborated by proxy health data."
+        ],
+        "risks": ["Repeated failures if proxy capacity remains constrained."],
+        "nextActions": [
+          "Monitor mirror availability.",
+          "Confirm a successful repeat build."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Next successful build is documented.",
+        "Incident is closed with a verified resolution."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "2026-11-30 06:12 UTC",
+          "actor": "Jenkins",
+          "event": "Build failed",
+          "details": "Artifact mirror returned HTTP 503."
+        },
+        {
+          "time": "2026-11-30 06:35 UTC",
+          "actor": "Build Engineering",
+          "event": "Validated recovery",
+          "details": "Retry build completed successfully."
+        },
+        {
+          "time": "2026-11-30 07:00 UTC",
+          "actor": "Support Lead",
+          "event": "Resolved",
+          "details": "Transient upstream failure; monitoring follow-up scheduled."
+        }
+      ],
+      "events": [
+        "Ticket created — Nov 30, 2026",
+        "Assigned to Build Engineering"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-1044",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Frontend CI fails with npm peer dependency conflict",
+      "requester": "Ethan Brooks",
+      "assignee": "Frontend Platform",
+      "priority": "P3",
+      "status": "In Progress",
+      "created": "Dec 03, 2026",
+      "description": "Checkout web pipeline fails at npm ci after a dependency update; ERESOLVE reports incompatible peer version between React test packages.",
+      "template": "tpl-cicd",
+      "runId": null,
+      "tags": ["npm", "Jenkins", "Frontend"],
+      "service": "checkout-web",
+      "component": "checkout-web",
+      "environment": "CI / Build",
+      "impact": "Pull requests cannot complete required validation until lockfile compatibility is restored.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "npm ci installs precisely the lockfile dependencies and unit tests run.",
+      "actual": "npm ERR! ERESOLVE unable to resolve dependency tree; CI exits 1.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1044-01",
+          "title": "Jenkins checkout-web #511",
+          "kind": "Pipeline log",
+          "excerpt": "npm ERR! ERESOLVE unable to resolve dependency tree\nFound: react@18.x; peer react@^17 requested by legacy test adapter",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1044-02",
+          "title": "Package lockfile diff",
+          "kind": "Source diff",
+          "excerpt": "PR #884 upgrades test renderer while package-lock retains legacy peer requirement.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "CI dependency compatibility incident",
+        "hypotheses": [
+          "Peer dependency mismatch was introduced in pull request #884."
+        ],
+        "risks": ["Bypassing peer checks would hide compatibility issues."],
+        "nextActions": [
+          "Verify supported test adapter versions.",
+          "Update package and lockfile deliberately.",
+          "Run clean CI build and regression tests."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Build passes from clean lockfile install.",
+        "No use of --force in baseline fix.",
+        "Code review confirms dependency compatibility."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 03, 2026",
+          "actor": "Ethan Brooks",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 03, 2026",
+        "Assigned to Frontend Platform"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "DEF-1045",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Duplicate payment status webhook after message retry",
+      "requester": "Harper Scott",
+      "assignee": "Payment Backend",
+      "priority": "P2",
+      "status": "Waiting Review",
+      "created": "Dec 04, 2026",
+      "description": "UAT message retry resulted in two notification records for the same order transition when the consumer was restarted.",
+      "template": "tpl-defect",
+      "runId": "RUN-485",
+      "tags": ["RabbitMQ", "Idempotency", "Backend"],
+      "service": "payment-event-consumer",
+      "component": "payment-event-consumer",
+      "environment": "UAT / eu-west-2",
+      "impact": "Customer communication simulation contains duplicate events; integration test blocked.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "An event identified by idempotency key is applied exactly once.",
+      "actual": "Two notification rows were observed for the same event key after retry.",
+      "reproduction": [
+        "Publish a test payment-status event with key evt-uat-827.",
+        "Restart the consumer before broker acknowledgement.",
+        "Allow message redelivery.",
+        "Inspect notification records for event key."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1045-01",
+          "title": "Consumer log",
+          "kind": "Application log",
+          "excerpt": "Processing eventId=evt-uat-827 attempt=2; publish notification accepted",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1045-02",
+          "title": "Sanitised DB output",
+          "kind": "Query result",
+          "excerpt": "SELECT event_key,count(*) FROM notifications ... → evt-uat-827 | 2",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Idempotency defect",
+        "hypotheses": [
+          "Side-effect committed before duplicate detection/acknowledgement, likely causing repeated effect."
+        ],
+        "risks": [
+          "Possible duplicate notifications in production if same execution path exists."
+        ],
+        "nextActions": [
+          "Review unique constraint on event_key.",
+          "Persist processing state and side effect atomically.",
+          "Add redelivery regression test."
+        ],
+        "missing": [
+          "Confirm whether duplicate arose from broker redelivery or application-level replay"
+        ]
+      },
+      "acceptance": [
+        "Exactly one notification created on replay.",
+        "Consumer can recover from crash without duplicate side effect.",
+        "Add integration test with broker redelivery."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Harper Scott",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Payment Backend"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-1046",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Grafana dashboard shows no checkout latency metrics",
+      "requester": "Charlotte Evans",
+      "assignee": "Observability",
+      "priority": "P3",
+      "status": "Open",
+      "created": "Dec 04, 2026",
+      "description": "The checkout UAT dashboard returned No Data after metric label changes in the November exporter update.",
+      "template": "tpl-triage",
+      "runId": null,
+      "tags": ["Grafana", "Metrics", "UAT"],
+      "service": "checkout-observability",
+      "component": "checkout-observability",
+      "environment": "UAT / Metrics",
+      "impact": "QA and SRE cannot check latency trends for UAT sign-off.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Request duration panels display the last 24 hours of latency.",
+      "actual": "Grafana panel shows No Data for the updated service label.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1046-01",
+          "title": "PromQL panel query",
+          "kind": "Dashboard definition",
+          "excerpt": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{service=\"checkout-api\"}[5m])) by (le))",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1046-02",
+          "title": "Exporter labels",
+          "kind": "Sanitised metrics",
+          "excerpt": "New label service_name=\"checkout-api\"; legacy label service removed.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Observability integration incident",
+        "hypotheses": ["Grafana selector still uses old label key."],
+        "risks": ["Monitoring visibility gap can delay incident detection."],
+        "nextActions": [
+          "Confirm new exporter labels.",
+          "Update dashboard query in reviewed PR.",
+          "Check time range and metric availability."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "P95 panel displays valid UAT samples.",
+        "Panel change reviewed and deployed."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Charlotte Evans",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": ["Ticket created — Dec 04, 2026", "Assigned to Observability"],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "REQ-1047",
+      "project": "PAY",
+      "type": "APPLICATION_ACCESS",
+      "title": "Temporary read-only Grafana access for QA release sign-off",
+      "requester": "Noah Wilson",
+      "assignee": "Identity & Access",
+      "priority": "P3",
+      "status": "Pending Approval",
+      "created": "Dec 04, 2026",
+      "description": "QA lead requests Viewer role for Payments UAT Grafana folder for a two-week release sign-off window.",
+      "template": "tpl-access",
+      "runId": "RUN-486",
+      "tags": ["Grafana", "Access", "QA"],
+      "service": "Grafana / payments-uat",
+      "component": "Grafana / payments-uat",
+      "environment": "UAT / Observability",
+      "impact": "QA cannot directly confirm dashboards required for release sign-off.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Only Viewer role on Payments UAT folder granted for 14 days.",
+      "actual": "Requester sees Access denied when viewing the project folder.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1047-01",
+          "title": "Access request scope",
+          "kind": "Service request",
+          "excerpt": "Target folder: Payments UAT; Viewer role; expiry 2026-12-18; business sponsor QA Lead.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Temporary monitoring access",
+        "hypotheses": ["Requested user is not in the viewer group."],
+        "risks": ["Scope must not include production dashboards."],
+        "nextActions": [
+          "Validate owner approval and expiry.",
+          "Apply least-privilege role in simulated environment."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Only named UAT folder is accessible.",
+        "Access expires after 14 days.",
+        "Grant executed after approved payload is locked."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Noah Wilson",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Identity & Access"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "CHG-1048",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Production checkout API release 2.18.0 change review",
+      "requester": "James Carter",
+      "assignee": "Release Engineering",
+      "priority": "P2",
+      "status": "Pending Approval",
+      "created": "Dec 04, 2026",
+      "description": "Proposed staged deployment to production for checkout API v2.18.0 with a 20-minute monitoring window and rollback to v2.17.8.",
+      "template": "tpl-release",
+      "runId": "RUN-487",
+      "tags": ["Release", "Production", "CAB"],
+      "service": "checkout-api",
+      "component": "checkout-api",
+      "environment": "Production / eu-west-2",
+      "impact": "Planned release changes payment confirmation behavior; risk controls required.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Change is approved, simulated deployment completed and monitored with rollback ready.",
+      "actual": "Production deployment not started; awaiting release readiness sign-offs.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1048-01",
+          "title": "Release notes",
+          "kind": "Release plan",
+          "excerpt": "v2.18.0 includes checkout retry handling and latency instrumentation.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1048-02",
+          "title": "UAT test report",
+          "kind": "QA report",
+          "excerpt": "175/178 cases passed; 3 flaky cases require classification.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1048-03",
+          "title": "Rollback procedure",
+          "kind": "Runbook",
+          "excerpt": "Rollback target v2.17.8; smoke tests and rollback triggers documented.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Production release change",
+        "hypotheses": ["Release risk requires explicit QA and CAB decisions."],
+        "risks": [
+          "Three unresolved flaky test cases could affect sign-off.",
+          "Insufficient monitoring would delay rollback."
+        ],
+        "nextActions": [
+          "Classify flaky test cases.",
+          "Confirm deployment window and rollback owner.",
+          "Obtain QA and authorised change approval."
+        ],
+        "missing": ["QA disposition for 3 flaky tests"]
+      },
+      "acceptance": [
+        "All required approvals stored.",
+        "Rollback conditions and owner accepted.",
+        "No production deployment without separate authorisation."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "James Carter",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Release Engineering"
+      ],
+      "approval": {
+        "status": "Pending",
+        "owner": "Release Manager / Change Approver",
+        "reason": "Production change control"
+      }
+    },
+    {
+      "id": "DEF-1049",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "3-D Secure return URL loses cart session on Safari",
+      "requester": "Olivia Chen",
+      "assignee": "Checkout Frontend",
+      "priority": "P2",
+      "status": "In Progress",
+      "created": "Dec 04, 2026",
+      "description": "Safari 17 returns from 3-D Secure bank challenge and redirects to a new cart session; order remains unpaid while browser displays an empty basket.",
+      "template": "tpl-defect",
+      "runId": null,
+      "tags": ["Safari", "3DS", "Checkout"],
+      "service": "checkout-web",
+      "component": "checkout-web",
+      "environment": "UAT / Browser",
+      "impact": "Safari checkout regression cannot pass for 3DS payment scenarios.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "After 3DS challenge, user returns to the same checkout session with payment status maintained.",
+      "actual": "Redirect completes but original session cookie is not present in return request.",
+      "reproduction": [
+        "Start checkout in Safari 17 with an active cart.",
+        "Choose 3DS test card and complete challenge.",
+        "Return to checkout application.",
+        "Observe empty basket and unmatched session identifier."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1049-01",
+          "title": "HAR summary",
+          "kind": "Browser network",
+          "excerpt": "Return GET /payments/3ds/callback has no session cookie; SameSite attribute differs by environment.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1049-02",
+          "title": "Test case PAY-E2E-117",
+          "kind": "QA run",
+          "excerpt": "Expected status confirmation; actual cart reset and session mismatch.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Browser session regression",
+        "hypotheses": [
+          "Cookie SameSite/secure policy mismatch in the callback path is suspected."
+        ],
+        "risks": [
+          "Potential production payment dropout if same configuration applies."
+        ],
+        "nextActions": [
+          "Compare cookie settings and callback origin across environments.",
+          "Reproduce with isolated Safari profile.",
+          "Add cross-site redirect test coverage."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Safari 17 flow preserves checkout session.",
+        "Security review validates cookie changes.",
+        "3DS regression suite passes."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Olivia Chen",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Checkout Frontend"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "REQ-1050",
+      "project": "PAY",
+      "type": "DEVICE_PROVISIONING",
+      "title": "MacBook replacement for mobile automation engineer",
+      "requester": "Daniel Price",
+      "assignee": "Engineering Asset Desk",
+      "priority": "P4",
+      "status": "Pending Approval",
+      "created": "Dec 01, 2026",
+      "description": "A QA automation laptop has a failed battery and unreliable USB connectivity. Request a replacement suitable for iOS Simulator and Appium development.",
+      "template": "tpl-device",
+      "runId": "RUN-488",
+      "tags": ["Laptop", "QA", "Replacement"],
+      "service": "Engineering Hardware",
+      "component": "Engineering Hardware",
+      "environment": "Office / London",
+      "impact": "Mobile regression runs are unreliable on current laptop.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 01, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Approved replacement hardware is assigned and old asset return recorded.",
+      "actual": "Current device shuts down during extended iOS Simulator jobs.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1050-01",
+          "title": "Asset health report",
+          "kind": "Device diagnostics",
+          "excerpt": "Battery service recommended; USB interface disconnects under load.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1050-02",
+          "title": "Existing asset record",
+          "kind": "Asset registry",
+          "excerpt": "Existing assigned laptop: asset LAB-2084; replacement eligibility check required.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Engineering hardware replacement",
+        "hypotheses": ["Existing asset is unfit for required test workloads."],
+        "risks": [
+          "Replacement model must support required simulator versions."
+        ],
+        "nextActions": [
+          "Confirm specification and budget.",
+          "Approve replacement and collection."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Device meets Xcode and simulator requirements.",
+        "Old asset returned and handover recorded."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 01, 2026",
+          "actor": "Daniel Price",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 01, 2026",
+        "Assigned to Engineering Asset Desk"
+      ],
+      "approval": {
+        "status": "Pending",
+        "owner": "Engineering Manager",
+        "reason": "Asset replacement"
+      }
+    },
+    {
+      "id": "INC-1051",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Playwright checkout tests intermittently time out in CI",
+      "requester": "Amelia Ross",
+      "assignee": "Quality Engineering",
+      "priority": "P3",
+      "status": "In Progress",
+      "created": "Dec 04, 2026",
+      "description": "Checkout UI E2E suite intermittently fails waiting for the final receipt element on shared CI workers although local runs pass.",
+      "template": "tpl-cicd",
+      "runId": null,
+      "tags": ["Playwright", "CI", "Flaky"],
+      "service": "checkout-e2e-tests",
+      "component": "checkout-e2e-tests",
+      "environment": "CI / Jenkins",
+      "impact": "Unreliable tests delay pull request merges.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Receipt element appears and tests are deterministic on clean CI workers.",
+      "actual": "Timeout 30000ms exceeded waiting for locator getByTestId(\"receipt-number\").",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1051-01",
+          "title": "Playwright trace",
+          "kind": "Test trace",
+          "excerpt": "Timed out after 30000ms waiting for receipt-number; network response took 33.2s in failing run.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-1051-02",
+          "title": "CI worker resource metric",
+          "kind": "Metrics",
+          "excerpt": "High CPU contention observed on shared runner during failing windows.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Intermittent E2E test failure",
+        "hypotheses": [
+          "Slower backend response or runner contention; correlation requires verification."
+        ],
+        "risks": ["Simply raising timeout may hide a performance regression."],
+        "nextActions": [
+          "Inspect trace network timing.",
+          "Compare runner CPU and backend latency.",
+          "Re-run on isolated runner."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Root cause documented with evidence.",
+        "CI flakiness reproduced or eliminated.",
+        "Fix includes repeatability regression test."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Amelia Ross",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Quality Engineering"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-1052",
+      "project": "PAY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Feature flag mismatch between UAT and production",
+      "requester": "Liam Harris",
+      "assignee": "Platform Engineering",
+      "priority": "P3",
+      "status": "Open",
+      "created": "Dec 03, 2026",
+      "description": "UAT enables new retry behaviour while production has the old feature flag, causing release readiness checklist mismatch.",
+      "template": "tpl-environment",
+      "runId": null,
+      "tags": ["Feature flags", "Configuration"],
+      "service": "payment-feature-flags",
+      "component": "payment-feature-flags",
+      "environment": "UAT / Production",
+      "impact": "Release team cannot confidently compare UAT and production behaviour.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Differences are documented and approved before the release.",
+      "actual": "retry_v2=true in UAT and false in production, without approved change record.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-1052-01",
+          "title": "Sanitised configuration comparison",
+          "kind": "Config report",
+          "excerpt": "UAT retry_v2=true; PROD retry_v2=false; no secret values included.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Environment configuration drift",
+        "hypotheses": [
+          "Flag divergence may be intentional; change history requires confirmation."
+        ],
+        "risks": [
+          "Unexpected rollback behaviour if flag is changed without a plan."
+        ],
+        "nextActions": [
+          "Check signed feature rollout plan.",
+          "Confirm intended target state with product owner."
+        ],
+        "missing": ["Approved feature rollout decision"]
+      },
+      "acceptance": [
+        "Intended state and owner are documented.",
+        "No live configuration mutation before approval."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 03, 2026",
+          "actor": "Liam Harris",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 03, 2026",
+        "Assigned to Platform Engineering"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-2091",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "API gateway returns intermittent HTTP 502 during UAT smoke tests",
+      "requester": "Henry Blake",
+      "assignee": "API Platform",
+      "priority": "P2",
+      "status": "Waiting Review",
+      "created": "Dec 02, 2026",
+      "description": "The civic-services API intermittently returns HTTP 502 from ingress during UAT smoke tests after a new rollout.",
+      "template": "tpl-triage",
+      "runId": "RUN-2091",
+      "tags": ["Ingress", "502", "UAT"],
+      "service": "civic-services-api",
+      "component": "civic-services-api",
+      "environment": "UAT / eu-west-2",
+      "impact": "UAT acceptance tests fail for service request submissions.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 02, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "POST /service-requests returns HTTP 201 within 2 seconds.",
+      "actual": "Gateway returns HTTP 502 for ~15% of traffic after rollout.",
+      "reproduction": [
+        "Send 20 authenticated requests to the UAT service-request endpoint.",
+        "Record response status and request IDs.",
+        "Check ingress upstream status and application readiness."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2091-01",
+          "title": "Ingress access log",
+          "kind": "Gateway log",
+          "excerpt": "upstream_status=502 upstream_response_time=- request_id=redacted",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2091-02",
+          "title": "Kubernetes readiness",
+          "kind": "Pod status",
+          "excerpt": "1 of 3 pods not Ready during the failing sample window.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Gateway/upstream availability incident",
+        "hypotheses": [
+          "Ingress may route during readiness transitions; requires validation.",
+          "Backend startup failure could produce intermittent no-upstream responses."
+        ],
+        "risks": [
+          "Repeated UAT failures can invalidate the current release acceptance run."
+        ],
+        "nextActions": [
+          "Inspect pod readiness, endpoint slices and ingress backend mapping.",
+          "Correlate 502 timestamps to new pod startup."
+        ],
+        "missing": ["Ingress/backend correlation IDs"]
+      },
+      "acceptance": [
+        "Evidence identifies affected upstream.",
+        "Mitigation does not bypass readiness gate.",
+        "Support ownership is confirmed."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 02, 2026",
+          "actor": "Henry Blake",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": ["Ticket created — Dec 02, 2026", "Assigned to API Platform"],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "REQ-2092",
+      "project": "CITY",
+      "type": "APPLICATION_ACCESS",
+      "title": "Read-only logs access for acceptance-test analysts",
+      "requester": "Emily Foster",
+      "assignee": "Identity & Access",
+      "priority": "P3",
+      "status": "Pending Approval",
+      "created": "Dec 03, 2026",
+      "description": "Business acceptance testers need scoped read-only access to UAT service logs for defect validation until December 20.",
+      "template": "tpl-access",
+      "runId": "RUN-2092",
+      "tags": ["Access", "Logs", "UAT"],
+      "service": "OpenSearch / civic-uat",
+      "component": "OpenSearch / civic-uat",
+      "environment": "UAT / Logging",
+      "impact": "Analysts cannot verify failure correlation IDs for open defects.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Approved UAT-only readonly index privileges, expiring December 20.",
+      "actual": "Users are denied access to UAT log index.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2092-01",
+          "title": "IAM request",
+          "kind": "Access ticket",
+          "excerpt": "Requested scope civic-uat-logs-*; read-only; expiry 2026-12-20.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Observability access request",
+        "hypotheses": ["Users lack the required UAT viewer role."],
+        "risks": ["Log access may expose personal data; masking applies."],
+        "nextActions": [
+          "Confirm least privilege index pattern and PII masking.",
+          "Obtain authorised owner approval."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "No production index access.",
+        "Expiry and audit captured.",
+        "PII masking validated."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 03, 2026",
+          "actor": "Emily Foster",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 03, 2026",
+        "Assigned to Identity & Access"
+      ],
+      "approval": {
+        "status": "Pending",
+        "owner": "Log Platform Owner",
+        "reason": "Restricted log data"
+      }
+    },
+    {
+      "id": "INC-2093",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Missing environment variable breaks UAT report generation",
+      "requester": "William Cooper",
+      "assignee": "Backend Engineering",
+      "priority": "P2",
+      "status": "In Progress",
+      "created": "Dec 03, 2026",
+      "description": "Report generator deployment starts but fails to request document storage; the container logs identify a missing REPORT_BUCKET variable.",
+      "template": "tpl-cicd",
+      "runId": null,
+      "tags": ["Kubernetes", "Configuration", "Storage"],
+      "service": "report-generator",
+      "component": "report-generator",
+      "environment": "UAT / eu-west-2",
+      "impact": "Acceptance users cannot generate daily PDF reports.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Report job completes and stores a PDF in the configured UAT bucket.",
+      "actual": "Application logs: RuntimeError missing required env REPORT_BUCKET.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2093-01",
+          "title": "Report generator logs",
+          "kind": "Application log",
+          "excerpt": "RuntimeError: required configuration REPORT_BUCKET is missing",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2093-02",
+          "title": "Helm values diff",
+          "kind": "Config review",
+          "excerpt": "UAT values file omits REPORT_BUCKET variable after deployment refactor.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Deployment configuration defect",
+        "hypotheses": [
+          "Missing deployment configuration corroborated by error and chart values."
+        ],
+        "risks": [
+          "Misconfigured bucket permissions if fixed without IaC review."
+        ],
+        "nextActions": [
+          "Restore a non-secret bucket reference through reviewed values.",
+          "Validate workload identity and storage permissions."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Report generated in UAT after reviewed config change.",
+        "Regression test checks required startup env."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 03, 2026",
+          "actor": "William Cooper",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 03, 2026",
+        "Assigned to Backend Engineering"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-2094",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Jenkins Helm deployment blocked by admission policy",
+      "requester": "Isabella Clarke",
+      "assignee": "Platform Engineering",
+      "priority": "P2",
+      "status": "Open",
+      "created": "Dec 04, 2026",
+      "description": "Kubernetes admission controller rejected the release chart because a container lacks defined resource requests and limits.",
+      "template": "tpl-cicd",
+      "runId": null,
+      "tags": ["Helm", "Admission policy", "CI/CD"],
+      "service": "notification-service",
+      "component": "notification-service",
+      "environment": "UAT / Kubernetes",
+      "impact": "Notification service cannot be promoted to UAT.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Helm chart satisfies cluster admission policies and deploys successfully.",
+      "actual": "admission webhook deny: resources.requests.cpu is required.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2094-01",
+          "title": "Jenkins helm upgrade #713",
+          "kind": "Pipeline log",
+          "excerpt": "Error: admission webhook \"policy.guard\" denied request: resources.requests.cpu is required",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "CI/CD policy compliance failure",
+        "hypotheses": ["Missing CPU request in chart template."],
+        "risks": [
+          "Adding arbitrary limits without load testing can create resource throttling."
+        ],
+        "nextActions": [
+          "Add reviewed resource requests and limits.",
+          "Run chart lint and pre-deploy policy tests."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Deployment policy validations pass.",
+        "Resource requests are documented."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Isabella Clarke",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Platform Engineering"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "DEF-2095",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Workflow assignment event processed twice after consumer restart",
+      "requester": "Lucas Bennett",
+      "assignee": "Workflow Backend",
+      "priority": "P2",
+      "status": "Waiting Review",
+      "created": "Dec 04, 2026",
+      "description": "UAT assignment service created two team assignment history entries for one event when RabbitMQ redelivered after the pod restarted.",
+      "template": "tpl-defect",
+      "runId": "RUN-2095",
+      "tags": ["RabbitMQ", "Workflow", "Duplicate"],
+      "service": "assignment-worker",
+      "component": "assignment-worker",
+      "environment": "UAT / event processing",
+      "impact": "Support queue history shows duplicated assignment operations.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "One assignment history record per event key.",
+      "actual": "Two assignment rows share the same external_event_id.",
+      "reproduction": [
+        "Publish sample assignment.created event with key asg-2421.",
+        "Force pod restart after DB commit, before message acknowledgment.",
+        "Wait for broker redelivery.",
+        "Query assignment_history by external_event_id."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2095-01",
+          "title": "Consumer delivery trace",
+          "kind": "Worker log",
+          "excerpt": "eventKey=asg-2421 redelivered=true; handler run twice",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2095-02",
+          "title": "Database verification",
+          "kind": "Query result",
+          "excerpt": "assignment_history count for external_event_id asg-2421 = 2",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Workflow consumer idempotency defect",
+        "hypotheses": [
+          "Database commit and broker acknowledgment not coordinated with duplicate guard."
+        ],
+        "risks": ["Duplicate assignment notifications and inconsistent audit."],
+        "nextActions": [
+          "Implement idempotency key unique index.",
+          "Make operation and processed event record transactional.",
+          "Test restart/replay scenario."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Exactly one assignment per event key.",
+        "Crash recovery test passes."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Lucas Bennett",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Workflow Backend"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "REQ-2096",
+      "project": "CITY",
+      "type": "DEVICE_PROVISIONING",
+      "title": "iPad loan for field-service acceptance testing",
+      "requester": "Grace Mitchell",
+      "assignee": "Engineering Asset Desk",
+      "priority": "P4",
+      "status": "Open",
+      "created": "Dec 02, 2026",
+      "description": "Field QA requests a cellular iPad with iPadOS 17 or newer for two-week offline/online acceptance checks.",
+      "template": "tpl-device",
+      "runId": null,
+      "tags": ["iPad", "Field Testing", "UAT"],
+      "service": "Mobile Device Lab",
+      "component": "Mobile Device Lab",
+      "environment": "Field QA / UK",
+      "impact": "Offline field-service checks remain unverified on real iOS hardware.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 02, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Approved tablet loan with dates, device condition and return owner.",
+      "actual": "No cellular iPad is currently assigned.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2096-01",
+          "title": "Field acceptance plan",
+          "kind": "QA plan",
+          "excerpt": "Test matrix requires cellular network switching and offline capture on iPadOS.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Test device request",
+        "hypotheses": [
+          "Device availability needs confirmation before allocation."
+        ],
+        "risks": ["Device with live client data must be wiped before return."],
+        "nextActions": [
+          "Check available inventory and security policy.",
+          "Obtain QA lead approval."
+        ],
+        "missing": ["Exact loan end date"]
+      },
+      "acceptance": [
+        "Device spec and loan dates captured.",
+        "Approval and handover signed."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 02, 2026",
+          "actor": "Grace Mitchell",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 02, 2026",
+        "Assigned to Engineering Asset Desk"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "CHG-2097",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Controlled production release of service request workflow v3.2",
+      "requester": "Thomas Wright",
+      "assignee": "Release Engineering",
+      "priority": "P2",
+      "status": "Pending Approval",
+      "created": "Dec 04, 2026",
+      "description": "Proposed workflow engine 3.2 production deployment includes revised assignment routing and a documented rollback to version 3.1.",
+      "template": "tpl-release",
+      "runId": "RUN-2097",
+      "tags": ["Release", "Workflow", "Production"],
+      "service": "workflow-engine",
+      "component": "workflow-engine",
+      "environment": "Production / eu-west-2",
+      "impact": "Production routing may affect active service requests if regression exists.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Approved rollout, reconciliation and post-release checks.",
+      "actual": "Deployment has not started; awaiting release approval.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2097-01",
+          "title": "Release change plan",
+          "kind": "Change request",
+          "excerpt": "3.2 upgrade adds deterministic assignment routing and idempotency guard; rollback to 3.1.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2097-02",
+          "title": "UAT test summary",
+          "kind": "Test report",
+          "excerpt": "57 pass, 1 blocked pending data correction.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Production workflow change",
+        "hypotheses": ["Blocked UAT test requires disposition."],
+        "risks": [
+          "Active workflow versions must remain pinned during rollout."
+        ],
+        "nextActions": [
+          "Complete blocked test.",
+          "Confirm rollback window and database compatibility.",
+          "Request authorised release approval."
+        ],
+        "missing": ["Blocked UAT case disposition"]
+      },
+      "acceptance": [
+        "Change owner and CAB approval present.",
+        "Rollback tested.",
+        "In-flight workflows use pinned template version."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Thomas Wright",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Release Engineering"
+      ],
+      "approval": {
+        "status": "Pending",
+        "owner": "Release Manager / CAB",
+        "reason": "Production workflow change"
+      }
+    },
+    {
+      "id": "REQ-2098",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Clarify SLA pause behaviour from client review meeting",
+      "requester": "Rebecca Hall",
+      "assignee": "Business Analysis",
+      "priority": "P3",
+      "status": "Waiting Review",
+      "created": "Dec 04, 2026",
+      "description": "BA requests structured requirements from approved notes discussing SLA clock pauses when a service request waits for third-party input.",
+      "template": "tpl-requirements",
+      "runId": "RUN-2098",
+      "tags": ["Requirements", "Meeting", "SLA"],
+      "service": "service-request-workflow",
+      "component": "service-request-workflow",
+      "environment": "Requirements / Planning",
+      "impact": "Developers cannot finalise workflow rules without a confirmed SLA pause/restart decision.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "BA-reviewed requirement with acceptance criteria and explicit unresolved questions.",
+      "actual": "Meeting notes mention pauses but do not clearly define the resume time or rejection behaviour.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2098-01",
+          "title": "Approved meeting notes 2026-12-03",
+          "kind": "Meeting minutes",
+          "excerpt": "Client discussion: pause clock when awaiting external information; confirm whether approval rejection resumes immediately.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2098-02",
+          "title": "Existing SLA definition",
+          "kind": "Specification",
+          "excerpt": "Clock runs in In Progress and is paused in Awaiting External; exact transition on rejection undecided.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Requirement clarification",
+        "hypotheses": [
+          "Unresolved business rule is whether rejection resumes SLA clock."
+        ],
+        "risks": [
+          "AI must not infer an agreed rule when client has not approved one."
+        ],
+        "nextActions": [
+          "Extract candidate stories and acceptance criteria as drafts.",
+          "Request explicit BA/client decision on rejection transition."
+        ],
+        "missing": ["Client sign-off on rejection path"]
+      },
+      "acceptance": [
+        "Draft cites timestamped meeting evidence.",
+        "Unresolved questions are explicit.",
+        "BA approval required before Jira story creation."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Rebecca Hall",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Business Analysis"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-2099",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "Grafana reports elevated 429 responses after load test",
+      "requester": "Ava Robinson",
+      "assignee": "API Platform",
+      "priority": "P3",
+      "status": "In Progress",
+      "created": "Dec 03, 2026",
+      "description": "Load-test run triggered HTTP 429 on a protected API; team needs to confirm whether rate limits align with documented thresholds.",
+      "template": "tpl-triage",
+      "runId": null,
+      "tags": ["Rate limit", "API", "Performance"],
+      "service": "public-service-api",
+      "component": "public-service-api",
+      "environment": "Performance / Staging",
+      "impact": "Load-test outcome cannot be signed off until expected throttling behaviour is confirmed.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 03, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "429 responses occur only above agreed per-client threshold.",
+      "actual": "429 responses begin at 85 rps while documented threshold is 100 rps.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2099-01",
+          "title": "Performance results",
+          "kind": "Test output",
+          "excerpt": "Sustained 85 rps => 429 6.1%; expected threshold 100 rps.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2099-02",
+          "title": "Rate-limit config",
+          "kind": "Configuration",
+          "excerpt": "Upstream gateway burst settings differ from service config; investigation required.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Rate limiting investigation",
+        "hypotheses": ["Gateway burst policy may cause earlier throttling."],
+        "risks": ["Raising limits without capacity review risks overload."],
+        "nextActions": [
+          "Compare gateway and service effective config.",
+          "Validate tenant-based throttling and burst windows."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Effective policy documented.",
+        "Performance test reproduced and assessed."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 03, 2026",
+          "actor": "Ava Robinson",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": ["Ticket created — Dec 03, 2026", "Assigned to API Platform"],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-2100",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "OpenAPI client generation fails on incompatible schema",
+      "requester": "Benjamin Lee",
+      "assignee": "API Platform",
+      "priority": "P3",
+      "status": "Resolved",
+      "created": "Dec 01, 2026",
+      "description": "A code generator rejects the client schema due to invalid oneOf discriminator mapping; contract was corrected and client generation passed.",
+      "template": "tpl-triage",
+      "runId": null,
+      "tags": ["OpenAPI", "API Contract", "Codegen"],
+      "service": "service-request-api",
+      "component": "service-request-api",
+      "environment": "CI / Contract build",
+      "impact": "Generated SDK release delayed for one build.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 01, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "OpenAPI document validates and typed SDK generation succeeds.",
+      "actual": "Parser error mapping discriminator key not declared.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2100-01",
+          "title": "Contract lint result",
+          "kind": "CI log",
+          "excerpt": "oneOf mapping contains unknown discriminator value; contract corrected in PR #103.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        },
+        {
+          "id": "EV-2100-02",
+          "title": "Regeneration evidence",
+          "kind": "Build result",
+          "excerpt": "OpenAPI lint and SDK build both passed after correction.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "API contract defect resolved",
+        "hypotheses": ["Invalid discriminator mapping confirmed and fixed."],
+        "risks": ["Schema regression if no lint gate is maintained."],
+        "nextActions": ["Keep OpenAPI lint in CI as release gate."],
+        "missing": []
+      },
+      "acceptance": [
+        "Codegen clean run passes.",
+        "Change merged after review."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 01, 2026",
+          "actor": "Benjamin Lee",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": ["Ticket created — Dec 01, 2026", "Assigned to API Platform"],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "INC-2101",
+      "project": "CITY",
+      "type": "SOFTWARE_SUPPORT",
+      "title": "UAT GitHub Actions runner cannot pull container from ECR",
+      "requester": "Ella Hughes",
+      "assignee": "Cloud Platform",
+      "priority": "P2",
+      "status": "Open",
+      "created": "Dec 04, 2026",
+      "description": "Self-hosted runner cannot authenticate to private ECR when retrieving a container used for integration tests.",
+      "template": "tpl-cicd",
+      "runId": null,
+      "tags": ["ECR", "CI", "IAM"],
+      "service": "integration-test-runner",
+      "component": "integration-test-runner",
+      "environment": "UAT / CI",
+      "impact": "Integration suite blocked for one backend repository.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Runner authenticates to private ECR using short-lived credentials.",
+      "actual": "docker pull denied: requested access to resource is denied.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2101-01",
+          "title": "CI runner output",
+          "kind": "Pipeline log",
+          "excerpt": "Error response from daemon: pull access denied, repository does not exist or may require docker login",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Registry authentication incident",
+        "hypotheses": [
+          "Runner IAM role may lack repository pull scope or login token expired."
+        ],
+        "risks": ["Do not embed long-lived AWS keys in runner."],
+        "nextActions": [
+          "Validate IAM role and ECR repository policy.",
+          "Test short-lived login and pull."
+        ],
+        "missing": []
+      },
+      "acceptance": [
+        "Approved IAM policy supports read-only pull.",
+        "Build recovers without static credentials."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Ella Hughes",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": ["Ticket created — Dec 04, 2026", "Assigned to Cloud Platform"],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "REQ-2102",
+      "project": "CITY",
+      "type": "APPLICATION_ACCESS",
+      "title": "Jenkins job configuration view for release coordinator",
+      "requester": "Chloe Martin",
+      "assignee": "Identity & Access",
+      "priority": "P3",
+      "status": "Open",
+      "created": "Dec 04, 2026",
+      "description": "Release coordinator requests view-only access to pipeline configuration and build history for the service-request release job.",
+      "template": "tpl-access",
+      "runId": null,
+      "tags": ["Jenkins", "Access", "Release"],
+      "service": "Jenkins / release-pipeline",
+      "component": "Jenkins / release-pipeline",
+      "environment": "Corporate / CI",
+      "impact": "Coordinator cannot validate release artefact traceability.",
+      "urgency": "Medium",
+      "affected": "Single team",
+      "firstSeen": "Dec 04, 2026",
+      "slaDue": "Calculated by project policy",
+      "sourceRef": "Service Desk Portal",
+      "version": "Not specified",
+      "expected": "Read-only permission to job logs/config without build or admin rights.",
+      "actual": "Requester can view build summary but not configuration.",
+      "reproduction": [
+        "Submit the request with relevant information.",
+        "Check the associated evidence and the response from the system."
+      ],
+      "evidence": [
+        {
+          "id": "EV-2102-01",
+          "title": "Requested permission scope",
+          "kind": "Access ticket",
+          "excerpt": "Jenkins job read + configure view; explicitly exclude build, delete and credentials.",
+          "time": "2026-12-03 09:22 UTC",
+          "access": "Restricted"
+        }
+      ],
+      "analysis": {
+        "classification": "Jenkins role access request",
+        "hypotheses": ["Current role lacks the required read scope."],
+        "risks": [
+          "Avoid granting Configure permission if it allows mutation on this Jenkins version."
+        ],
+        "nextActions": [
+          "Validate granular permission capabilities.",
+          "Request owner approval for least privilege."
+        ],
+        "missing": ["Approval of precise Jenkins permission mapping"]
+      },
+      "acceptance": [
+        "No job write or credential access.",
+        "Effective permissions reviewed after grant."
+      ],
+      "related": [],
+      "timeline": [
+        {
+          "time": "Dec 04, 2026",
+          "actor": "Chloe Martin",
+          "event": "Ticket created",
+          "details": "Requester supplied the initial context."
+        }
+      ],
+      "events": [
+        "Ticket created — Dec 04, 2026",
+        "Assigned to Identity & Access"
+      ],
+      "approval": {
+        "status": "Not required at intake",
+        "owner": "Per workflow policy",
+        "reason": ""
+      }
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl-cicd",
+      "name": "CI/CD Failure Investigation",
+      "type": "Software Support",
+      "version": "1.4",
+      "status": "Published",
+      "summary": "Jenkins stage failure → evidence retrieval → root cause hypothesis → human quality review → mitigation plan → Jira handoff.",
+      "trigger": "A pipeline or Kubernetes deployment fails during build, test or rollout.",
+      "inputRequirements": [
+        "Jenkins job URL/build number",
+        "target environment and service",
+        "sanitised failure logs",
+        "last known successful build"
+      ],
+      "expectedOutputs": [
+        "failure-stage summary",
+        "evidence-backed hypotheses",
+        "rollback/mitigation plan",
+        "approved Jira work item draft"
+      ],
+      "reviewPolicy": "Human verification after evidence and before external actions.",
+      "roles": ["Developer", "Platform Support", "Tech Lead"],
+      "owner": "Platform Engineering",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "triage",
+          "name": "AI FAILURE TRIAGE",
+          "type": "ai",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "evidence",
+          "name": "COLLECT EVIDENCE",
+          "type": "ai",
+          "x": 325,
+          "y": 250
+        },
+        {
+          "id": "review",
+          "name": "HUMAN EVIDENCE REVIEW",
+          "type": "human",
+          "x": 505,
+          "y": 250
+        },
+        {
+          "id": "plan",
+          "name": "MITIGATION PLAN",
+          "type": "ai",
+          "x": 685,
+          "y": 250
+        },
+        {
+          "id": "approve",
+          "name": "TECH LEAD REVIEW",
+          "type": "human",
+          "x": 865,
+          "y": 250
+        },
+        {
+          "id": "jira",
+          "name": "JIRA TASK DRAFT",
+          "type": "integration",
+          "x": 1045,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "triage"],
+        ["triage", "evidence"],
+        ["evidence", "review"],
+        ["review", "plan"],
+        ["plan", "approve"],
+        ["approve", "jira"],
+        ["jira", "end"]
+      ]
+    },
+    {
+      "id": "tpl-triage",
+      "name": "Engineering Incident Triage",
+      "type": "Software Support",
+      "version": "1.3",
+      "status": "Published",
+      "summary": "Assess impact → AI classify → verify service ownership and priority → human review → assign response team.",
+      "trigger": "Engineering tool or service incident requiring support classification.",
+      "inputRequirements": [
+        "symptoms",
+        "first observed time",
+        "impacted service",
+        "affected users",
+        "environment"
+      ],
+      "expectedOutputs": [
+        "priority recommendation",
+        "related incidents",
+        "service owner",
+        "assignment recommendation"
+      ],
+      "reviewPolicy": "Human reviewer verifies impact and assignment before dispatch.",
+      "roles": ["Requester", "Service Desk", "Support Lead"],
+      "owner": "Engineering Service Desk",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "intake",
+          "name": "VALIDATE IMPACT",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "triage",
+          "name": "AI INCIDENT TRIAGE",
+          "type": "ai",
+          "x": 350,
+          "y": 250
+        },
+        {
+          "id": "ownership",
+          "name": "LOOK UP OWNERSHIP",
+          "type": "ai",
+          "x": 555,
+          "y": 250
+        },
+        {
+          "id": "review",
+          "name": "HUMAN VERIFY",
+          "type": "human",
+          "x": 760,
+          "y": 250
+        },
+        {
+          "id": "assign",
+          "name": "ASSIGN SUPPORT TEAM",
+          "type": "task",
+          "x": 965,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "intake"],
+        ["intake", "triage"],
+        ["triage", "ownership"],
+        ["ownership", "review"],
+        ["review", "assign"],
+        ["assign", "end"]
+      ]
+    },
+    {
+      "id": "tpl-access",
+      "name": "Engineering Application Access",
+      "type": "Application Access",
+      "version": "1.2",
+      "status": "Published",
+      "summary": "Validate identity and access scope → policy checks → security approval → provision simulated access → verify outcome.",
+      "trigger": "An engineer requests a role in GitHub, Jenkins, Grafana or another SDLC platform.",
+      "inputRequirements": [
+        "target app and repository",
+        "requested role",
+        "business justification",
+        "requested expiry",
+        "manager or owner"
+      ],
+      "expectedOutputs": [
+        "least-privilege access proposal",
+        "policy evidence",
+        "approved action payload",
+        "verification record"
+      ],
+      "reviewPolicy": "Approver must be authorised and separate from requester; change requires new approval.",
+      "roles": ["Requester", "Application Owner", "IAM Reviewer"],
+      "owner": "Identity & Access",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "intake",
+          "name": "VALIDATE REQUEST",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "policy",
+          "name": "CHECK ACCESS POLICY",
+          "type": "ai",
+          "x": 350,
+          "y": 250
+        },
+        {
+          "id": "review",
+          "name": "SECURITY REVIEW",
+          "type": "human",
+          "x": 555,
+          "y": 250
+        },
+        {
+          "id": "grant",
+          "name": "SIMULATE ACCESS GRANT",
+          "type": "task",
+          "x": 760,
+          "y": 250
+        },
+        {
+          "id": "verify",
+          "name": "VERIFY ACCESS",
+          "type": "human",
+          "x": 965,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "intake"],
+        ["intake", "policy"],
+        ["policy", "review"],
+        ["review", "grant"],
+        ["grant", "verify"],
+        ["verify", "end"]
+      ]
+    },
+    {
+      "id": "tpl-device",
+      "name": "Engineering Device Provisioning",
+      "type": "Device Provisioning",
+      "version": "1.1",
+      "status": "Published",
+      "summary": "Validate device need → check inventory and policy → lead approval → allocate simulated device → confirm handover.",
+      "trigger": "Engineer or QA asks for a test device, laptop or replacement hardware.",
+      "inputRequirements": [
+        "device specification",
+        "project/test scenario",
+        "cost centre",
+        "loan start/end date",
+        "asset owner"
+      ],
+      "expectedOutputs": [
+        "stock recommendation",
+        "policy decision",
+        "approved allocation record",
+        "handover evidence"
+      ],
+      "reviewPolicy": "Authorised manager must approve before allocation; do not modify real inventory in demo.",
+      "roles": ["Requester", "Asset Manager", "Project Lead"],
+      "owner": "Engineering Asset Desk",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "intake",
+          "name": "VALIDATE DEVICE NEED",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "stock",
+          "name": "CHECK STOCK & POLICY",
+          "type": "ai",
+          "x": 350,
+          "y": 250
+        },
+        {
+          "id": "review",
+          "name": "MANAGER APPROVAL",
+          "type": "human",
+          "x": 555,
+          "y": 250
+        },
+        {
+          "id": "allocate",
+          "name": "SIMULATE ALLOCATION",
+          "type": "task",
+          "x": 760,
+          "y": 250
+        },
+        {
+          "id": "handover",
+          "name": "VERIFY HANDOVER",
+          "type": "human",
+          "x": 965,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "intake"],
+        ["intake", "stock"],
+        ["stock", "review"],
+        ["review", "allocate"],
+        ["allocate", "handover"],
+        ["handover", "end"]
+      ]
+    },
+    {
+      "id": "tpl-defect",
+      "name": "Defect Investigation & Jira Handoff",
+      "type": "Software Support",
+      "version": "1.0",
+      "status": "Published",
+      "summary": "Reproduce defect → classify severity → inspect code/test evidence → reviewer verification → accepted fix plan → Jira bug draft.",
+      "trigger": "Regression or bug discovered by QA, support, or a developer.",
+      "inputRequirements": [
+        "reproduction steps",
+        "expected vs actual",
+        "build/version",
+        "screenshots or sanitised logs"
+      ],
+      "expectedOutputs": [
+        "reproducibility assessment",
+        "severity rationale",
+        "test case recommendation",
+        "reviewed bug draft"
+      ],
+      "reviewPolicy": "QA and tech reviewer must validate reproducibility and scope.",
+      "roles": ["QA Engineer", "Developer", "Tech Lead"],
+      "owner": "Quality Engineering",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "repro",
+          "name": "VERIFY REPRODUCTION",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "triage",
+          "name": "AI DEFECT TRIAGE",
+          "type": "ai",
+          "x": 325,
+          "y": 250
+        },
+        {
+          "id": "analysis",
+          "name": "CORRELATE EVIDENCE",
+          "type": "ai",
+          "x": 505,
+          "y": 250
+        },
+        {
+          "id": "review",
+          "name": "QA / TECH REVIEW",
+          "type": "human",
+          "x": 685,
+          "y": 250
+        },
+        {
+          "id": "fix",
+          "name": "PROPOSE FIX PLAN",
+          "type": "ai",
+          "x": 865,
+          "y": 250
+        },
+        {
+          "id": "jira",
+          "name": "JIRA BUG DRAFT",
+          "type": "integration",
+          "x": 1045,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "repro"],
+        ["repro", "triage"],
+        ["triage", "analysis"],
+        ["analysis", "review"],
+        ["review", "fix"],
+        ["fix", "jira"],
+        ["jira", "end"]
+      ]
+    },
+    {
+      "id": "tpl-release",
+      "name": "Release Change Approval",
+      "type": "Software Support",
+      "version": "1.0",
+      "status": "Published",
+      "summary": "Collect change evidence → AI impact assessment → release peer review → CAB approval → simulated deployment → verification.",
+      "trigger": "A planned environment promotion or release change requires business governance.",
+      "inputRequirements": [
+        "release version",
+        "affected services",
+        "change window",
+        "rollback plan",
+        "test and sign-off evidence"
+      ],
+      "expectedOutputs": [
+        "risk assessment",
+        "stakeholder approvals",
+        "deployment/rollback checklist",
+        "post-release outcome"
+      ],
+      "reviewPolicy": "Human approval before deployment; simulated operation in wireframe only.",
+      "roles": ["Release Manager", "QA Lead", "Change Approver"],
+      "owner": "Release Engineering",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "request",
+          "name": "CAPTURE CHANGE",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "impact",
+          "name": "AI RISK ASSESSMENT",
+          "type": "ai",
+          "x": 325,
+          "y": 250
+        },
+        {
+          "id": "qa",
+          "name": "QA READINESS REVIEW",
+          "type": "human",
+          "x": 505,
+          "y": 250
+        },
+        {
+          "id": "cab",
+          "name": "RELEASE APPROVAL",
+          "type": "human",
+          "x": 685,
+          "y": 250
+        },
+        {
+          "id": "deploy",
+          "name": "SIMULATED DEPLOY",
+          "type": "integration",
+          "x": 865,
+          "y": 250
+        },
+        {
+          "id": "verify",
+          "name": "POST RELEASE VERIFY",
+          "type": "human",
+          "x": 1045,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "request"],
+        ["request", "impact"],
+        ["impact", "qa"],
+        ["qa", "cab"],
+        ["cab", "deploy"],
+        ["deploy", "verify"],
+        ["verify", "end"]
+      ]
+    },
+    {
+      "id": "tpl-requirements",
+      "name": "Meeting to Reviewed Requirements",
+      "type": "Software Support",
+      "version": "1.0",
+      "status": "Published",
+      "summary": "Register approved meeting notes → extract requirements → trace evidence → BA review/rework → plan Jira backlog items.",
+      "trigger": "Client meeting or written requirement needs conversion into reviewed user stories.",
+      "inputRequirements": [
+        "authorised transcript/notes",
+        "participants",
+        "project scope",
+        "source timestamps"
+      ],
+      "expectedOutputs": [
+        "candidate requirements",
+        "open questions",
+        "acceptance criteria",
+        "reviewed Jira draft"
+      ],
+      "reviewPolicy": "AI text remains a draft until BA/PO confirms; evidence is never promoted automatically.",
+      "roles": ["Business Analyst", "Product Owner", "Tech Lead"],
+      "owner": "Product Engineering",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "source",
+          "name": "VERIFY MEETING SOURCE",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "extract",
+          "name": "AI EXTRACT REQUIREMENTS",
+          "type": "ai",
+          "x": 350,
+          "y": 250
+        },
+        {
+          "id": "trace",
+          "name": "TRACE DECISIONS",
+          "type": "ai",
+          "x": 555,
+          "y": 250
+        },
+        {
+          "id": "review",
+          "name": "BA / PO REVIEW",
+          "type": "human",
+          "x": 760,
+          "y": 250
+        },
+        {
+          "id": "draft",
+          "name": "JIRA STORY DRAFT",
+          "type": "integration",
+          "x": 965,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "source"],
+        ["source", "extract"],
+        ["extract", "trace"],
+        ["trace", "review"],
+        ["review", "draft"],
+        ["draft", "end"]
+      ]
+    },
+    {
+      "id": "tpl-environment",
+      "name": "Environment Configuration Request",
+      "type": "Software Support",
+      "version": "1.0",
+      "status": "Published",
+      "summary": "Validate requested environment change → dependency impact → security and ops review → create implementation plan.",
+      "trigger": "Engineer requests changes to feature flags, environment configuration or Kubernetes resources.",
+      "inputRequirements": [
+        "environment",
+        "current and proposed values",
+        "affected services",
+        "test/rollback plan"
+      ],
+      "expectedOutputs": [
+        "dependency map",
+        "least-risk change plan",
+        "approved and auditable change request"
+      ],
+      "reviewPolicy": "No direct changes to cloud resources or production secrets from AI output.",
+      "roles": ["Developer", "DevOps", "Security Reviewer"],
+      "owner": "Platform Operations",
+      "nodes": [
+        {
+          "id": "start",
+          "name": "START",
+          "type": "start",
+          "x": 52,
+          "y": 277
+        },
+        {
+          "id": "intake",
+          "name": "VALIDATE CHANGE",
+          "type": "task",
+          "x": 145,
+          "y": 250
+        },
+        {
+          "id": "dependency",
+          "name": "ASSESS DEPENDENCIES",
+          "type": "ai",
+          "x": 350,
+          "y": 250
+        },
+        {
+          "id": "security",
+          "name": "SECURITY REVIEW",
+          "type": "human",
+          "x": 555,
+          "y": 250
+        },
+        {
+          "id": "plan",
+          "name": "IMPLEMENTATION PLAN",
+          "type": "ai",
+          "x": 760,
+          "y": 250
+        },
+        {
+          "id": "approve",
+          "name": "OPS APPROVAL",
+          "type": "human",
+          "x": 965,
+          "y": 250
+        },
+        {
+          "id": "end",
+          "name": "END",
+          "type": "end",
+          "x": 1244,
+          "y": 277
+        }
+      ],
+      "edges": [
+        ["start", "intake"],
+        ["intake", "dependency"],
+        ["dependency", "security"],
+        ["security", "plan"],
+        ["plan", "approve"],
+        ["approve", "end"]
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "RUN-482",
+      "ticketId": "INC-1041",
+      "templateId": "tpl-cicd",
+      "version": "1.4",
+      "current": 1,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "triage",
+          "name": "AI FAILURE TRIAGE",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "evidence",
+          "name": "COLLECT EVIDENCE",
+          "type": "AI Task",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "HUMAN EVIDENCE REVIEW",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "plan",
+          "name": "MITIGATION PLAN",
+          "type": "AI Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "approve",
+          "name": "TECH LEAD REVIEW",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "jira",
+          "name": "JIRA TASK DRAFT",
+          "type": "Integration Draft",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template CI/CD Failure Investigation v1.4 pinned",
+        "2026-12-04 08:49 UTC — AI FAILURE TRIAGE reviewed",
+        "2026-12-04 08:51 UTC — COLLECT EVIDENCE submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-483",
+      "ticketId": "REQ-1042",
+      "templateId": "tpl-access",
+      "version": "1.2",
+      "current": 2,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "intake",
+          "name": "VALIDATE REQUEST",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "policy",
+          "name": "CHECK ACCESS POLICY",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "SECURITY REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "grant",
+          "name": "SIMULATE ACCESS GRANT",
+          "type": "Business Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "verify",
+          "name": "VERIFY ACCESS",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Engineering Application Access v1.2 pinned",
+        "2026-12-04 08:49 UTC — CHECK ACCESS POLICY reviewed",
+        "2026-12-04 08:51 UTC — SECURITY REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-485",
+      "ticketId": "DEF-1045",
+      "templateId": "tpl-defect",
+      "version": "1.0",
+      "current": 3,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "repro",
+          "name": "VERIFY REPRODUCTION",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "triage",
+          "name": "AI DEFECT TRIAGE",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "analysis",
+          "name": "CORRELATE EVIDENCE",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "QA / TECH REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "fix",
+          "name": "PROPOSE FIX PLAN",
+          "type": "AI Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "jira",
+          "name": "JIRA BUG DRAFT",
+          "type": "Integration Draft",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Defect Investigation & Jira Handoff v1.0 pinned",
+        "2026-12-04 08:49 UTC — CORRELATE EVIDENCE reviewed",
+        "2026-12-04 08:51 UTC — QA / TECH REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-486",
+      "ticketId": "REQ-1047",
+      "templateId": "tpl-access",
+      "version": "1.2",
+      "current": 2,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "intake",
+          "name": "VALIDATE REQUEST",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "policy",
+          "name": "CHECK ACCESS POLICY",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "SECURITY REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "grant",
+          "name": "SIMULATE ACCESS GRANT",
+          "type": "Business Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "verify",
+          "name": "VERIFY ACCESS",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Engineering Application Access v1.2 pinned",
+        "2026-12-04 08:49 UTC — CHECK ACCESS POLICY reviewed",
+        "2026-12-04 08:51 UTC — SECURITY REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-487",
+      "ticketId": "CHG-1048",
+      "templateId": "tpl-release",
+      "version": "1.0",
+      "current": 2,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "request",
+          "name": "CAPTURE CHANGE",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "impact",
+          "name": "AI RISK ASSESSMENT",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "qa",
+          "name": "QA READINESS REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "cab",
+          "name": "RELEASE APPROVAL",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "deploy",
+          "name": "SIMULATED DEPLOY",
+          "type": "Integration Draft",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "verify",
+          "name": "POST RELEASE VERIFY",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Release Change Approval v1.0 pinned",
+        "2026-12-04 08:49 UTC — AI RISK ASSESSMENT reviewed",
+        "2026-12-04 08:51 UTC — QA READINESS REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-488",
+      "ticketId": "REQ-1050",
+      "templateId": "tpl-device",
+      "version": "1.1",
+      "current": 2,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "intake",
+          "name": "VALIDATE DEVICE NEED",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "stock",
+          "name": "CHECK STOCK & POLICY",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "MANAGER APPROVAL",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "allocate",
+          "name": "SIMULATE ALLOCATION",
+          "type": "Business Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "handover",
+          "name": "VERIFY HANDOVER",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Engineering Device Provisioning v1.1 pinned",
+        "2026-12-04 08:49 UTC — CHECK STOCK & POLICY reviewed",
+        "2026-12-04 08:51 UTC — MANAGER APPROVAL submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-2091",
+      "ticketId": "INC-2091",
+      "templateId": "tpl-triage",
+      "version": "1.3",
+      "current": 3,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "intake",
+          "name": "VALIDATE IMPACT",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "triage",
+          "name": "AI INCIDENT TRIAGE",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "ownership",
+          "name": "LOOK UP OWNERSHIP",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "HUMAN VERIFY",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "assign",
+          "name": "ASSIGN SUPPORT TEAM",
+          "type": "Business Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Engineering Incident Triage v1.3 pinned",
+        "2026-12-04 08:49 UTC — LOOK UP OWNERSHIP reviewed",
+        "2026-12-04 08:51 UTC — HUMAN VERIFY submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-2092",
+      "ticketId": "REQ-2092",
+      "templateId": "tpl-access",
+      "version": "1.2",
+      "current": 2,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "intake",
+          "name": "VALIDATE REQUEST",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "policy",
+          "name": "CHECK ACCESS POLICY",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "SECURITY REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "grant",
+          "name": "SIMULATE ACCESS GRANT",
+          "type": "Business Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "verify",
+          "name": "VERIFY ACCESS",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Engineering Application Access v1.2 pinned",
+        "2026-12-04 08:49 UTC — CHECK ACCESS POLICY reviewed",
+        "2026-12-04 08:51 UTC — SECURITY REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-2095",
+      "ticketId": "DEF-2095",
+      "templateId": "tpl-defect",
+      "version": "1.0",
+      "current": 3,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "repro",
+          "name": "VERIFY REPRODUCTION",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "triage",
+          "name": "AI DEFECT TRIAGE",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "analysis",
+          "name": "CORRELATE EVIDENCE",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "QA / TECH REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "fix",
+          "name": "PROPOSE FIX PLAN",
+          "type": "AI Task",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "jira",
+          "name": "JIRA BUG DRAFT",
+          "type": "Integration Draft",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Defect Investigation & Jira Handoff v1.0 pinned",
+        "2026-12-04 08:49 UTC — CORRELATE EVIDENCE reviewed",
+        "2026-12-04 08:51 UTC — QA / TECH REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-2097",
+      "ticketId": "CHG-2097",
+      "templateId": "tpl-release",
+      "version": "1.0",
+      "current": 2,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "request",
+          "name": "CAPTURE CHANGE",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "impact",
+          "name": "AI RISK ASSESSMENT",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "qa",
+          "name": "QA READINESS REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "cab",
+          "name": "RELEASE APPROVAL",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "deploy",
+          "name": "SIMULATED DEPLOY",
+          "type": "Integration Draft",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        },
+        {
+          "id": "verify",
+          "name": "POST RELEASE VERIFY",
+          "type": "Human Review",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Release Change Approval v1.0 pinned",
+        "2026-12-04 08:49 UTC — AI RISK ASSESSMENT reviewed",
+        "2026-12-04 08:51 UTC — QA READINESS REVIEW submitted for human verification"
+      ]
+    },
+    {
+      "id": "RUN-2098",
+      "ticketId": "REQ-2098",
+      "templateId": "tpl-requirements",
+      "version": "1.0",
+      "current": 3,
+      "status": "Waiting Review",
+      "steps": [
+        {
+          "id": "source",
+          "name": "VERIFY MEETING SOURCE",
+          "type": "Business Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "extract",
+          "name": "AI EXTRACT REQUIREMENTS",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "trace",
+          "name": "TRACE DECISIONS",
+          "type": "AI Task",
+          "status": "Approved",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "review",
+          "name": "BA / PO REVIEW",
+          "type": "Human Review",
+          "status": "Waiting Review",
+          "attempt": 1,
+          "feedback": ""
+        },
+        {
+          "id": "draft",
+          "name": "JIRA STORY DRAFT",
+          "type": "Integration Draft",
+          "status": "Pending",
+          "attempt": 0,
+          "feedback": ""
+        }
+      ],
+      "history": [
+        "2026-12-04 08:45 UTC — Template Meeting to Reviewed Requirements v1.0 pinned",
+        "2026-12-04 08:49 UTC — TRACE DECISIONS reviewed",
+        "2026-12-04 08:51 UTC — BA / PO REVIEW submitted for human verification"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-01",
+      "project": "PAY",
+      "name": "Payments Engineering Runbooks",
+      "type": "Documentation",
+      "status": "Published",
+      "owner": "Platform Team",
+      "documents": 28,
+      "updated": "Dec 02, 2026",
+      "classification": "Internal"
+    },
+    {
+      "id": "SRC-02",
+      "project": "PAY",
+      "name": "Jenkins Evidence Archive",
+      "type": "CI/CD Logs",
+      "status": "Published",
+      "owner": "Build Engineering",
+      "documents": 67,
+      "updated": "Dec 04, 2026",
+      "classification": "Restricted"
+    },
+    {
+      "id": "SRC-03",
+      "project": "PAY",
+      "name": "Resolved Engineering Incidents",
+      "type": "Tickets",
+      "status": "Published",
+      "owner": "Service Desk",
+      "documents": 84,
+      "updated": "Dec 03, 2026",
+      "classification": "Internal"
+    },
+    {
+      "id": "SRC-05",
+      "project": "PAY",
+      "name": "Engineering Access Policies",
+      "type": "Documentation",
+      "status": "Published",
+      "owner": "Identity & Access",
+      "documents": 10,
+      "updated": "Nov 28, 2026",
+      "classification": "Restricted"
+    },
+    {
+      "id": "SRC-06",
+      "project": "PAY",
+      "name": "Engineering Asset Policies",
+      "type": "Documentation",
+      "status": "Published",
+      "owner": "Asset Management",
+      "documents": 8,
+      "updated": "Nov 28, 2026",
+      "classification": "Internal"
+    },
+    {
+      "id": "SRC-04",
+      "project": "CITY",
+      "name": "Civic Platform Operations Runbooks",
+      "type": "Documentation",
+      "status": "Published",
+      "owner": "API Platform",
+      "documents": 31,
+      "updated": "Dec 03, 2026",
+      "classification": "Internal"
+    },
+    {
+      "id": "SRC-07",
+      "project": "CITY",
+      "name": "Civic Platform Knowledge Base",
+      "type": "Documentation",
+      "status": "Published",
+      "owner": "Workflow Backend",
+      "documents": 24,
+      "updated": "Dec 03, 2026",
+      "classification": "Internal"
+    },
+    {
+      "id": "SRC-08",
+      "project": "CITY",
+      "name": "Approved Requirements Register",
+      "type": "Documentation",
+      "status": "Published",
+      "owner": "Business Analysis",
+      "documents": 17,
+      "updated": "Dec 04, 2026",
+      "classification": "Restricted"
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "KB-014",
+      "project": "PAY",
+      "title": "UAT PostgreSQL timeouts: diagnose application connectivity",
+      "type": "Runbook",
+      "source": "Payments Engineering Runbooks",
+      "updated": "Nov 28, 2026",
+      "summary": "Check DNS, connection string references, private networking, security groups and readiness probes without exposing credentials.",
+      "tags": ["PostgreSQL", "Kubernetes", "UAT"]
+    },
+    {
+      "id": "INC-1033",
+      "project": "PAY",
+      "title": "Historical incident: incorrect UAT DB endpoint in Helm values",
+      "type": "Historical incident",
+      "source": "Resolved Engineering Incidents",
+      "updated": "Nov 16, 2026",
+      "summary": "A prior deployment was affected by a stale DB endpoint reference; it is similar evidence, not proof of the current cause.",
+      "tags": ["Helm", "DB endpoint"]
+    },
+    {
+      "id": "LOG-482",
+      "project": "PAY",
+      "title": "Jenkins payment-api/deploy-uat build #482",
+      "type": "Pipeline log",
+      "source": "Jenkins Evidence Archive",
+      "updated": "Dec 02, 2026",
+      "summary": "Helm upgrade succeeded but rollout readiness timed out; startup log shows connection timeout.",
+      "tags": ["Jenkins", "Deploy"]
+    },
+    {
+      "id": "KB-028",
+      "project": "PAY",
+      "title": "Safe rollback checklist for UAT and production deployments",
+      "type": "Runbook",
+      "source": "Payments Engineering Runbooks",
+      "updated": "Nov 29, 2026",
+      "summary": "Release approver, known-good image tag, migration compatibility, smoke tests and rollback criteria.",
+      "tags": ["Rollback", "Release"]
+    },
+    {
+      "id": "KB-031",
+      "project": "PAY",
+      "title": "RabbitMQ consumer redelivery and idempotent event handling",
+      "type": "Runbook",
+      "source": "Payments Engineering Runbooks",
+      "updated": "Dec 01, 2026",
+      "summary": "Use event keys, unique constraints and transactional effect tracking; consumers must tolerate redelivery.",
+      "tags": ["RabbitMQ", "Idempotency"]
+    },
+    {
+      "id": "KB-034",
+      "project": "PAY",
+      "title": "GitHub repository read access: onboarding policy",
+      "type": "Policy",
+      "source": "Engineering Access Policies",
+      "updated": "Nov 25, 2026",
+      "summary": "Owner review, least-privilege read access, manager sponsor, expiry and audit.",
+      "tags": ["GitHub", "Access"]
+    },
+    {
+      "id": "KB-036",
+      "project": "PAY",
+      "title": "QA physical device loan and return checklist",
+      "type": "Policy",
+      "source": "Engineering Asset Policies",
+      "updated": "Nov 20, 2026",
+      "summary": "Device eligibility, asset allocation, approval, loan term, wipe/return verification.",
+      "tags": ["Devices", "QA"]
+    },
+    {
+      "id": "KB-041",
+      "project": "PAY",
+      "title": "NPM peer dependency conflicts in Jenkins",
+      "type": "Runbook",
+      "source": "Payments Engineering Runbooks",
+      "updated": "Dec 01, 2026",
+      "summary": "Compare peer ranges and lockfiles; avoid --force and test clean installs.",
+      "tags": ["npm", "CI"]
+    },
+    {
+      "id": "KB-201",
+      "project": "CITY",
+      "title": "API ingress 502 and pod readiness investigation",
+      "type": "Runbook",
+      "source": "Civic Platform Operations Runbooks",
+      "updated": "Nov 24, 2026",
+      "summary": "Correlate ingress upstream errors with ready endpoints, rollout status and pod health.",
+      "tags": ["Ingress", "502"]
+    },
+    {
+      "id": "KB-203",
+      "project": "CITY",
+      "title": "Service configuration deployment checklist",
+      "type": "Runbook",
+      "source": "Civic Platform Operations Runbooks",
+      "updated": "Dec 01, 2026",
+      "summary": "Validate required environment references, Helm values, secret scopes and workload identity.",
+      "tags": ["Helm", "Configuration"]
+    },
+    {
+      "id": "KB-207",
+      "project": "CITY",
+      "title": "Workflow event processing and duplicate prevention",
+      "type": "Runbook",
+      "source": "Civic Platform Knowledge Base",
+      "updated": "Dec 02, 2026",
+      "summary": "Event idempotency, exactly-once business effect, retry and audit design.",
+      "tags": ["Workflow", "RabbitMQ"]
+    },
+    {
+      "id": "KB-211",
+      "project": "CITY",
+      "title": "Reviewed client requirements and SLA decision log",
+      "type": "Requirements",
+      "source": "Approved Requirements Register",
+      "updated": "Dec 03, 2026",
+      "summary": "Approved SLA states and open questions; no undocumented changes to on-hold rejection rules.",
+      "tags": ["SLA", "Requirements"]
+    },
+    {
+      "id": "KB-218",
+      "project": "CITY",
+      "title": "Production workflow release controls",
+      "type": "Policy",
+      "source": "Civic Platform Operations Runbooks",
+      "updated": "Dec 01, 2026",
+      "summary": "Change approval, template version pinning, rollout/rollback, post-release checks.",
+      "tags": ["Change", "Production"]
+    }
+  ],
+  "jira": [
+    {
+      "id": "JDR-09",
+      "ticketId": "INC-1041",
+      "project": "PAY",
+      "issueType": "Task",
+      "title": "Investigate Payment API UAT PostgreSQL timeout after release 2.18.0-rc.4",
+      "status": "Draft",
+      "owner": "Platform Engineering",
+      "result": ""
+    },
+    {
+      "id": "JDR-10",
+      "ticketId": "DEF-1045",
+      "project": "PAY",
+      "issueType": "Bug",
+      "title": "Make payment event processing idempotent across RabbitMQ redelivery",
+      "status": "Waiting Approval",
+      "owner": "Payment Backend",
+      "result": ""
+    },
+    {
+      "id": "JDR-11",
+      "ticketId": "REQ-2098",
+      "project": "CITY",
+      "issueType": "Story",
+      "title": "Clarify service request SLA pause/restart rules",
+      "status": "Draft",
+      "owner": "Business Analysis",
+      "result": ""
+    }
+  ],
+  "audit": [
+    {
+      "time": "Dec 04, 08:51 UTC",
+      "actor": "AI Worker",
+      "action": "Evidence package generated",
+      "object": "RUN-482 / COLLECT EVIDENCE",
+      "outcome": "Waiting Review"
+    },
+    {
+      "time": "Dec 04, 08:42 UTC",
+      "actor": "Tech Lead",
+      "action": "Incident triage reviewed",
+      "object": "INC-1041",
+      "outcome": "Approved"
+    },
+    {
+      "time": "Dec 04, 08:38 UTC",
+      "actor": "IAM Policy Service",
+      "action": "Access approval requested",
+      "object": "REQ-1042",
+      "outcome": "Pending"
+    },
+    {
+      "time": "Dec 03, 17:12 UTC",
+      "actor": "Knowledge Indexer",
+      "action": "Published approved runbooks",
+      "object": "SRC-01",
+      "outcome": "Published"
+    }
+  ]
+}

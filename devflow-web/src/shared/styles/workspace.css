@@ -1,0 +1,508 @@
+/* Live pages use the v12 wireframe foundations in app.css. */
+.api-workspace .content,
+.api-workspace .card,
+.api-workspace .main {
+  min-width: 0;
+}
+.api-workspace .card {
+  margin: 0;
+}
+.api-workspace .content > .card,
+.api-workspace .content > .api-two {
+  margin-bottom: 17px;
+}
+.api-workspace .content > .card + .card {
+  margin-top: 17px;
+}
+.api-workspace .workspace-role {
+  height: 37px;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: #314156;
+  font-size: 12.5px;
+  white-space: nowrap;
+  min-width: 140px;
+}
+.api-workspace .sidebar .brand:hover {
+  text-decoration: none;
+}
+.api-workspace .sidebar .brand span {
+  font-size: 10px;
+  letter-spacing: 0.035em;
+}
+.api-workspace .sidebar .sidefoot {
+  margin-top: 30px;
+}
+.api-workspace .ticket-table-title {
+  font-weight: 650;
+  margin-top: 4px;
+}
+.api-workspace .table th,
+.api-workspace .table td {
+  text-align: left;
+}
+.api-workspace .table td {
+  overflow-wrap: anywhere;
+}
+.api-workspace .table .btn {
+  white-space: nowrap;
+}
+.api-workspace .filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.api-workspace .filters label {
+  display: block;
+  margin: 0;
+}
+.api-workspace .filters .input {
+  width: 300px;
+  max-width: 100%;
+}
+.api-workspace .filters .select {
+  width: auto;
+}
+.api-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+  margin: 17px 0;
+  align-items: start;
+}
+.api-form {
+  display: grid;
+  gap: 15px;
+  margin: 16px 0;
+}
+.api-form .field {
+  margin: 0;
+  min-width: 0;
+}
+.api-form label {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.api-form .btn {
+  justify-self: start;
+}
+.api-form textarea,
+.api-workspace textarea {
+  resize: vertical;
+}
+.api-error {
+  background: #fff0f1;
+  border-left: 3px solid #b03a49;
+  padding: 12px 14px;
+  color: #942b31;
+  border-radius: 4px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.api-details {
+  margin: 16px 0;
+  font-size: 13px;
+}
+.api-details > div {
+  border-bottom: 1px solid #eff2f5;
+  padding: 12px 0;
+}
+.api-details dt {
+  color: #596a7f;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.api-details dd {
+  margin: 5px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.api-details pre,
+.api-document {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 440px;
+  overflow: auto;
+  font-size: 12px;
+}
+.api-details ul {
+  padding-left: 22px;
+  white-space: normal;
+}
+.api-details li {
+  margin: 6px 0;
+  line-height: 1.6;
+}
+.api-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 12px 0;
+  line-height: 1.6;
+  font-size: 12.5px;
+  font-weight: 400 !important;
+  overflow-wrap: anywhere;
+}
+.api-check input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  accent-color: var(--blue);
+}
+.api-action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 5px 4px 0;
+}
+.api-pagination {
+  padding-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.api-workspace input[type="file"] {
+  max-width: 100%;
+}
+.api-workspace .notice {
+  border-left: 3px solid #4d83d5;
+  background: #eef5ff;
+  padding: 12px 14px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: #315683;
+}
+.api-workspace .ticket-primary,
+.api-workspace .ticket-secondary {
+  align-content: start;
+}
+.api-workspace .ticket-secondary .api-form {
+  margin-bottom: 0;
+}
+.api-workspace .ticket-secondary .table {
+  min-width: 450px;
+}
+.api-workspace .ticket-summary-bar strong {
+  overflow-wrap: anywhere;
+}
+.navigation-scrim {
+  display: none;
+}
+.api-workspace.standalone .main {
+  margin-left: 0;
+}
+.api-workspace.standalone .content {
+  padding: 0;
+  max-width: none;
+}
+.api-workspace.standalone .full-design {
+  margin: 0;
+}
+.api-workspace .reviewpage > * {
+  min-width: 0;
+}
+.api-workspace .runtime-steps {
+  align-self: start;
+}
+.api-workspace .runtime-steps .step {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+}
+.api-workspace .review-document {
+  overflow: hidden;
+}
+.api-workspace .review-document .docviewer {
+  max-height: 74vh;
+}
+.api-workspace .review-document .sectiontitle {
+  padding: 16px 18px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.api-workspace .review-document .doc-tabs {
+  margin: 0;
+}
+.api-workspace .review-decision {
+  align-self: start;
+}
+.api-workspace .review-decision .api-details {
+  margin-top: 0;
+}
+.api-workspace .review-decision .api-form {
+  margin: 0;
+}
+.api-workspace .empty {
+  margin: 0;
+}
+.api-workspace .source-metrics {
+  margin-bottom: 17px;
+}
+.api-workspace .template-spec-grid p {
+  margin: 6px 0 0;
+}
+.api-workspace .template-grid > .card {
+  display: flex;
+  flex-direction: column;
+}
+.api-workspace .template-grid .template-footer {
+  margin-top: auto;
+}
+.api-workspace .designer-body {
+  grid-template-columns: 272px minmax(0, 1fr) 285px;
+}
+.api-workspace .designer-main .flowboard {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.api-workspace .designer-props .card {
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.api-workspace .designer-props .api-form {
+  gap: 12px;
+}
+.api-workspace .designer-props .api-action {
+  display: flex;
+}
+.api-workspace .designer-props .api-action .btn {
+  width: 100%;
+}
+.api-workspace .designer-props h2 {
+  font-size: 15px;
+}
+.api-workspace .designer-advanced {
+  padding: 24px 32px;
+}
+.api-workspace .api-canvas svg {
+  min-width: 750px;
+}
+.api-workspace .knowledge-columns {
+  align-items: start;
+}
+.api-workspace .knowledge-columns .api-form {
+  margin-top: 0;
+}
+.api-workspace .knowledge-columns .knowledge-side {
+  display: grid;
+  gap: 17px;
+}
+.api-workspace .settings-grid .api-form {
+  margin-top: 16px;
+}
+@media (min-width: 1351px) {
+  .api-workspace .review-with-decision {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+}
+@media (max-width: 1350px) {
+  .api-workspace .tools {
+    gap: 7px;
+  }
+  .api-workspace .top-search {
+    min-width: 180px;
+    width: 200px;
+  }
+  .api-workspace .workspace-role {
+    min-width: 110px;
+  }
+  .api-workspace .designer-body {
+    grid-template-columns: 230px minmax(0, 1fr) 250px;
+  }
+}
+@media (max-width: 1180px) {
+  .api-workspace .search-label,
+  .api-workspace .top-search .kbd {
+    display: none;
+  }
+  .api-workspace .top-search {
+    width: 37px;
+    min-width: 37px;
+    padding: 9px;
+  }
+  .api-workspace .locale-select {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .api-workspace .ticket-detail-layout,
+  .api-workspace .knowledge-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .api-workspace .designer-body {
+    grid-template-columns: 205px minmax(0, 1fr);
+    height: auto;
+  }
+  .api-workspace .designer-main {
+    min-height: 570px;
+  }
+  .api-workspace .designer-props {
+    grid-column: 1/-1;
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .api-workspace .designer-props {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .api-workspace .main {
+    margin-left: 0;
+  }
+  .api-workspace .sidebar {
+    width: 255px;
+  }
+  .api-workspace .sidebar:not(.open) {
+    visibility: hidden;
+  }
+  .api-workspace .navigation-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: #08243799;
+    z-index: 14;
+  }
+  .api-workspace .topbar {
+    padding: 12px 15px;
+    gap: 10px;
+    min-height: 70px;
+  }
+  .api-workspace .tools {
+    gap: 7px;
+  }
+  .api-workspace .topdivider,
+  .api-workspace .workspace-role,
+  .api-workspace .top-search {
+    display: none;
+  }
+  .api-workspace .topbar .project-select {
+    min-width: 0;
+    width: 125px;
+    max-width: 125px;
+    font-size: 11px;
+  }
+  .api-workspace .bread {
+    font-size: 11px;
+  }
+  .api-workspace .bread .environment-line {
+    font-size: 9px;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .api-workspace .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+  .api-workspace .row {
+    gap: 7px;
+  }
+  .api-workspace .content {
+    padding: 20px 15px 65px;
+  }
+  .api-workspace h1 {
+    font-size: 25px;
+    overflow-wrap: anywhere;
+  }
+  .api-workspace .filters .input {
+    width: 100%;
+  }
+  .api-workspace .filters label {
+    max-width: 100%;
+  }
+  .api-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .api-workspace .ticket-secondary .table {
+    min-width: 450px;
+  }
+  .api-workspace .designer-body,
+  .api-workspace .designer-props {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .api-workspace .designer-main {
+    min-height: 500px;
+  }
+  .api-workspace .designer-left {
+    max-height: 240px;
+  }
+  .api-workspace .designer-advanced {
+    padding: 20px 15px;
+  }
+  .api-workspace.standalone .topbar .small {
+    display: none;
+  }
+  .api-workspace.standalone .topbar strong {
+    font-size: 12px;
+  }
+  .api-workspace.standalone .topbar .btn {
+    font-size: 11px;
+  }
+}
+.api-workspace .field small {
+  color: #63748a;
+}
+.api-workspace .review-document {
+  padding: 0;
+}
+.api-workspace .review-document > p {
+  padding: 18px;
+}
+.api-workspace .review-document > label {
+  display: block;
+  margin: 16px 18px;
+  font-size: 12px;
+}
+.api-workspace .review-document > section > p,
+.api-workspace .review-document > section > .pill {
+  margin-left: 18px;
+}
+.api-workspace .api-form > .api-check {
+  margin: 0;
+}
+.api-workspace .designer-node-list {
+  padding: 0;
+  list-style: none;
+  margin: 0 0 20px;
+}
+.api-workspace .designer-node-list .designer-template {
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  background: #fff;
+}
+.api-workspace .designer-node-list .designer-template:hover {
+  border-color: #6898df;
+  background: #eef5ff;
+}
+.api-workspace .topbar .workspace-role {
+  width: 165px;
+  max-width: 165px;
+  min-width: 0;
+}
+.api-workspace .canvas-node-name {
+  font:
+    650 12px Inter,
+    Arial,
+    sans-serif;
+  text-align: center;
+  color: #223c4a;
+  line-height: 1.4;
+}
+.api-workspace .template-grid + .card {
+  margin-top: 17px;
+}

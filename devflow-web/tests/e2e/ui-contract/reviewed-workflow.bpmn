@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:devflow="https://devflow.ai/schema/bpmn/1.0" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_DevFlow" targetNamespace="https://devflow.ai/workflows">
+  <bpmn:process id="Process_DevFlow" name="CI/CD Investigation" isExecutable="true" devflow:reviewPolicy="{}">
+    <bpmn:startEvent id="start" name="Start" devflow:kind="start" devflow:config="{}">
+      <bpmn:outgoing>DevflowFlow_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="triage" name="Investigate incident" devflow:kind="ai" devflow:operation="investigate" devflow:config="{&#34;operation&#34;:&#34;investigate&#34;}">
+      <bpmn:incoming>DevflowFlow_0</bpmn:incoming>
+      <bpmn:outgoing>DevflowFlow_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="End" devflow:kind="end" devflow:config="{}">
+      <bpmn:incoming>DevflowFlow_1</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="DevflowFlow_0" sourceRef="start" targetRef="triage" />
+    <bpmn:sequenceFlow id="DevflowFlow_1" sourceRef="triage" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_DevFlow">
+    <bpmndi:BPMNPlane id="Plane_DevFlow" bpmnElement="Process_DevFlow">
+      <bpmndi:BPMNShape id="DevflowShape_0" bpmnElement="start">
+        <dc:Bounds x="70" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DevflowShape_1" bpmnElement="triage">
+        <dc:Bounds x="280" y="180" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DevflowShape_2" bpmnElement="end">
+        <dc:Bounds x="490" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DevflowEdge_0" bpmnElement="DevflowFlow_0">
+        <di:waypoint x="106" y="198" />
+        <di:waypoint x="280" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DevflowEdge_1" bpmnElement="DevflowFlow_1">
+        <di:waypoint x="420" y="220" />
+        <di:waypoint x="490" y="198" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,15 @@
+# Supply a reviewed official Playwright image matching package.json, pinned by digest.
+# Example shape only: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:<verified digest>
+ARG PLAYWRIGHT_IMAGE
+FROM ${PLAYWRIGHT_IMAGE}
+USER root
+WORKDIR /work
+RUN node -e "if(process.versions.node.split('.')[0]!=='24')process.exit(1)"
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
+RUN corepack prepare pnpm@10.32.1 --activate && pnpm install --frozen-lockfile
+COPY . .
+RUN chown -R pwuser:pwuser /work
+USER pwuser
+ENV CI=true E2E_START_WEB=false
+CMD ["pnpm", "exec", "playwright", "test", "--project=chromium", "--grep=@p0"]

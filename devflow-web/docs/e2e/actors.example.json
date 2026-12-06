@@ -1,0 +1,62 @@
+{
+  "workers": [
+    {
+      "requester": {
+        "userId": "pay-requester-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "REQUESTER",
+        "tokenEnv": "E2E_PAY_REQUESTER_TOKEN",
+        "projectIds": ["project-pay"]
+      },
+      "support": {
+        "userId": "pay-support-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "SUPPORT_ENGINEER",
+        "tokenEnv": "E2E_PAY_SUPPORT_TOKEN",
+        "projectIds": ["project-pay"]
+      },
+      "reviewer": {
+        "userId": "pay-reviewer-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "TECH_LEAD",
+        "tokenEnv": "E2E_PAY_REVIEWER_TOKEN",
+        "projectIds": ["project-pay"]
+      },
+      "reviewer2": {
+        "userId": "pay-reviewer2-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "TECH_LEAD",
+        "tokenEnv": "E2E_PAY_REVIEWER2_TOKEN",
+        "projectIds": ["project-pay"]
+      },
+      "approver": {
+        "userId": "pay-approver-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "TECH_LEAD",
+        "tokenEnv": "E2E_PAY_APPROVER_TOKEN",
+        "projectIds": ["project-pay"]
+      },
+      "cityRequester": {
+        "userId": "city-requester-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "REQUESTER",
+        "tokenEnv": "E2E_CITY_REQUESTER_TOKEN",
+        "projectIds": ["project-city"]
+      },
+      "cityReviewer": {
+        "userId": "city-reviewer-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "TECH_LEAD",
+        "tokenEnv": "E2E_CITY_REVIEWER_TOKEN",
+        "projectIds": ["project-city"]
+      },
+      "admin": {
+        "userId": "test-admin-w0",
+        "tenantId": "isolated-e2e-tenant",
+        "role": "ADMIN",
+        "tokenEnv": "E2E_ADMIN_TOKEN",
+        "projectIds": ["project-pay", "project-city"]
+      }
+    }
+  ]
+}

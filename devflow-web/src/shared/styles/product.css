@@ -1,0 +1,382 @@
+/* Shared product spacing and hierarchy; feature styles retain their own layouts. */
+.api-workspace {
+  --workspace-space: 20px;
+  --workspace-gutter: 24px;
+  --radius: 10px;
+  --shadow: none;
+}
+.api-workspace .content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--workspace-space);
+  padding: var(--workspace-gutter) var(--workspace-gutter) 32px;
+}
+.api-workspace .content > .pagehead,
+.api-workspace .content > .card,
+.api-workspace .content > .grid,
+.api-workspace .content > .api-two,
+.api-workspace .content > .runtime-summary,
+.api-workspace .content > .runtime-layout,
+.api-workspace .content > .filters {
+  margin: 0;
+}
+.api-workspace .content > .pagehead {
+  min-height: 38px;
+  gap: 16px;
+}
+.api-workspace .pagehead h1 {
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.api-workspace .subtitle {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.api-workspace .topbar .workspace-role {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  height: 28px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: #f2f5f9;
+  font-size: 11px;
+}
+.api-workspace .grid {
+  gap: var(--workspace-space);
+  align-items: start;
+}
+.api-workspace .card {
+  box-shadow: none;
+  border-color: #e1e6ed;
+}
+.api-workspace .card.pad,
+.api-workspace .card.pad-lg {
+  padding: 20px;
+}
+.api-workspace .sectiontitle {
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.api-workspace .sectiontitle h2 {
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.api-workspace .kpi {
+  padding: 18px 20px;
+  box-shadow: none;
+}
+.api-workspace .kpi .big {
+  font-size: 30px;
+  margin: 8px 0 0;
+}
+.api-workspace .btn {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.api-workspace .btn.tiny {
+  min-height: 30px;
+  padding: 5px 10px;
+}
+.api-workspace .table th {
+  padding: 10px 12px;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+}
+.api-workspace .table td {
+  padding: 12px;
+  line-height: 1.5;
+}
+.api-workspace .table .btn {
+  min-height: 30px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.api-workspace .tablewrap {
+  border-radius: 6px;
+}
+.api-workspace .filters > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.api-workspace .api-pagination {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f4;
+  color: #68778b;
+  font-size: 12px;
+}
+.api-workspace .api-details {
+  margin: 12px 0;
+}
+.api-workspace .api-details > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.4fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+}
+.api-workspace .api-details dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: 500;
+}
+.api-workspace .api-form {
+  gap: 16px;
+  margin: 0;
+}
+.api-workspace .api-form .field {
+  margin: 0;
+}
+.api-workspace .api-form .field:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.api-workspace .api-form input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  order: -1;
+}
+.api-workspace .modal {
+  width: min(720px, 100%);
+}
+.api-workspace .modalhead,
+.api-workspace .modalbody,
+.api-workspace .modalfoot {
+  padding: 20px 24px;
+}
+.api-workspace .modalhead h2 {
+  font-size: 18px;
+}
+.api-workspace .modal .api-form-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.api-workspace .modal .api-form-columns > :not(.field),
+.api-workspace .modal .api-form-columns .field-wide {
+  grid-column: 1 / -1;
+}
+.api-workspace .dashboard-review-item {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+.api-workspace .dashboard-columns .lineitem {
+  padding: 12px 0;
+}
+.api-workspace .quiet-link {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding-top: 12px;
+}
+.api-workspace .section-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #dfe5ed;
+  overflow-x: auto;
+}
+.api-workspace .section-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 10px 0 12px;
+  color: #637187;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.api-workspace .section-tabs button.active {
+  color: #245fc2;
+  border-bottom-color: currentColor;
+  font-weight: 650;
+}
+.api-workspace .settings-grid {
+  grid-template-columns: minmax(0, 720px);
+}
+.api-workspace .role-reference .lineitem {
+  align-items: start;
+  flex-direction: column;
+  gap: 6px;
+}
+.api-workspace .template-spec-details {
+  border-top: 1px solid #edf0f4;
+  padding-top: 12px;
+  margin-top: 16px;
+}
+.api-workspace .template-spec-details summary,
+.api-workspace .metadata-disclosure summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #576b84;
+}
+.api-workspace .metadata-disclosure pre {
+  font-weight: 400;
+  margin-top: 12px;
+}
+.api-workspace .template-spec-grid {
+  margin-top: 12px;
+}
+.api-workspace .template-footer .divider {
+  margin: 16px 0;
+}
+.api-workspace .knowledge-columns .empty {
+  padding: 32px 16px;
+}
+.api-workspace .knowledge-columns .row > .input {
+  min-width: 0;
+}
+.api-workspace .knowledge-columns form .btn.primary {
+  white-space: nowrap;
+}
+.api-workspace.copilot-workspace .main {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.api-workspace.copilot-workspace .topbar,
+.api-workspace.copilot-workspace .pagehead {
+  flex-shrink: 0;
+}
+.api-workspace.copilot-workspace .content {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: var(--workspace-gutter);
+}
+.api-workspace .copilot-shell {
+  box-shadow: none;
+}
+.api-workspace.copilot-workspace .copilot-shell {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  flex: 1;
+}
+.api-workspace.copilot-workspace .cp-chat {
+  min-height: 0;
+}
+.api-workspace .cp-context-card {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 0 0 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e4e9ef;
+}
+.api-workspace .cp-action-help {
+  color: #52657e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.api-workspace .api-job {
+  padding-top: 16px;
+  border-top: 1px solid #e5eaf0;
+}
+.api-workspace .api-job h2 {
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.api-workspace .api-job .detail-disclosure {
+  margin: 16px 0;
+}
+.api-workspace .cp-action-help summary {
+  cursor: pointer;
+}
+.api-workspace .cp-side-bottom {
+  padding: 12px 4px 0;
+  border: 0;
+  border-top: 1px solid #e4e9ef;
+  border-radius: 0;
+  background: transparent;
+}
+.api-workspace .cp-prompt {
+  padding: 14px;
+  min-height: 82px;
+}
+.api-workspace .cp-prompt strong {
+  font-size: 12px;
+}
+.api-workspace .cp-bottom-actions {
+  gap: 8px;
+}
+.live-mode .panel {
+  padding: 20px;
+  border: 1px solid #e1e6ed;
+  border-radius: 10px;
+  box-shadow: none;
+  margin: 20px 0;
+}
+.live-mode .intro {
+  color: #68778b;
+  font-size: 13px;
+}
+@media (max-width: 1120px) {
+  .api-workspace {
+    --workspace-gutter: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .api-workspace {
+    --workspace-gutter: 16px;
+    --workspace-space: 16px;
+  }
+  .api-workspace .pagehead h1 {
+    font-size: 23px;
+  }
+  .api-workspace .pagehead {
+    align-items: stretch;
+  }
+  .api-workspace .pagehead > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .api-workspace .topbar .workspace-role {
+    display: none;
+  }
+  .api-workspace .pagehead .actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .api-workspace .card.pad,
+  .api-workspace .card.pad-lg {
+    padding: 16px;
+  }
+  .api-workspace .modalhead,
+  .api-workspace .modalbody,
+  .api-workspace .modalfoot {
+    padding: 16px;
+  }
+  .api-workspace .modal .api-form-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .api-workspace .knowledge-columns form .row {
+    flex-wrap: wrap;
+  }
+  .api-workspace .knowledge-columns form .row > .input {
+    width: 100%;
+  }
+  .api-workspace.copilot-workspace .cp-side {
+    flex-shrink: 0;
+  }
+  .api-workspace.copilot-workspace .cp-side,
+  .api-workspace.copilot-workspace .cp-chat,
+  .api-workspace.copilot-workspace .cp-thread-list {
+    width: 100%;
+    max-width: 100%;
+  }
+}

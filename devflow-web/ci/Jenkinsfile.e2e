@@ -1,0 +1,63 @@
+// This job checks a web revision against an already prepared isolated environment.
+// Infrastructure owns deployment/migrations, Data owns seed/reset, AI owns the separate 40-case gate.
+pipeline {
+  agent { label 'devflow-e2e-node24-playwright-1.65.1' }
+  options { timestamps(); disableConcurrentBuilds(); timeout(time: 90, unit: 'MINUTES') }
+  parameters {
+    choice(name: 'E2E_LANE', choices: ['integration','fault-injection','staging'], description: 'Reviewed isolated target')
+    choice(name: 'E2E_GATE', choices: ['p0','smoke','full'], description: 'Missing, skipped and critical retried cases block this gate')
+    string(name: 'ENV_MANIFEST_CREDENTIAL', defaultValue: 'devflow-e2e-environment', description: 'Secret-file ID for the reviewed provenance/fixture manifest')
+    string(name: 'ACTORS_CREDENTIAL', defaultValue: 'devflow-e2e-actors', description: 'Secret-file ID for per-worker account references')
+    booleanParam(name: 'ENABLE_JIRA_SANDBOX', defaultValue: false, description: 'Explicit P1 sandbox-only opt-in; staging and capability prerequisites still required')
+  }
+  stages {
+    stage('Checkout reviewed web revision') { steps { checkout scm } }
+    stage('Static and unit checks') {
+      steps { sh '''corepack pnpm install --frozen-lockfile
+pnpm check
+pnpm check:e2e
+node --test scripts/e2e/csv.test.mjs
+pnpm exec playwright test --project=chromium --list''' }
+    }
+    stage('Isolated integrated browser gate') {
+      environment {
+        E2E_START_WEB = 'false'
+        E2E_ALLOW_TEST_MUTATIONS = 'true'
+        E2E_AI_MODE = 'deterministic-stub'
+        E2E_WORKERS = '1'
+      }
+      steps {
+        withCredentials([
+          file(credentialsId: params.ENV_MANIFEST_CREDENTIAL, variable: 'E2E_ENV_MANIFEST'),
+          file(credentialsId: params.ACTORS_CREDENTIAL, variable: 'E2E_ACTORS_FILE'),
+          string(credentialsId: 'devflow-e2e-requester', variable: 'E2E_PAY_REQUESTER_TOKEN'),
+          string(credentialsId: 'devflow-e2e-support', variable: 'E2E_PAY_SUPPORT_TOKEN'),
+          string(credentialsId: 'devflow-e2e-reviewer', variable: 'E2E_PAY_REVIEWER_TOKEN'),
+          string(credentialsId: 'devflow-e2e-reviewer-two', variable: 'E2E_PAY_REVIEWER2_TOKEN'),
+          string(credentialsId: 'devflow-e2e-approver', variable: 'E2E_PAY_APPROVER_TOKEN'),
+          string(credentialsId: 'devflow-e2e-city-requester', variable: 'E2E_CITY_REQUESTER_TOKEN'),
+          string(credentialsId: 'devflow-e2e-city-reviewer', variable: 'E2E_CITY_REVIEWER_TOKEN'),
+          string(credentialsId: 'devflow-e2e-admin', variable: 'E2E_ADMIN_TOKEN'),
+          string(credentialsId: 'devflow-e2e-control', variable: 'E2E_CONTROL_TOKEN')
+        ]) {
+          withEnv(["E2E_ENVIRONMENT=${params.E2E_LANE}", "E2E_GATE_SCOPE=${params.E2E_GATE}", "E2E_ENABLE_JIRA_SANDBOX=${params.ENABLE_JIRA_SANDBOX}"]) {
+            sh '''set +x
+if [ "$E2E_GATE" = full ]; then
+  pnpm exec playwright test --project=chromium --grep '@p[01]'
+else
+  pnpm exec playwright test --project=chromium --grep "@$E2E_GATE"
+fi'''
+          }
+        }
+      }
+    }
+  }
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: 'test-results/playwright-junit.xml'
+      archiveArtifacts allowEmptyArchive: true, artifacts: 'test-results/matrix-summary.json,test-results/artifacts/**/created-resources.json,playwright-report/**', excludes: '**/*.zip,**/*.webm,**/*.png,**/.auth/**,**/e2e-secrets/**'
+    }
+  }
+}
+// Configure E2E_CONTROL_URL privately on the runner; never expose fault endpoints on public ingress.
+// This job has no promotion stage. An independent AI gate and human release sign-off remain required.

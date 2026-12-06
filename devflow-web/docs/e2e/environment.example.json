@@ -1,0 +1,44 @@
+{
+  "environment": "integration",
+  "classification": "SYNTHETIC",
+  "isolated": true,
+  "testRunId": "local-reviewed-change-001",
+  "tenantId": "isolated-e2e-tenant",
+  "webOrigin": "http://127.0.0.1:8080",
+  "apiOrigin": "http://127.0.0.1:4000",
+  "dataset": {
+    "id": "e2e-core-v1",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "schemaRevision": "REPLACE_WITH_VERIFIED_LIQUIBASE_REVISION",
+  "repositories": {
+    "devflow-web": "working-tree:local",
+    "devflow-business-platform": "working-tree:local",
+    "devflow-ai-core": "working-tree:local",
+    "devflow-data-platform": "working-tree:local",
+    "devflow-infrastructure": "working-tree:local"
+  },
+  "capabilities": [],
+  "fixture": {
+    "payProject": "project-pay",
+    "cityProject": "project-city",
+    "templates": {
+      "SOFTWARE_SUPPORT": "project-pay:tpl-cicd:1.4",
+      "APPLICATION_ACCESS": "project-pay:tpl-access:1.2",
+      "DEVICE_PROVISIONING": "REPLACE_WITH_PUBLISHED_DEVICE_TEMPLATE_VERSION_ID"
+    },
+    "publishedTemplateCount": 8,
+    "seedTicket": "REPLACE_WITH_OWNED_INC_1041_CLONE_ID",
+    "seedTicketTitle": "Payment API pods restart after UAT deployment",
+    "knowledge": {
+      "query": "UAT PostgreSQL connection timeout",
+      "sourceId": "REPLACE_WITH_APPROVED_SOURCE_ID",
+      "documentId": "REPLACE_WITH_KB014_DOCUMENT_ID",
+      "versionId": "REPLACE_WITH_IMMUTABLE_DOCUMENT_VERSION_ID",
+      "title": "UAT PostgreSQL timeouts: diagnose application connectivity",
+      "payCanary": "REPLACE_WITH_UNIQUE_PAY_ONLY_PUBLIC_SEARCH_PHRASE",
+      "restrictedCanary": "REPLACE_WITH_RESTRICTED_SOURCE_CANARY"
+    }
+  },
+  "aiMode": "deterministic-stub"
+}

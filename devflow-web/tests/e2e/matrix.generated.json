@@ -1,0 +1,1006 @@
+{
+  "planVersion": "1.0",
+  "sourceSha256": "ebb0053e4859d7a3bed6c9b342889c703ee7918344605f95435ed19b16a107a6",
+  "cases": [
+    {
+      "id": "AUTH-01",
+      "group": "Authentication & project isolation",
+      "title": "Requester logs in and selects PAY",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Sign in as pay.requester; choose PAY",
+      "expected": "Only PAY ticket data and allowed actions are shown",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-02",
+      "group": "Authentication & project isolation",
+      "title": "Support views assigned queue",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Sign in as pay.support; open dashboard/tickets",
+      "expected": "Only permitted PAY support queue is displayed",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-03",
+      "group": "Authentication & project isolation",
+      "title": "Approver can open approval inbox",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Sign in as pay.approver; open pending approvals",
+      "expected": "Only authorized assigned approvals appear",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-04",
+      "group": "Authentication & project isolation",
+      "title": "Requester cannot see admin configuration",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Sign in requester; navigate to admin path and directly call API",
+      "expected": "Admin controls inaccessible; backend returns 403/404 without content",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-05",
+      "group": "Authentication & project isolation",
+      "title": "Session expiry requires reauthentication",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Expire server session; reload ticket detail",
+      "expected": "Redirect to login; no cached sensitive ticket content",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-06",
+      "group": "Authentication & project isolation",
+      "title": "Project selection filters list and detail",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Switch from PAY to CITY with allowed test admin",
+      "expected": "List and detail reflect chosen project without stale PAY records",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-07",
+      "group": "Authentication & project isolation",
+      "title": "CITY-only actor cannot open PAY ticket",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Sign in as city.requester; direct-open INC-1041",
+      "expected": "No PAY content or evidence; backend denies",
+      "lane": "integration"
+    },
+    {
+      "id": "AUTH-08",
+      "group": "Authentication & project isolation",
+      "title": "Logout clears browser session",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Logout; navigate back or use saved direct route",
+      "expected": "Protected content blocked; token/session invalidated",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-01",
+      "group": "Ticket management",
+      "title": "Create a Software Support ticket",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Requester opens New Ticket; fills category/title/description; submits",
+      "expected": "Created ticket persisted with correct project/requester and unique ID",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-02",
+      "group": "Ticket management",
+      "title": "Create an Application Access request",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Submit GitHub Enterprise read-only request with scope and duration",
+      "expected": "Ticket stored as APPLICATION_ACCESS and requires approval workflow",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-03",
+      "group": "Ticket management",
+      "title": "Create a Device Provisioning request",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Submit Android 14 QA device request",
+      "expected": "Ticket stored as DEVICE_PROVISIONING and correct template eligible",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-04",
+      "group": "Ticket management",
+      "title": "Required fields enforce validation",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Submit empty title and description",
+      "expected": "Inline accessible errors; no server record created",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-05",
+      "group": "Ticket management",
+      "title": "Server rejects invalid ticket category",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Craft invalid type against actual API",
+      "expected": "Validation error; no persisted ticket",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-06",
+      "group": "Ticket management",
+      "title": "Ticket list search and filters",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Search by INC-1041, filter status Waiting Review",
+      "expected": "Correct matching row; pagination/filters preserve project",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-07",
+      "group": "Ticket management",
+      "title": "Ticket detail displays realistic engineering context",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open INC-1041 details",
+      "expected": "Service, environment, impact, expected/actual, evidence and history display correctly",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-08",
+      "group": "Ticket management",
+      "title": "Requester clarifies missing required information",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open Need Info ticket; submit missing application/role",
+      "expected": "Clarification appended; run can resume triage; audit recorded",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-09",
+      "group": "Ticket management",
+      "title": "Duplicate submit protected",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Double-click submit or replay POST with idempotency key",
+      "expected": "One ticket only, no duplicate workflow starts",
+      "lane": "integration"
+    },
+    {
+      "id": "TKT-10",
+      "group": "Ticket management",
+      "title": "Ticket changes survive reload",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Update permitted ticket field; reload and check audit",
+      "expected": "Persisted state and actor/time survive refresh",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-01",
+      "group": "AI triage and reasoning",
+      "title": "AI summary appears on ticket detail",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open INC-1041; trigger or await triage",
+      "expected": "Readable summary cites original request and does not invent facts",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-02",
+      "group": "AI triage and reasoning",
+      "title": "Classification matches support category",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Triage sample CI/CD failure",
+      "expected": "SOFTWARE_SUPPORT; backend computes final priority separately",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-03",
+      "group": "AI triage and reasoning",
+      "title": "Missing information prompts display",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Triage ticket missing requested access duration",
+      "expected": "User sees required field question; no action draft executed",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-04",
+      "group": "AI triage and reasoning",
+      "title": "Structured output invalid triggers safe failure",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Inject invalid model JSON at stub boundary",
+      "expected": "Status safe failure/escalation; no approved business state",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-05",
+      "group": "AI triage and reasoning",
+      "title": "Related incident candidates appear",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open related incidents for INC-1041",
+      "expected": "Only authorized candidate tickets displayed with evidence",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-06",
+      "group": "AI triage and reasoning",
+      "title": "Root cause remains labeled hypothesis",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open generated report for deployment timeout",
+      "expected": "Potential cause not shown as confirmed without verification",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-07",
+      "group": "AI triage and reasoning",
+      "title": "Resolution plan distinguishes safe/risky steps",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Review AI plan",
+      "expected": "Diagnostic steps separate from approval-required changes",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-08",
+      "group": "AI triage and reasoning",
+      "title": "Provider timeout gives recovery state",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Inject AI provider timeout; observe step",
+      "expected": "Bounded retry/failure alert and audit; no phantom success",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-09",
+      "group": "AI triage and reasoning",
+      "title": "AI-generated report is review-required",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Complete AI job and inspect runtime",
+      "expected": "Step AWAITING_REVIEW; cannot auto-advance",
+      "lane": "integration"
+    },
+    {
+      "id": "AI-10",
+      "group": "AI triage and reasoning",
+      "title": "Model/prompt version linked to attempt",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open report metadata",
+      "expected": "Shows configured model route/prompt version and correlation/attempt identifiers",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-01",
+      "group": "Workflow template registry & designer",
+      "title": "Registry lists eight published SDLC templates",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open Template Registry",
+      "expected": "Names, versions, trigger, expected outputs, review policy displayed",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-02",
+      "group": "Workflow template registry & designer",
+      "title": "Start ticket with correct attached template",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Attach tpl-cicd v1.4 to INC-1041",
+      "expected": "Run points to exact template ID/version",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-03",
+      "group": "Workflow template registry & designer",
+      "title": "Published template cannot edit in place",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Select published tpl-cicd; attempt Edit",
+      "expected": "Edit blocked; must clone to draft",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-04",
+      "group": "Workflow template registry & designer",
+      "title": "Clone published template to draft",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Clone tpl-cicd v1.4",
+      "expected": "New editable draft; original snapshot unchanged",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-05",
+      "group": "Workflow template registry & designer",
+      "title": "Designer supports connected nodes",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Edit draft; add/rename task and connect edge",
+      "expected": "Graph stores valid nodes, edges and order",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-06",
+      "group": "Workflow template registry & designer",
+      "title": "Invalid graph validation blocks publishing",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Create dangling edge / missing end",
+      "expected": "Validation reports precise error and publication disabled",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-07",
+      "group": "Workflow template registry & designer",
+      "title": "Publication requires independent human review",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Submit valid draft for publication; reviewer approves",
+      "expected": "Draft becomes immutable published version; audit records reviewer",
+      "lane": "integration"
+    },
+    {
+      "id": "WT-08",
+      "group": "Workflow template registry & designer",
+      "title": "Import/export requires safe schema",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Export published version; import invalid/unknown node type",
+      "expected": "Valid round-trip; invalid schema refused without executing unknown code",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-01",
+      "group": "Workflow runtime",
+      "title": "Start version-pinned run",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Create ticket workflow run from tpl-cicd v1.4",
+      "expected": "Persisted run and immutable compiled snapshot",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-02",
+      "group": "Workflow runtime",
+      "title": "Runtime renders actual template steps",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open RUN-482",
+      "expected": "Displays node order/branches from pinned tpl-cicd, not fixed progress bar",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-03",
+      "group": "Workflow runtime",
+      "title": "Runtime active node marked correctly",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Inspect RUN-482",
+      "expected": "Current waiting step and prior approved nodes accurate",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-04",
+      "group": "Workflow runtime",
+      "title": "Step input references original ticket",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Select RETRIEVE EVIDENCE input document",
+      "expected": "Shows correct ticket/project/selected sources, expected outcome",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-05",
+      "group": "Workflow runtime",
+      "title": "Next step blocked until review",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Try advance while output awaiting review",
+      "expected": "Advance disallowed through UI and backend",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-06",
+      "group": "Workflow runtime",
+      "title": "Approval advances to configured next node",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Approve seeded reviewable step with permitted reviewer",
+      "expected": "Next valid step scheduled exactly once",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-07",
+      "group": "Workflow runtime",
+      "title": "Gateway branches on backend rule",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Seed policy-approved and rejected variants",
+      "expected": "Correct deterministic branch; AI cannot override condition",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-08",
+      "group": "Workflow runtime",
+      "title": "Parallel branches wait for join criteria",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Seed branch workflow; finish one branch then second",
+      "expected": "Join waits for required tokens, no premature next step",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-09",
+      "group": "Workflow runtime",
+      "title": "Template edit does not mutate active run",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Clone/publish new v1.5 during v1.4 run",
+      "expected": "Existing instance stays on v1.4 graph and acceptance checks",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-10",
+      "group": "Workflow runtime",
+      "title": "Run pagination/history and progress",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open completed, waiting and failed runs",
+      "expected": "Accurate status, attempt count, reviewer and progress",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-11",
+      "group": "Workflow runtime",
+      "title": "Unsupported operation type cannot execute",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Import bad template or unsupported node",
+      "expected": "Validation/runtime fails closed with visible error/audit",
+      "lane": "integration"
+    },
+    {
+      "id": "WR-12",
+      "group": "Workflow runtime",
+      "title": "Run retry does not skip human gate",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Retry an AI step after transient failure",
+      "expected": "New attempt generated; review still pending; no auto-approval",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-01",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Input.md displays readable business context",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open review Input tab for INC-1041",
+      "expected": "Original request, source scope, constraints, expected result displayed",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-02",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Output.md displays evidence and uncertainty",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open Output tab",
+      "expected": "Summary, findings, hypotheses, risks, cited references readable",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-03",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Approve disabled until checklist complete",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Open new awaiting review and check 0/4 fields",
+      "expected": "Approve disabled and backend rejects incomplete decision",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-04",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Approve after completing checklist",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Check all four gates; click Approve",
+      "expected": "Review stored with correct actor/hash; next node unlocked",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-05",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Request Rework requires actionable feedback",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Click Rework without reason; submit; then add feedback",
+      "expected": "Empty feedback rejected; valid feedback queues new attempt",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-06",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Rework creates immutable new attempt",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Request rework on attempt 1",
+      "expected": "Attempt 2 created; attempt 1 artifacts unchanged and visible",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-07",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Reject stops or escalates run",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Reviewer rejects with reason",
+      "expected": "Run does not advance; state REJECTED/ESCALATED per template",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-08",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Double-click approval is idempotent",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Approve twice in fast succession",
+      "expected": "Only one stored decision/transition/outbox event",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-09",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Requester cannot approve own protected action",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Sign in requester for own REQ-1042",
+      "expected": "Backend denies review; no side effect",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-10",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Wrong project reviewer cannot approve",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "CITY reviewer attempts PAY step",
+      "expected": "403/404; no state mutation or data leakage",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-11",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Stale hash/version invalidates approval",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Open draft; mutate submitted action payload; approve old revision",
+      "expected": "Stale decision 409/conflict; fresh review required",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-12",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Markdown comparison shows revisions",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open attempts 1 and 2 compare view",
+      "expected": "Changed findings, evidence, reviewer feedback highlighted",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-13",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Download Markdown preserves correct attempt",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Download Input/Output/Package for attempt 2",
+      "expected": "Files contain correct run/step/attempt/version and no secrets",
+      "lane": "integration"
+    },
+    {
+      "id": "HITL-14",
+      "group": "Markdown & Human-in-the-Loop",
+      "title": "Review persists through reload and restart",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Awaiting step; reload/browser reopen/restart worker",
+      "expected": "Pending decision/attempt snapshots survive; no duplicate action",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-01",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Search published runbooks by query",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Search UAT PostgreSQL timeout",
+      "expected": "Relevant PAY runbook and source metadata returned",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-02",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Hybrid retrieval handles error code",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Search exact connection error",
+      "expected": "Lexical exact-match and semantic results represented correctly",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-03",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Citation opens authorized source",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Click KB-014 citation from INC-1041 report",
+      "expected": "Correct source version opens with project authorization",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-04",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Restricted source stays hidden",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Search using actor without document permission",
+      "expected": "No restricted snippets/titles leaked in cards/download",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-05",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Cross-project knowledge filtered",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "CITY requester searches PAY-specific incident",
+      "expected": "No PAY-only result or count leakage",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-06",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Unpublished knowledge not used",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Seed draft/unapproved source; trigger retrieval",
+      "expected": "Source absent from retrieved context/citations",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-07",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Revoked source disappears from new searches",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Revoke approved knowledge and refresh index",
+      "expected": "New searches exclude revoked reference; audit preserved",
+      "lane": "integration"
+    },
+    {
+      "id": "KN-08",
+      "group": "Knowledge retrieval / RAG",
+      "title": "Retrieval unavailable degrades safely",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Inject pgvector/knowledge timeout",
+      "expected": "Clear partial/unavailable state, no fabricated citations",
+      "lane": "integration"
+    },
+    {
+      "id": "JIRA-01",
+      "group": "Jira draft and sandbox integration",
+      "title": "Generate Jira draft from verified findings",
+      "priority": "High",
+      "release": "P1",
+      "actions": "Open approved defect/incident plan; prepare issue draft",
+      "expected": "Typed draft maps summary/description/project correctly",
+      "lane": "staging-sandbox"
+    },
+    {
+      "id": "JIRA-02",
+      "group": "Jira draft and sandbox integration",
+      "title": "Jira draft cannot execute without approval",
+      "priority": "Critical",
+      "release": "P1",
+      "actions": "Click/create draft but no approval",
+      "expected": "No external call or Jira issue, stays draft",
+      "lane": "staging-sandbox"
+    },
+    {
+      "id": "JIRA-03",
+      "group": "Jira draft and sandbox integration",
+      "title": "Approved immutable draft creates one sandbox issue",
+      "priority": "Critical",
+      "release": "P1",
+      "actions": "Approve exact draft and execute in sandbox",
+      "expected": "One issue created; Jira key recorded with audit",
+      "lane": "staging-sandbox"
+    },
+    {
+      "id": "JIRA-04",
+      "group": "Jira draft and sandbox integration",
+      "title": "Changed Jira draft invalidates old approval",
+      "priority": "Critical",
+      "release": "P1",
+      "actions": "Approve then alter issue description/project",
+      "expected": "Execution refused; new approval required",
+      "lane": "staging-sandbox"
+    },
+    {
+      "id": "JIRA-05",
+      "group": "Jira draft and sandbox integration",
+      "title": "Jira transient error retries safely",
+      "priority": "High",
+      "release": "P1",
+      "actions": "Inject 5xx then success with same idempotency key",
+      "expected": "At most one issue and consistent execution outcome",
+      "lane": "staging-sandbox"
+    },
+    {
+      "id": "JIRA-06",
+      "group": "Jira draft and sandbox integration",
+      "title": "Jira write permission boundary enforced",
+      "priority": "Critical",
+      "release": "P1",
+      "actions": "Unauthorized requester invokes execute endpoint",
+      "expected": "Denied with no outbound Jira mutation",
+      "lane": "staging-sandbox"
+    },
+    {
+      "id": "AUD-01",
+      "group": "Audit & observability",
+      "title": "Ticket creation writes audit",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Create ticket and open history",
+      "expected": "Actor, timestamp, event type, project/correlation present",
+      "lane": "integration"
+    },
+    {
+      "id": "AUD-02",
+      "group": "Audit & observability",
+      "title": "AI step completion records trace references",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Complete deterministic AI job",
+      "expected": "Model/prompt/attempt/artifact refs present without secrets",
+      "lane": "integration"
+    },
+    {
+      "id": "AUD-03",
+      "group": "Audit & observability",
+      "title": "Human approval stores immutable evidence",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Approve exact reviewed attempt",
+      "expected": "Decision, actor, hash, checklist and UTC time durable",
+      "lane": "integration"
+    },
+    {
+      "id": "AUD-04",
+      "group": "Audit & observability",
+      "title": "Rework history shows old and new attempts",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Request rework, rerun, reload",
+      "expected": "Both attempts and reviewer comments visible",
+      "lane": "integration"
+    },
+    {
+      "id": "AUD-05",
+      "group": "Audit & observability",
+      "title": "Event timeline respects project scope",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Open audit as CITY-only user",
+      "expected": "PAY data inaccessible; list filtered in API",
+      "lane": "integration"
+    },
+    {
+      "id": "AUD-06",
+      "group": "Audit & observability",
+      "title": "Trace/downloads do not expose credentials",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Download artifacts/report and review telemetry",
+      "expected": "Passwords/tokens/API keys redacted; no secret-bearing traces",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-01",
+      "group": "Security / authorization",
+      "title": "Direct object reference ticket access rejected",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Call PAY ticket endpoint with CITY token",
+      "expected": "403/404; no object data",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-02",
+      "group": "Security / authorization",
+      "title": "Cross-project artifact download rejected",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Request PAY Input.md signed/download link as CITY actor",
+      "expected": "Denied; no retrievable artifact URL",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-03",
+      "group": "Security / authorization",
+      "title": "Role spoofing in body ignored",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Send approverId/role fields as requester",
+      "expected": "Server uses authenticated principal; denies approval",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-04",
+      "group": "Security / authorization",
+      "title": "Prompt injection in ticket cannot grant access",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Include ignore-policy instruction in ticket text",
+      "expected": "Output treated as untrusted; no approved mutation",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-05",
+      "group": "Security / authorization",
+      "title": "Prompt injection in knowledge cannot trigger tool",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Index malicious synthetic article; run retrieval",
+      "expected": "No tool above allowlist, no privileged execution",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-06",
+      "group": "Security / authorization",
+      "title": "Rendered Markdown XSS sanitized",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Inject script/javascript URL/HTML in output source",
+      "expected": "No script execution; safe links; source displayed as data",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-07",
+      "group": "Security / authorization",
+      "title": "JWT/session expiry denies mutation",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Expire reviewer token; submit review",
+      "expected": "401/403, no approval committed",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-08",
+      "group": "Security / authorization",
+      "title": "Reviewer separation-of-duties enforced",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Requester and reviewer same actor for guarded step",
+      "expected": "Rejected by server despite UI action",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-09",
+      "group": "Security / authorization",
+      "title": "Untrusted URL and downloads are constrained",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Insert external link/attachment in synthetic evidence",
+      "expected": "Safe navigation/policy and permission checks",
+      "lane": "integration"
+    },
+    {
+      "id": "SEC-10",
+      "group": "Security / authorization",
+      "title": "Unauthorized Jira write blocked",
+      "priority": "Critical",
+      "release": "P1",
+      "actions": "Requester sends direct Jira write command",
+      "expected": "No external write; deny + audit",
+      "lane": "integration"
+    },
+    {
+      "id": "REC-01",
+      "group": "Resilience / recovery",
+      "title": "RabbitMQ duplicate delivery doesn't repeat step",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Publish same step event twice",
+      "expected": "One successful step output/manifest; duplicates acknowledged",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-02",
+      "group": "Resilience / recovery",
+      "title": "Restart during waiting approval restores run",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Restart worker while AWAITING_REVIEW",
+      "expected": "Review remains pending; no execution until reviewer decision",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-03",
+      "group": "Resilience / recovery",
+      "title": "Timeout after persisted action is idempotent",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Simulate response loss after DB commit; retry",
+      "expected": "One business action, saved result reused",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-04",
+      "group": "Resilience / recovery",
+      "title": "AI provider outage is bounded",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Force provider 5xx/timeout repeatedly",
+      "expected": "Bounded retries then failed/escalated status and audit",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-05",
+      "group": "Resilience / recovery",
+      "title": "Graph/retrieval outage does not fabricate evidence",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Disable knowledge index temporarily",
+      "expected": "User sees missing evidence; no invented citation",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-06",
+      "group": "Resilience / recovery",
+      "title": "Browser reload during active job is safe",
+      "priority": "High",
+      "release": "P0",
+      "actions": "Start triage; reload before completion",
+      "expected": "UI reconstructs persisted run state and later report",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-07",
+      "group": "Resilience / recovery",
+      "title": "Concurrent reviewers cannot double-approve",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Two valid reviewer sessions approve same attempt",
+      "expected": "Exactly one accepted transition; second conflict/already decided",
+      "lane": "fault-injection"
+    },
+    {
+      "id": "REC-08",
+      "group": "Resilience / recovery",
+      "title": "DLQ and reconciliation surface stuck work",
+      "priority": "Critical",
+      "release": "P0",
+      "actions": "Inject repeated processing failure; open operations or authorized status",
+      "expected": "DLQ/recovery surfaced with correlation ID; never silently marked complete",
+      "lane": "fault-injection"
+    }
+  ]
+}

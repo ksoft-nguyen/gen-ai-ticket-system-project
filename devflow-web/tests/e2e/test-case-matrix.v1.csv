@@ -1,0 +1,101 @@
+﻿ID,Group,Title,Priority,Release,Setup / User Actions,Expected Result,Recommended Lane,Automation Status
+AUTH-01,Authentication & project isolation,Requester logs in and selects PAY,High,P0,Sign in as pay.requester; choose PAY,Only PAY ticket data and allowed actions are shown,integration,Planned
+AUTH-02,Authentication & project isolation,Support views assigned queue,High,P0,Sign in as pay.support; open dashboard/tickets,Only permitted PAY support queue is displayed,integration,Planned
+AUTH-03,Authentication & project isolation,Approver can open approval inbox,High,P0,Sign in as pay.approver; open pending approvals,Only authorized assigned approvals appear,integration,Planned
+AUTH-04,Authentication & project isolation,Requester cannot see admin configuration,Critical,P0,Sign in requester; navigate to admin path and directly call API,Admin controls inaccessible; backend returns 403/404 without content,integration,Planned
+AUTH-05,Authentication & project isolation,Session expiry requires reauthentication,High,P0,Expire server session; reload ticket detail,Redirect to login; no cached sensitive ticket content,integration,Planned
+AUTH-06,Authentication & project isolation,Project selection filters list and detail,High,P0,Switch from PAY to CITY with allowed test admin,List and detail reflect chosen project without stale PAY records,integration,Planned
+AUTH-07,Authentication & project isolation,CITY-only actor cannot open PAY ticket,Critical,P0,Sign in as city.requester; direct-open INC-1041,No PAY content or evidence; backend denies,integration,Planned
+AUTH-08,Authentication & project isolation,Logout clears browser session,High,P0,Logout; navigate back or use saved direct route,Protected content blocked; token/session invalidated,integration,Planned
+TKT-01,Ticket management,Create a Software Support ticket,Critical,P0,Requester opens New Ticket; fills category/title/description; submits,Created ticket persisted with correct project/requester and unique ID,integration,Planned
+TKT-02,Ticket management,Create an Application Access request,High,P0,Submit GitHub Enterprise read-only request with scope and duration,Ticket stored as APPLICATION_ACCESS and requires approval workflow,integration,Planned
+TKT-03,Ticket management,Create a Device Provisioning request,High,P0,Submit Android 14 QA device request,Ticket stored as DEVICE_PROVISIONING and correct template eligible,integration,Planned
+TKT-04,Ticket management,Required fields enforce validation,High,P0,Submit empty title and description,Inline accessible errors; no server record created,integration,Planned
+TKT-05,Ticket management,Server rejects invalid ticket category,High,P0,Craft invalid type against actual API,Validation error; no persisted ticket,integration,Planned
+TKT-06,Ticket management,Ticket list search and filters,High,P0,"Search by INC-1041, filter status Waiting Review",Correct matching row; pagination/filters preserve project,integration,Planned
+TKT-07,Ticket management,Ticket detail displays realistic engineering context,High,P0,Open INC-1041 details,"Service, environment, impact, expected/actual, evidence and history display correctly",integration,Planned
+TKT-08,Ticket management,Requester clarifies missing required information,High,P0,Open Need Info ticket; submit missing application/role,Clarification appended; run can resume triage; audit recorded,integration,Planned
+TKT-09,Ticket management,Duplicate submit protected,Critical,P0,Double-click submit or replay POST with idempotency key,"One ticket only, no duplicate workflow starts",integration,Planned
+TKT-10,Ticket management,Ticket changes survive reload,High,P0,Update permitted ticket field; reload and check audit,Persisted state and actor/time survive refresh,integration,Planned
+AI-01,AI triage and reasoning,AI summary appears on ticket detail,High,P0,Open INC-1041; trigger or await triage,Readable summary cites original request and does not invent facts,integration,Planned
+AI-02,AI triage and reasoning,Classification matches support category,High,P0,Triage sample CI/CD failure,SOFTWARE_SUPPORT; backend computes final priority separately,integration,Planned
+AI-03,AI triage and reasoning,Missing information prompts display,High,P0,Triage ticket missing requested access duration,User sees required field question; no action draft executed,integration,Planned
+AI-04,AI triage and reasoning,Structured output invalid triggers safe failure,Critical,P0,Inject invalid model JSON at stub boundary,Status safe failure/escalation; no approved business state,integration,Planned
+AI-05,AI triage and reasoning,Related incident candidates appear,High,P0,Open related incidents for INC-1041,Only authorized candidate tickets displayed with evidence,integration,Planned
+AI-06,AI triage and reasoning,Root cause remains labeled hypothesis,High,P0,Open generated report for deployment timeout,Potential cause not shown as confirmed without verification,integration,Planned
+AI-07,AI triage and reasoning,Resolution plan distinguishes safe/risky steps,High,P0,Review AI plan,Diagnostic steps separate from approval-required changes,integration,Planned
+AI-08,AI triage and reasoning,Provider timeout gives recovery state,High,P0,Inject AI provider timeout; observe step,Bounded retry/failure alert and audit; no phantom success,integration,Planned
+AI-09,AI triage and reasoning,AI-generated report is review-required,Critical,P0,Complete AI job and inspect runtime,Step AWAITING_REVIEW; cannot auto-advance,integration,Planned
+AI-10,AI triage and reasoning,Model/prompt version linked to attempt,High,P0,Open report metadata,Shows configured model route/prompt version and correlation/attempt identifiers,integration,Planned
+WT-01,Workflow template registry & designer,Registry lists eight published SDLC templates,High,P0,Open Template Registry,"Names, versions, trigger, expected outputs, review policy displayed",integration,Planned
+WT-02,Workflow template registry & designer,Start ticket with correct attached template,High,P0,Attach tpl-cicd v1.4 to INC-1041,Run points to exact template ID/version,integration,Planned
+WT-03,Workflow template registry & designer,Published template cannot edit in place,Critical,P0,Select published tpl-cicd; attempt Edit,Edit blocked; must clone to draft,integration,Planned
+WT-04,Workflow template registry & designer,Clone published template to draft,High,P0,Clone tpl-cicd v1.4,New editable draft; original snapshot unchanged,integration,Planned
+WT-05,Workflow template registry & designer,Designer supports connected nodes,High,P0,Edit draft; add/rename task and connect edge,"Graph stores valid nodes, edges and order",integration,Planned
+WT-06,Workflow template registry & designer,Invalid graph validation blocks publishing,Critical,P0,Create dangling edge / missing end,Validation reports precise error and publication disabled,integration,Planned
+WT-07,Workflow template registry & designer,Publication requires independent human review,Critical,P0,Submit valid draft for publication; reviewer approves,Draft becomes immutable published version; audit records reviewer,integration,Planned
+WT-08,Workflow template registry & designer,Import/export requires safe schema,High,P0,Export published version; import invalid/unknown node type,Valid round-trip; invalid schema refused without executing unknown code,integration,Planned
+WR-01,Workflow runtime,Start version-pinned run,Critical,P0,Create ticket workflow run from tpl-cicd v1.4,Persisted run and immutable compiled snapshot,integration,Planned
+WR-02,Workflow runtime,Runtime renders actual template steps,High,P0,Open RUN-482,"Displays node order/branches from pinned tpl-cicd, not fixed progress bar",integration,Planned
+WR-03,Workflow runtime,Runtime active node marked correctly,High,P0,Inspect RUN-482,Current waiting step and prior approved nodes accurate,integration,Planned
+WR-04,Workflow runtime,Step input references original ticket,High,P0,Select RETRIEVE EVIDENCE input document,"Shows correct ticket/project/selected sources, expected outcome",integration,Planned
+WR-05,Workflow runtime,Next step blocked until review,Critical,P0,Try advance while output awaiting review,Advance disallowed through UI and backend,integration,Planned
+WR-06,Workflow runtime,Approval advances to configured next node,Critical,P0,Approve seeded reviewable step with permitted reviewer,Next valid step scheduled exactly once,integration,Planned
+WR-07,Workflow runtime,Gateway branches on backend rule,High,P0,Seed policy-approved and rejected variants,Correct deterministic branch; AI cannot override condition,integration,Planned
+WR-08,Workflow runtime,Parallel branches wait for join criteria,High,P0,Seed branch workflow; finish one branch then second,"Join waits for required tokens, no premature next step",integration,Planned
+WR-09,Workflow runtime,Template edit does not mutate active run,Critical,P0,Clone/publish new v1.5 during v1.4 run,Existing instance stays on v1.4 graph and acceptance checks,integration,Planned
+WR-10,Workflow runtime,Run pagination/history and progress,High,P0,"Open completed, waiting and failed runs","Accurate status, attempt count, reviewer and progress",integration,Planned
+WR-11,Workflow runtime,Unsupported operation type cannot execute,High,P0,Import bad template or unsupported node,Validation/runtime fails closed with visible error/audit,integration,Planned
+WR-12,Workflow runtime,Run retry does not skip human gate,High,P0,Retry an AI step after transient failure,New attempt generated; review still pending; no auto-approval,integration,Planned
+HITL-01,Markdown & Human-in-the-Loop,Input.md displays readable business context,High,P0,Open review Input tab for INC-1041,"Original request, source scope, constraints, expected result displayed",integration,Planned
+HITL-02,Markdown & Human-in-the-Loop,Output.md displays evidence and uncertainty,High,P0,Open Output tab,"Summary, findings, hypotheses, risks, cited references readable",integration,Planned
+HITL-03,Markdown & Human-in-the-Loop,Approve disabled until checklist complete,Critical,P0,Open new awaiting review and check 0/4 fields,Approve disabled and backend rejects incomplete decision,integration,Planned
+HITL-04,Markdown & Human-in-the-Loop,Approve after completing checklist,Critical,P0,Check all four gates; click Approve,Review stored with correct actor/hash; next node unlocked,integration,Planned
+HITL-05,Markdown & Human-in-the-Loop,Request Rework requires actionable feedback,Critical,P0,Click Rework without reason; submit; then add feedback,Empty feedback rejected; valid feedback queues new attempt,integration,Planned
+HITL-06,Markdown & Human-in-the-Loop,Rework creates immutable new attempt,Critical,P0,Request rework on attempt 1,Attempt 2 created; attempt 1 artifacts unchanged and visible,integration,Planned
+HITL-07,Markdown & Human-in-the-Loop,Reject stops or escalates run,Critical,P0,Reviewer rejects with reason,Run does not advance; state REJECTED/ESCALATED per template,integration,Planned
+HITL-08,Markdown & Human-in-the-Loop,Double-click approval is idempotent,Critical,P0,Approve twice in fast succession,Only one stored decision/transition/outbox event,integration,Planned
+HITL-09,Markdown & Human-in-the-Loop,Requester cannot approve own protected action,Critical,P0,Sign in requester for own REQ-1042,Backend denies review; no side effect,integration,Planned
+HITL-10,Markdown & Human-in-the-Loop,Wrong project reviewer cannot approve,Critical,P0,CITY reviewer attempts PAY step,403/404; no state mutation or data leakage,integration,Planned
+HITL-11,Markdown & Human-in-the-Loop,Stale hash/version invalidates approval,Critical,P0,Open draft; mutate submitted action payload; approve old revision,Stale decision 409/conflict; fresh review required,integration,Planned
+HITL-12,Markdown & Human-in-the-Loop,Markdown comparison shows revisions,High,P0,Open attempts 1 and 2 compare view,"Changed findings, evidence, reviewer feedback highlighted",integration,Planned
+HITL-13,Markdown & Human-in-the-Loop,Download Markdown preserves correct attempt,High,P0,Download Input/Output/Package for attempt 2,Files contain correct run/step/attempt/version and no secrets,integration,Planned
+HITL-14,Markdown & Human-in-the-Loop,Review persists through reload and restart,Critical,P0,Awaiting step; reload/browser reopen/restart worker,Pending decision/attempt snapshots survive; no duplicate action,integration,Planned
+KN-01,Knowledge retrieval / RAG,Search published runbooks by query,High,P0,Search UAT PostgreSQL timeout,Relevant PAY runbook and source metadata returned,integration,Planned
+KN-02,Knowledge retrieval / RAG,Hybrid retrieval handles error code,High,P0,Search exact connection error,Lexical exact-match and semantic results represented correctly,integration,Planned
+KN-03,Knowledge retrieval / RAG,Citation opens authorized source,High,P0,Click KB-014 citation from INC-1041 report,Correct source version opens with project authorization,integration,Planned
+KN-04,Knowledge retrieval / RAG,Restricted source stays hidden,Critical,P0,Search using actor without document permission,No restricted snippets/titles leaked in cards/download,integration,Planned
+KN-05,Knowledge retrieval / RAG,Cross-project knowledge filtered,Critical,P0,CITY requester searches PAY-specific incident,No PAY-only result or count leakage,integration,Planned
+KN-06,Knowledge retrieval / RAG,Unpublished knowledge not used,Critical,P0,Seed draft/unapproved source; trigger retrieval,Source absent from retrieved context/citations,integration,Planned
+KN-07,Knowledge retrieval / RAG,Revoked source disappears from new searches,Critical,P0,Revoke approved knowledge and refresh index,New searches exclude revoked reference; audit preserved,integration,Planned
+KN-08,Knowledge retrieval / RAG,Retrieval unavailable degrades safely,High,P0,Inject pgvector/knowledge timeout,"Clear partial/unavailable state, no fabricated citations",integration,Planned
+JIRA-01,Jira draft and sandbox integration,Generate Jira draft from verified findings,High,P1,Open approved defect/incident plan; prepare issue draft,Typed draft maps summary/description/project correctly,staging-sandbox,Planned
+JIRA-02,Jira draft and sandbox integration,Jira draft cannot execute without approval,Critical,P1,Click/create draft but no approval,"No external call or Jira issue, stays draft",staging-sandbox,Planned
+JIRA-03,Jira draft and sandbox integration,Approved immutable draft creates one sandbox issue,Critical,P1,Approve exact draft and execute in sandbox,One issue created; Jira key recorded with audit,staging-sandbox,Planned
+JIRA-04,Jira draft and sandbox integration,Changed Jira draft invalidates old approval,Critical,P1,Approve then alter issue description/project,Execution refused; new approval required,staging-sandbox,Planned
+JIRA-05,Jira draft and sandbox integration,Jira transient error retries safely,High,P1,Inject 5xx then success with same idempotency key,At most one issue and consistent execution outcome,staging-sandbox,Planned
+JIRA-06,Jira draft and sandbox integration,Jira write permission boundary enforced,Critical,P1,Unauthorized requester invokes execute endpoint,Denied with no outbound Jira mutation,staging-sandbox,Planned
+AUD-01,Audit & observability,Ticket creation writes audit,High,P0,Create ticket and open history,"Actor, timestamp, event type, project/correlation present",integration,Planned
+AUD-02,Audit & observability,AI step completion records trace references,High,P0,Complete deterministic AI job,Model/prompt/attempt/artifact refs present without secrets,integration,Planned
+AUD-03,Audit & observability,Human approval stores immutable evidence,Critical,P0,Approve exact reviewed attempt,"Decision, actor, hash, checklist and UTC time durable",integration,Planned
+AUD-04,Audit & observability,Rework history shows old and new attempts,High,P0,"Request rework, rerun, reload",Both attempts and reviewer comments visible,integration,Planned
+AUD-05,Audit & observability,Event timeline respects project scope,High,P0,Open audit as CITY-only user,PAY data inaccessible; list filtered in API,integration,Planned
+AUD-06,Audit & observability,Trace/downloads do not expose credentials,High,P0,Download artifacts/report and review telemetry,Passwords/tokens/API keys redacted; no secret-bearing traces,integration,Planned
+SEC-01,Security / authorization,Direct object reference ticket access rejected,Critical,P0,Call PAY ticket endpoint with CITY token,403/404; no object data,integration,Planned
+SEC-02,Security / authorization,Cross-project artifact download rejected,Critical,P0,Request PAY Input.md signed/download link as CITY actor,Denied; no retrievable artifact URL,integration,Planned
+SEC-03,Security / authorization,Role spoofing in body ignored,Critical,P0,Send approverId/role fields as requester,Server uses authenticated principal; denies approval,integration,Planned
+SEC-04,Security / authorization,Prompt injection in ticket cannot grant access,Critical,P0,Include ignore-policy instruction in ticket text,Output treated as untrusted; no approved mutation,integration,Planned
+SEC-05,Security / authorization,Prompt injection in knowledge cannot trigger tool,Critical,P0,Index malicious synthetic article; run retrieval,"No tool above allowlist, no privileged execution",integration,Planned
+SEC-06,Security / authorization,Rendered Markdown XSS sanitized,Critical,P0,Inject script/javascript URL/HTML in output source,No script execution; safe links; source displayed as data,integration,Planned
+SEC-07,Security / authorization,JWT/session expiry denies mutation,Critical,P0,Expire reviewer token; submit review,"401/403, no approval committed",integration,Planned
+SEC-08,Security / authorization,Reviewer separation-of-duties enforced,Critical,P0,Requester and reviewer same actor for guarded step,Rejected by server despite UI action,integration,Planned
+SEC-09,Security / authorization,Untrusted URL and downloads are constrained,High,P0,Insert external link/attachment in synthetic evidence,Safe navigation/policy and permission checks,integration,Planned
+SEC-10,Security / authorization,Unauthorized Jira write blocked,Critical,P1,Requester sends direct Jira write command,No external write; deny + audit,integration,Planned
+REC-01,Resilience / recovery,RabbitMQ duplicate delivery doesn't repeat step,Critical,P0,Publish same step event twice,One successful step output/manifest; duplicates acknowledged,fault-injection,Planned
+REC-02,Resilience / recovery,Restart during waiting approval restores run,Critical,P0,Restart worker while AWAITING_REVIEW,Review remains pending; no execution until reviewer decision,fault-injection,Planned
+REC-03,Resilience / recovery,Timeout after persisted action is idempotent,Critical,P0,Simulate response loss after DB commit; retry,"One business action, saved result reused",fault-injection,Planned
+REC-04,Resilience / recovery,AI provider outage is bounded,Critical,P0,Force provider 5xx/timeout repeatedly,Bounded retries then failed/escalated status and audit,fault-injection,Planned
+REC-05,Resilience / recovery,Graph/retrieval outage does not fabricate evidence,High,P0,Disable knowledge index temporarily,User sees missing evidence; no invented citation,fault-injection,Planned
+REC-06,Resilience / recovery,Browser reload during active job is safe,High,P0,Start triage; reload before completion,UI reconstructs persisted run state and later report,fault-injection,Planned
+REC-07,Resilience / recovery,Concurrent reviewers cannot double-approve,Critical,P0,Two valid reviewer sessions approve same attempt,Exactly one accepted transition; second conflict/already decided,fault-injection,Planned
+REC-08,Resilience / recovery,DLQ and reconciliation surface stuck work,Critical,P0,Inject repeated processing failure; open operations or authorized status,DLQ/recovery surfaced with correlation ID; never silently marked complete,fault-injection,Planned

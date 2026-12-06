@@ -1,0 +1,737 @@
+{
+  "matrixSha256": "ebb0053e4859d7a3bed6c9b342889c703ee7918344605f95435ed19b16a107a6",
+  "total": 100,
+  "implemented": 100,
+  "resultsClaimed": false,
+  "cases": [
+    {
+      "id": "AUTH-01",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 5,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-02",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 29,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-03",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 61,
+      "requires": ["assigned-review-inbox", "scenario-control"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-04",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 92,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-05",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 107,
+      "requires": ["session-expiry", "scenario-control"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-06",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 136,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-07",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 164,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUTH-08",
+      "file": "tests/e2e/auth/auth.access.spec.ts",
+      "line": 184,
+      "requires": ["session-revocation"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-01",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 6,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-02",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 33,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-03",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 56,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-04",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 79,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-05",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 108,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-06",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 129,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-07",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 159,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-08",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 192,
+      "requires": ["ticket-clarification", "scenario-control"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-09",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 225,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "TKT-10",
+      "file": "tests/e2e/tickets/tickets.management.spec.ts",
+      "line": 267,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-01",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 13,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-02",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 41,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-03",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 64,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-04",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 93,
+      "requires": ["scenario-control", "model-faults", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-05",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 115,
+      "requires": ["scenario-control", "related-ticket-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-06",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 159,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-07",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 183,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-08",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 205,
+      "requires": ["scenario-control", "model-faults", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-09",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 230,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AI-10",
+      "file": "tests/e2e/ai-triage/ai.investigation.spec.ts",
+      "line": 241,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-01",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 6,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-02",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 35,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-03",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 55,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-04",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 80,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-05",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 117,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-06",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 173,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-07",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 220,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WT-08",
+      "file": "tests/e2e/workflow-templates/templates.lifecycle.spec.ts",
+      "line": 239,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-01",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 13,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-02",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 44,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-03",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 70,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-04",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 89,
+      "requires": ["artifact-identity-metadata"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-05",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 114,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-06",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 140,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-07",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 165,
+      "requires": ["scenario-control", "gateway-runtime", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-08",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 207,
+      "requires": ["scenario-control", "parallel-runtime", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-09",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 246,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-10",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 275,
+      "requires": ["scenario-control", "runtime-history-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-11",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 308,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "WR-12",
+      "file": "tests/e2e/workflow-runtime/runtime.execution.spec.ts",
+      "line": 340,
+      "requires": ["scenario-control", "model-faults"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-01",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 17,
+      "requires": ["artifact-identity-metadata"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-02",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 45,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-03",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 70,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-04",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 102,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-05",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 117,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-06",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 153,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-07",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 178,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-08",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 208,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-09",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 245,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-10",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 266,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-11",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 289,
+      "requires": ["scenario-control", "mutable-action-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-12",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 317,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-13",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 362,
+      "requires": ["artifact-identity-metadata"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "HITL-14",
+      "file": "tests/e2e/human-review/review.markdown.spec.ts",
+      "line": 411,
+      "requires": ["scenario-control", "worker-restart", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-01",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 6,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-02",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 38,
+      "requires": ["hybrid-search"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-03",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 66,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-04",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 92,
+      "requires": ["scenario-control", "restricted-source-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-05",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 129,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-06",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 158,
+      "requires": ["scenario-control", "source-lifecycle-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-07",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 192,
+      "requires": ["scenario-control", "source-lifecycle-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "KN-08",
+      "file": "tests/e2e/knowledge/knowledge.scope.spec.ts",
+      "line": 236,
+      "requires": ["scenario-control", "retrieval-faults"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "JIRA-01",
+      "file": "tests/e2e/jira/jira.sandbox.spec.ts",
+      "line": 7,
+      "requires": ["scenario-control", "jira-sandbox", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "JIRA-02",
+      "file": "tests/e2e/jira/jira.sandbox.spec.ts",
+      "line": 58,
+      "requires": ["scenario-control", "jira-sandbox", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "JIRA-03",
+      "file": "tests/e2e/jira/jira.sandbox.spec.ts",
+      "line": 88,
+      "requires": ["scenario-control", "jira-sandbox", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "JIRA-04",
+      "file": "tests/e2e/jira/jira.sandbox.spec.ts",
+      "line": 138,
+      "requires": [
+        "scenario-control",
+        "jira-sandbox",
+        "execution-ledger",
+        "held-external-execution"
+      ],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "JIRA-05",
+      "file": "tests/e2e/jira/jira.sandbox.spec.ts",
+      "line": 196,
+      "requires": [
+        "scenario-control",
+        "jira-sandbox",
+        "execution-ledger",
+        "jira-faults"
+      ],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "JIRA-06",
+      "file": "tests/e2e/jira/jira.sandbox.spec.ts",
+      "line": 244,
+      "requires": ["scenario-control", "jira-sandbox", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUD-01",
+      "file": "tests/e2e/audit/audit.history.spec.ts",
+      "line": 11,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUD-02",
+      "file": "tests/e2e/audit/audit.history.spec.ts",
+      "line": 45,
+      "requires": ["artifact-identity-metadata"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUD-03",
+      "file": "tests/e2e/audit/audit.history.spec.ts",
+      "line": 72,
+      "requires": ["scenario-control", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUD-04",
+      "file": "tests/e2e/audit/audit.history.spec.ts",
+      "line": 116,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUD-05",
+      "file": "tests/e2e/audit/audit.history.spec.ts",
+      "line": 148,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "AUD-06",
+      "file": "tests/e2e/audit/audit.history.spec.ts",
+      "line": 172,
+      "requires": ["scenario-control", "redaction-fixture", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-01",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 11,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-02",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 31,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-03",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 51,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-04",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 67,
+      "requires": ["scenario-control", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-05",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 103,
+      "requires": [
+        "scenario-control",
+        "malicious-source-fixture",
+        "execution-ledger"
+      ],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-06",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 146,
+      "requires": ["scenario-control", "untrusted-markdown-fixture"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-07",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 185,
+      "requires": ["scenario-control", "session-expiry", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-08",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 214,
+      "requires": [],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-09",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 237,
+      "requires": ["scenario-control", "evidence-url-policy"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "SEC-10",
+      "file": "tests/e2e/security/security.boundaries.spec.ts",
+      "line": 282,
+      "requires": [
+        "scenario-control",
+        "jira-sandbox",
+        "execution-ledger",
+        "authorization-denial-audit"
+      ],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-01",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 11,
+      "requires": ["scenario-control", "broker-faults", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-02",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 39,
+      "requires": ["scenario-control", "worker-restart", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-03",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 69,
+      "requires": [
+        "scenario-control",
+        "response-loss-fault",
+        "simulated-business-actions",
+        "execution-ledger"
+      ],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-04",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 111,
+      "requires": ["scenario-control", "model-faults", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-05",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 137,
+      "requires": ["scenario-control", "retrieval-faults", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-06",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 167,
+      "requires": ["scenario-control", "held-ai-step"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-07",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 191,
+      "requires": ["scenario-control", "execution-ledger"],
+      "executionStatus": "NOT_RUN"
+    },
+    {
+      "id": "REC-08",
+      "file": "tests/e2e/resilience/recovery.durability.spec.ts",
+      "line": 235,
+      "requires": [
+        "scenario-control",
+        "processing-faults",
+        "operations-status",
+        "execution-ledger"
+      ],
+      "executionStatus": "NOT_RUN"
+    }
+  ]
+}

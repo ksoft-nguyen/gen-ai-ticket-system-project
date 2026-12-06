@@ -1,0 +1,2303 @@
+{
+  "base": "/api/v1",
+  "query": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "q": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "priority": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "assigneeTeamId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "ticketId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "targetType": {
+        "type": "string",
+        "enum": ["attempt", "template", "source", "jira"]
+      },
+      "actorId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "action": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "subjectId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "cursor": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "limit": {
+        "default": 30,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "includeDrafts": {
+        "type": "string",
+        "enum": ["true", "false"]
+      }
+    },
+    "required": ["limit"],
+    "additionalProperties": false
+  },
+  "stepResult": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "const": "step-result.v2"
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "executionMode": {
+            "type": "string",
+            "enum": ["LIVE", "SIMULATED", "BUSINESS_DRAFT"]
+          },
+          "documents": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "review": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": ["input", "output", "review"],
+            "additionalProperties": false
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "contractVersion": {
+                "type": "string",
+                "const": "sdlc-analysis.v1"
+              },
+              "report": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "relatedTickets": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "manifest": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "provenance": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "usage": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "businessDecision": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "contractVersion",
+              "report",
+              "manifest",
+              "provenance",
+              "usage",
+              "businessDecision"
+            ],
+            "additionalProperties": false
+          },
+          "citations": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chunkId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["chunkId"],
+              "additionalProperties": false
+            }
+          },
+          "operation": {
+            "type": "string",
+            "const": "investigate"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "inputHash",
+          "executionMode",
+          "documents",
+          "citations",
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "const": "step-result.v2"
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "executionMode": {
+            "type": "string",
+            "enum": ["LIVE", "SIMULATED", "BUSINESS_DRAFT"]
+          },
+          "documents": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "review": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": ["input", "output", "review"],
+            "additionalProperties": false
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "contractVersion": {
+                "type": "string",
+                "const": "sdlc-analysis.v1"
+              },
+              "report": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "relatedTickets": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "manifest": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "provenance": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "usage": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "businessDecision": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "contractVersion",
+              "report",
+              "manifest",
+              "provenance",
+              "usage",
+              "businessDecision"
+            ],
+            "additionalProperties": false
+          },
+          "citations": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chunkId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["chunkId"],
+              "additionalProperties": false
+            }
+          },
+          "operation": {
+            "type": "string",
+            "const": "incident-triage"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "inputHash",
+          "executionMode",
+          "documents",
+          "citations",
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "const": "step-result.v2"
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "executionMode": {
+            "type": "string",
+            "enum": ["LIVE", "SIMULATED", "BUSINESS_DRAFT"]
+          },
+          "documents": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "review": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": ["input", "output", "review"],
+            "additionalProperties": false
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "contractVersion": {
+                "type": "string",
+                "const": "sdlc-analysis.v1"
+              },
+              "report": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "relatedTickets": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "manifest": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "provenance": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "usage": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "businessDecision": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "contractVersion",
+              "report",
+              "manifest",
+              "provenance",
+              "usage",
+              "businessDecision"
+            ],
+            "additionalProperties": false
+          },
+          "citations": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chunkId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["chunkId"],
+              "additionalProperties": false
+            }
+          },
+          "operation": {
+            "type": "string",
+            "const": "human-review"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "inputHash",
+          "executionMode",
+          "documents",
+          "citations",
+          "operation"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "string",
+            "const": "step-result.v2"
+          },
+          "inputHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "executionMode": {
+            "type": "string",
+            "enum": ["LIVE", "SIMULATED", "BUSINESS_DRAFT"]
+          },
+          "documents": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              },
+              "review": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": ["input", "output", "review"],
+            "additionalProperties": false
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "contractVersion": {
+                "type": "string",
+                "const": "sdlc-analysis.v1"
+              },
+              "report": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "relatedTickets": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "manifest": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "provenance": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "usage": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "businessDecision": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "contractVersion",
+              "report",
+              "manifest",
+              "provenance",
+              "usage",
+              "businessDecision"
+            ],
+            "additionalProperties": false
+          },
+          "citations": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chunkId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": ["chunkId"],
+              "additionalProperties": false
+            }
+          },
+          "operation": {
+            "type": "string",
+            "const": "action-draft"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "inputHash",
+          "executionMode",
+          "documents",
+          "citations",
+          "operation"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "routes": [
+    {
+      "operation": "cpConversations",
+      "method": "GET",
+      "path": "copilot/conversations",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "cpCreate",
+      "method": "POST",
+      "path": "copilot/conversations",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "contextTicketId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["projectId"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpConversation",
+      "method": "GET",
+      "path": "copilot/conversations/:conversationId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "cpSend",
+      "method": "POST",
+      "path": "copilot/conversations/:conversationId/messages",
+      "status": 202,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "ticketId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": ["ticketId"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpContext",
+      "method": "PATCH",
+      "path": "copilot/conversations/:conversationId/context",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["ticketId"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpArchive",
+      "method": "POST",
+      "path": "copilot/conversations/:conversationId/archive",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpDelete",
+      "method": "DELETE",
+      "path": "copilot/conversations/:conversationId",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpRun",
+      "method": "GET",
+      "path": "copilot/runs/:runId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "cpRetry",
+      "method": "POST",
+      "path": "copilot/runs/:runId/retry",
+      "status": 202,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpCancel",
+      "method": "POST",
+      "path": "copilot/runs/:runId/cancel",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpFeedback",
+      "method": "POST",
+      "path": "copilot/answers/:answerId/feedback",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "string",
+            "enum": ["helpful", "needs-improvement"]
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": ["INCORRECT", "MISSING_EVIDENCE", "UNCLEAR", "OTHER"]
+          }
+        },
+        "required": ["rating"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cpCitation",
+      "method": "GET",
+      "path": "copilot/answers/:answerId/citations/:citationId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "cpDraft",
+      "method": "GET",
+      "path": "copilot/drafts/:draftId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "cpConfirm",
+      "method": "POST",
+      "path": "copilot/drafts/:draftId/confirm",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "SOFTWARE_SUPPORT",
+                  "APPLICATION_ACCESS",
+                  "DEVICE_PROVISIONING"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": {
+                "type": "string",
+                "minLength": 18,
+                "maxLength": 10000
+              },
+              "subtype": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "service": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "component": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "environment": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "impact": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "urgency": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "affectedUsers": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "firstObservedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "buildVersion": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "expected": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "actual": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "assigneeTeamId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tags": {
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "reproduction": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              },
+              "acceptance": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              }
+            },
+            "required": ["type", "title", "description"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["version", "fields"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "ticketDetail",
+      "method": "GET",
+      "path": "projects/:projectId/tickets/:ticketId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "me",
+      "method": "GET",
+      "path": "me",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "projects",
+      "method": "GET",
+      "path": "projects",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "teams",
+      "method": "GET",
+      "path": "projects/:projectId/teams",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "dashboard",
+      "method": "GET",
+      "path": "projects/:projectId/dashboard",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "tickets",
+      "method": "GET",
+      "path": "projects/:projectId/tickets",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "createTicket",
+      "method": "POST",
+      "path": "projects/:projectId/tickets",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "SOFTWARE_SUPPORT",
+              "APPLICATION_ACCESS",
+              "DEVICE_PROVISIONING"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 18,
+            "maxLength": 10000
+          },
+          "subtype": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "component": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "environment": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "impact": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "urgency": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "affectedUsers": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "firstObservedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "buildVersion": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "actual": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "assigneeTeamId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "reproduction": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          },
+          "acceptance": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
+        },
+        "required": ["type", "title", "description"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "patchTicket",
+      "method": "PATCH",
+      "path": "tickets/:ticketId",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 18,
+            "maxLength": 10000
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "component": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "environment": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "impact": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "urgency": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "affectedUsers": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "firstObservedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "buildVersion": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "actual": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "assigneeTeamId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "reproduction": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          },
+          "acceptance": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "activity",
+      "method": "GET",
+      "path": "tickets/:ticketId/activity",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "evidence",
+      "method": "POST",
+      "path": "tickets/:ticketId/evidence",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["INTERNAL", "RESTRICTED", "SYNTHETIC"]
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 100000
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 10485760
+          },
+          "mediaType": {
+            "type": "string",
+            "enum": ["text/plain", "application/pdf", "image/png", "image/jpeg"]
+          }
+        },
+        "required": ["title", "kind", "classification"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "completeEvidence",
+      "method": "POST",
+      "path": "tickets/:ticketId/evidence/:evidenceId/complete",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "contentHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        },
+        "required": ["contentHash"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "getEvidence",
+      "method": "GET",
+      "path": "tickets/:ticketId/evidence/:evidenceId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "linkTicket",
+      "method": "POST",
+      "path": "tickets/:ticketId/links",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "relatedTicketId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "relationType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["relatedTicketId", "relationType"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "search",
+      "method": "GET",
+      "path": "projects/:projectId/search",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "start",
+      "method": "POST",
+      "path": "tickets/:ticketId/workflow-instances",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "instances",
+      "method": "GET",
+      "path": "projects/:projectId/workflow-instances",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "instance",
+      "method": "GET",
+      "path": "workflow-instances/:instanceId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "history",
+      "method": "GET",
+      "path": "workflow-instances/:instanceId/history",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "attempts",
+      "method": "GET",
+      "path": "workflow-steps/:stepId/attempts",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "attempt",
+      "method": "GET",
+      "path": "attempts/:attemptId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "attemptPlan",
+      "method": "GET",
+      "path": "attempts/:attemptId/plan",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "reviseAttemptPlan",
+      "method": "PATCH",
+      "path": "attempts/:attemptId/plan",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "markdown": {
+            "type": "string",
+            "minLength": 18,
+            "maxLength": 30000
+          },
+          "changeNote": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 500
+          }
+        },
+        "required": ["expectedVersion", "markdown", "changeNote"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "artifact",
+      "method": "GET",
+      "path": "attempts/:attemptId/artifacts/:kind",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "reviews",
+      "method": "GET",
+      "path": "projects/:projectId/review-requests",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "review",
+      "method": "GET",
+      "path": "review-requests/:reviewId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "decision",
+      "method": "POST",
+      "path": "review-requests/:reviewId/decisions",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": ["APPROVE", "REQUEST_REWORK", "REJECT"]
+          },
+          "expectedRequestVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expectedTargetHash": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "checklistVersionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "checklistResults": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "feedback": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "reasonCodes": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UNSUPPORTED_CLAIM",
+                "INSUFFICIENT_EVIDENCE",
+                "MISSING_INFORMATION",
+                "UNSAFE_ACTION",
+                "OTHER"
+              ]
+            }
+          },
+          "requiredChanges": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
+        },
+        "required": [
+          "decision",
+          "expectedRequestVersion",
+          "expectedTargetHash",
+          "checklistVersionId",
+          "checklistResults",
+          "feedback"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "retry",
+      "method": "POST",
+      "path": "attempts/:attemptId/retries",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "templates",
+      "method": "GET",
+      "path": "workflow-templates",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "createTemplate",
+      "method": "POST",
+      "path": "workflow-templates",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "SOFTWARE_SUPPORT",
+              "APPLICATION_ACCESS",
+              "DEVICE_PROVISIONING"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": ["projectId", "name", "category"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "templateVersions",
+      "method": "GET",
+      "path": "workflow-templates/:templateId/versions",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "templateVersion",
+      "method": "GET",
+      "path": "template-versions/:versionId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "templateBpmn",
+      "method": "GET",
+      "path": "template-versions/:versionId/bpmn",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "saveBpmn",
+      "method": "PUT",
+      "path": "template-versions/:versionId/bpmn",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "xml": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120000
+          }
+        },
+        "required": ["xml"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "validateBpmn",
+      "method": "POST",
+      "path": "template-versions/:versionId/bpmn/validation",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "xml": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120000
+          }
+        },
+        "required": ["xml"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "cloneTemplate",
+      "method": "POST",
+      "path": "template-versions/:versionId/clones",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["version"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "saveDefinition",
+      "method": "PUT",
+      "path": "template-versions/:versionId/definition",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "minItems": 3,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end",
+                    "ai",
+                    "human",
+                    "task",
+                    "integration",
+                    "gateway"
+                  ]
+                },
+                "config": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "position": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": ["id", "name", "kind", "config"],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "minItems": 2,
+            "maxItems": 150,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": ["from", "to"],
+              "additionalProperties": false
+            }
+          },
+          "reviewPolicy": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": ["nodes", "edges"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "validateTemplate",
+      "method": "POST",
+      "path": "template-versions/:versionId/validation",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "reviewTemplate",
+      "method": "POST",
+      "path": "template-versions/:versionId/review-requests",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "exportTemplate",
+      "method": "GET",
+      "path": "template-versions/:versionId/export",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "bindings",
+      "method": "GET",
+      "path": "projects/:projectId/workflow-bindings",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "createBinding",
+      "method": "POST",
+      "path": "projects/:projectId/workflow-bindings",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "templateVersionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "ticketType": {
+            "type": "string",
+            "enum": [
+              "SOFTWARE_SUPPORT",
+              "APPLICATION_ACCESS",
+              "DEVICE_PROVISIONING"
+            ]
+          },
+          "policy": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": ["templateVersionId", "ticketType"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "knowledgeSearch",
+      "method": "POST",
+      "path": "projects/:projectId/knowledge/search",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "mode": {
+            "default": "Keyword",
+            "type": "string",
+            "enum": ["Keyword", "Vector", "Hybrid", "Graph"]
+          },
+          "limit": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": ["query", "mode", "limit"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "knowledgeAnswer",
+      "method": "POST",
+      "path": "projects/:projectId/knowledge/answers",
+      "status": 202,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "mode": {
+            "default": "Keyword",
+            "type": "string",
+            "enum": ["Keyword", "Vector", "Hybrid", "Graph"]
+          }
+        },
+        "required": ["query", "mode"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "documentVersion",
+      "method": "GET",
+      "path": "knowledge/documents/:documentId/versions/:versionId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "graph",
+      "method": "GET",
+      "path": "projects/:projectId/knowledge/graph-context",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "sources",
+      "method": "GET",
+      "path": "projects/:projectId/sources",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "createSource",
+      "method": "POST",
+      "path": "projects/:projectId/sources",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["INTERNAL", "RESTRICTED", "SYNTHETIC"]
+          },
+          "connectorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["name", "type", "classification"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "source",
+      "method": "GET",
+      "path": "sources/:sourceId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "sourceVersion",
+      "method": "POST",
+      "path": "sources/:sourceId/versions",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "sourceVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["INTERNAL", "RESTRICTED", "SYNTHETIC"]
+          },
+          "processingAuthorized": {
+            "type": "boolean",
+            "const": true
+          },
+          "manifest": {
+            "type": "object",
+            "properties": {
+              "documents": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "externalKey": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "content": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100000
+                    },
+                    "sourceUri": {
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": ["externalKey", "title", "content", "sourceUri"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["documents"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sourceVersion",
+          "classification",
+          "processingAuthorized",
+          "manifest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "ingest",
+      "method": "POST",
+      "path": "source-versions/:versionId/ingestions",
+      "status": 202,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "job",
+      "method": "GET",
+      "path": "projects/:projectId/jobs/:jobId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "reviewSource",
+      "method": "POST",
+      "path": "source-versions/:versionId/review-requests",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "revokeSource",
+      "method": "POST",
+      "path": "source-versions/:versionId/revocations",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "drafts",
+      "method": "GET",
+      "path": "projects/:projectId/jira-drafts",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "createDraft",
+      "method": "POST",
+      "path": "tickets/:ticketId/jira-drafts",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "connectorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "artifactIds": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "issueType": {
+            "type": "string",
+            "enum": ["Task", "Bug", "Story"]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "required": [
+          "connectorId",
+          "artifactIds",
+          "issueType",
+          "title",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "draft",
+      "method": "GET",
+      "path": "jira-drafts/:draftId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "reviseDraft",
+      "method": "POST",
+      "path": "jira-drafts/:draftId/revisions",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "issueType": {
+            "type": "string",
+            "enum": ["Task", "Bug", "Story"]
+          }
+        },
+        "required": ["title", "description", "issueType"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "reviewDraft",
+      "method": "POST",
+      "path": "jira-draft-revisions/:revisionId/review-requests",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "action",
+      "method": "GET",
+      "path": "external-actions/:actionId",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "reconcile",
+      "method": "POST",
+      "path": "external-actions/:actionId/reconciliations",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "externalIssueKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "audit",
+      "method": "GET",
+      "path": "projects/:projectId/audit-events",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "auditExport",
+      "method": "POST",
+      "path": "projects/:projectId/audit-exports",
+      "status": 202,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "memberships",
+      "method": "GET",
+      "path": "projects/:projectId/memberships",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "membership",
+      "method": "PUT",
+      "path": "projects/:projectId/memberships/:userId",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["REQUESTER", "SUPPORT_ENGINEER", "TECH_LEAD", "ADMIN"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "DISABLED"]
+          }
+        },
+        "required": ["role", "status"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "createTeam",
+      "method": "POST",
+      "path": "projects/:projectId/teams",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "teamMember",
+      "method": "PUT",
+      "path": "teams/:teamId/members/:userId",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "removeTeamMember",
+      "method": "DELETE",
+      "path": "teams/:teamId/members/:userId",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "project",
+      "method": "PATCH",
+      "path": "projects/:projectId",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "locale": {
+                "type": "string",
+                "enum": ["en-US", "en-GB"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "connectors",
+      "method": "GET",
+      "path": "projects/:projectId/connectors",
+      "status": 200,
+      "body": null
+    },
+    {
+      "operation": "createConnector",
+      "method": "POST",
+      "path": "projects/:projectId/connectors",
+      "status": 201,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["JIRA", "DOCUMENTS"]
+          },
+          "secretReference": {
+            "type": "string",
+            "pattern": "^secret:\\/\\/[a-zA-Z0-9/_-]+$"
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "jiraProjectKey": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]{1,20}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["provider", "config"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "testConnector",
+      "method": "POST",
+      "path": "connectors/:connectorId/connection-tests",
+      "status": 200,
+      "body": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

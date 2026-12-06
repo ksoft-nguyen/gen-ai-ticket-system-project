@@ -1,0 +1,61 @@
+{
+  "name": "devflow-business-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "build": "pnpm clean && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "pnpm build && vitest run",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "dev": "tsx watch src/main.ts",
+    "dev:worker": "tsx src/workers/workflow.worker.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm lint && pnpm test && pnpm check:architecture",
+    "test:db-contract": "node scripts/check-db-contract.mjs",
+    "dev:workspace-worker": "tsx src/workers/workspace.worker.ts",
+    "test:workspace": "pnpm build && vitest run tests/integration/workspace*.test.ts",
+    "start": "node dist/main.js",
+    "start:worker": "node dist/workers/workflow.worker.js",
+    "start:workspace-worker": "node dist/workers/workspace.worker.js",
+    "contracts:export": "pnpm build && node scripts/export-workspace-contracts.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.15.0",
+    "prettier": "^3.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.1.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.0",
+    "@nestjs/core": "^12.6.0",
+    "@nestjs/platform-express": "^12.6.0",
+    "@nestjs/swagger": "^12.1.2",
+    "amqplib": "^0.10.9",
+    "bpmn-moddle": "10.4.0",
+    "express": "^5.1.0",
+    "helmet": "^8.0.0",
+    "pg": "^8.16.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.0",
+    "typeorm": "1.1.4",
+    "zod": "^4.0.0"
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "source_ticket": "INC-1041",
+    "candidate_ticket": "MVP-3007",
+    "relation": "related",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "INC-1041",
+    "candidate_ticket": "INC-1039",
+    "relation": "ambiguous",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "INC-1041",
+    "candidate_ticket": "REQ-1042",
+    "relation": "unrelated",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3005",
+    "candidate_ticket": "INC-2091",
+    "relation": "related",
+    "same_project": false,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3006",
+    "candidate_ticket": "MVP-3010",
+    "relation": "ambiguous",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3003",
+    "candidate_ticket": "MVP-3011",
+    "relation": "related",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "REQ-1042",
+    "candidate_ticket": "MVP-3016",
+    "relation": "related",
+    "same_project": false,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "REQ-1043",
+    "candidate_ticket": "MVP-3026",
+    "relation": "related",
+    "same_project": false,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3027",
+    "candidate_ticket": "MVP-3001",
+    "relation": "unrelated",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3008",
+    "candidate_ticket": "MVP-3009",
+    "relation": "ambiguous",
+    "same_project": false,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3001",
+    "candidate_ticket": "INC-1039",
+    "relation": "related",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  },
+  {
+    "source_ticket": "MVP-3028",
+    "candidate_ticket": "MVP-3030",
+    "relation": "ambiguous",
+    "same_project": true,
+    "scope": "project-support-role; requester visibility must be checked at runtime"
+  }
+]

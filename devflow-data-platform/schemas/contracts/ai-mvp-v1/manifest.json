@@ -1,0 +1,8 @@
+{
+  "contractVersion": "ai-mvp-v1",
+  "files": {
+    "ai-step-context.v1.schema.json": "6074f90888e534d3c2111aff1bb5f780c06328dcd0c94ecbd764ad76defee716",
+    "sdlc-analysis.v1.schema.json": "a2ba08e1db1d024cfae453641b50e9170e7af16ea2e8ecb0644121d39ed5f638",
+    "step-result.v2.schema.json": "19e0990763c000e52be942b69d96905e0dba533e63f5da10c8c8e57b1e67474c"
+  }
+}

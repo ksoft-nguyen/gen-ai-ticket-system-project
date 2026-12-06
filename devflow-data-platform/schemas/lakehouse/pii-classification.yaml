@@ -1,0 +1,4 @@
+allowed_committed_data: [synthetic, public, approved_redistribution]
+real_personal_data_in_git: false
+customer_raw_data: governed-object-storage-only
+source_publication_requires_review: true

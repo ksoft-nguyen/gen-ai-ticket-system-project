@@ -1,0 +1,5 @@
+FROM liquibase/liquibase:5.0.1@sha256:bcce257fe599dcbbeb7acc5ad84c6589af088c66af57d826485b7122ba2195d9
+RUN lpm add postgresql --global \
+    && echo "188976721ead8e8627eb6d8389d500dccc0c9bebd885268a3047180274a6031e  /liquibase/lib/postgresql-42.7.4.jar" | sha256sum -c -
+COPY liquibase/postgres/changelog/ /liquibase/changelog/
+WORKDIR /liquibase/changelog

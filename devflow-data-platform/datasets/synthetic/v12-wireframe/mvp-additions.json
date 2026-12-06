@@ -1,0 +1,1682 @@
+[
+  {
+    "id": "MVP-3001",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Maven mirror returns HTTP 503 in Jenkins",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Jenkins cannot download Maven dependencies from the approved mirror. The error is HTTP 503; confirm mirror availability before changing repository configuration.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "build-tooling",
+    "component": "build-tooling",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/1",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3002",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Helm rollout blocked by admission policy",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The UAT rollout is rejected by an admission policy. Capture the exact policy violation and image metadata; do not bypass the admission control.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "payment-api",
+    "component": "payment-api",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/2",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3003",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "npm ERESOLVE during frontend build",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Jenkins npm ci fails with ERESOLVE on incompatible React peer dependencies. Compare the committed lockfile and runtime versions.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "devflow-web",
+    "component": "devflow-web",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/3",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3004",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Intermittent integration test timeout",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The CI integration suite intermittently exceeds its timeout. Collect test timings and dependency logs before increasing limits.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "test-runner",
+    "component": "test-runner",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/4",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3005",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Gateway 502 after API revision",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Civic API requests intermittently return HTTP 502 after a revision. Verify ingress endpoints and pod readiness without assuming the gateway is the cause.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "civic-api",
+    "component": "civic-api",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/5",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3006",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "RabbitMQ consumer repeats assignment event",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The support assignment consumer processes a redelivered message twice. Inspect consumer receipts and transaction boundaries with the same message ID.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "assignment-service",
+    "component": "assignment-service",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/6",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3007",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "PostgreSQL connection pool waits increase",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Application startup succeeds but requests wait for database pool connections. Review pool metrics and long-running sessions with read-only monitoring.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "payment-api",
+    "component": "payment-api",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/7",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3008",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "ImagePullBackOff on staging runner",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "New staging pods cannot pull an approved image. Confirm registry reachability and the image reference; keep registry credentials out of the ticket.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "runner",
+    "component": "runner",
+    "environment": "Staging",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/8",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3009",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Readiness probe returns 404",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The deployment readiness probe now receives HTTP 404. Compare the probe path and application route version with the previous healthy release.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "civic-api",
+    "component": "civic-api",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/9",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3010",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Webhook delivery duplicates after timeout",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "A webhook sender retries after a timeout and creates duplicate work items. Correlate delivery IDs before proposing an idempotency correction.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "webhook-service",
+    "component": "webhook-service",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/10",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3011",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Unit test runtime differs in Jenkins",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Tests pass locally but fail under the Jenkins Node runtime. Collect exact runtime and package-manager versions and reproduce with the committed lockfile.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "devflow-web",
+    "component": "devflow-web",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/11",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3012",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Service DNS does not resolve in UAT",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "An application cannot resolve a private dependency hostname. Obtain authorized DNS telemetry and the configured reference without exposing secret values.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "payment-api",
+    "component": "payment-api",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/12",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3013",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Deployment startup fails on migration check",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The new application refuses startup after a database compatibility check. Compare the declared schema release and stop deployment until compatibility is reviewed.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "workflow-service",
+    "component": "workflow-service",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/13",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3014",
+    "project": "CITY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Jenkins artifact upload fails with 403",
+    "requester": "Henry Blake",
+    "assignee": "API Platform",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The build succeeds but its artifact upload returns HTTP 403. Check the artifact path and scoped service identity with the repository owner.",
+    "template": "tpl-triage",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "artifact-store",
+    "component": "artifact-store",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/14",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to API Platform"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3015",
+    "project": "PAY",
+    "type": "SOFTWARE_SUPPORT",
+    "title": "Memory pressure restarts QA pods",
+    "requester": "Alex Morgan",
+    "assignee": "Platform Engineering",
+    "priority": "P2",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "QA pods restart during a load test and pod events show memory pressure. Review resource usage and request a reviewed sizing change if necessary.",
+    "template": "tpl-cicd",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "civic-api",
+    "component": "civic-api",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "2026-12-02 17:14 UTC",
+    "sourceRef": "synthetic://mvp-ai-v1/15",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Platform Engineering"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3016",
+    "project": "CITY",
+    "type": "APPLICATION_ACCESS",
+    "title": "Temporary GitHub repository read access",
+    "requester": "Emily Foster",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request read-only access to the payments-service repository for a two-week onboarding review. Confirm the repository owner and expiry before provisioning.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "GitHub Enterprise",
+    "component": "GitHub Enterprise",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/16",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Log Platform Owner",
+      "reason": "Restricted log data"
+    }
+  },
+  {
+    "id": "MVP-3017",
+    "project": "PAY",
+    "type": "APPLICATION_ACCESS",
+    "title": "Grafana dashboard viewer for QA",
+    "requester": "Maya Patel",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request viewer access to the UAT service health dashboard for release validation. The duration is missing and must be confirmed with the dashboard owner.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Grafana",
+    "component": "Grafana",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/17",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Repository Owner + IAM",
+      "reason": "Sensitive repository access"
+    }
+  },
+  {
+    "id": "MVP-3018",
+    "project": "CITY",
+    "type": "APPLICATION_ACCESS",
+    "title": "Jenkins job configuration viewer",
+    "requester": "Emily Foster",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request job configuration view permission for pipeline troubleshooting. Confirm exact job scope, justification and duration; no build administration role is requested.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Jenkins",
+    "component": "Jenkins",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/18",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Log Platform Owner",
+      "reason": "Restricted log data"
+    }
+  },
+  {
+    "id": "MVP-3019",
+    "project": "PAY",
+    "type": "APPLICATION_ACCESS",
+    "title": "OpenSearch log read access",
+    "requester": "Maya Patel",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request read access to sanitized UAT application logs. Confirm allowed index patterns, business reason and the expiry with the data owner.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "OpenSearch",
+    "component": "OpenSearch",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/19",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Repository Owner + IAM",
+      "reason": "Sensitive repository access"
+    }
+  },
+  {
+    "id": "MVP-3020",
+    "project": "CITY",
+    "type": "APPLICATION_ACCESS",
+    "title": "GitHub team membership review",
+    "requester": "Emily Foster",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Review whether the requester already has repository read access through an engineering team. Report unknown status when no authorized directory is configured.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "GitHub Enterprise",
+    "component": "GitHub Enterprise",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/20",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Log Platform Owner",
+      "reason": "Restricted log data"
+    }
+  },
+  {
+    "id": "MVP-3021",
+    "project": "PAY",
+    "type": "APPLICATION_ACCESS",
+    "title": "Confluence engineering policy reader",
+    "requester": "Maya Patel",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request access to the engineering policy space for onboarding. Confirm exact space, least-privilege role and access duration before approval.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Confluence",
+    "component": "Confluence",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/21",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Repository Owner + IAM",
+      "reason": "Sensitive repository access"
+    }
+  },
+  {
+    "id": "MVP-3022",
+    "project": "CITY",
+    "type": "APPLICATION_ACCESS",
+    "title": "Artifact repository package reader",
+    "requester": "Emily Foster",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request package download access for the approved build repository. Confirm repository scope and expiry; never include a personal access token.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Artifact Repository",
+    "component": "Artifact Repository",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/22",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Log Platform Owner",
+      "reason": "Restricted log data"
+    }
+  },
+  {
+    "id": "MVP-3023",
+    "project": "PAY",
+    "type": "APPLICATION_ACCESS",
+    "title": "UAT monitoring access renewal",
+    "requester": "Maya Patel",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "The requester needs a renewal of read-only monitoring access for a release window. Confirm the previous grant reference and new expiry with the owner.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Grafana",
+    "component": "Grafana",
+    "environment": "UAT",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/23",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Repository Owner + IAM",
+      "reason": "Sensitive repository access"
+    }
+  },
+  {
+    "id": "MVP-3024",
+    "project": "CITY",
+    "type": "APPLICATION_ACCESS",
+    "title": "Repository permission missing justification",
+    "requester": "Emily Foster",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "The requester asks for repository access but provides no business justification or duration. Ask for both before preparing a least-privilege access draft.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "GitHub Enterprise",
+    "component": "GitHub Enterprise",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/24",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Log Platform Owner",
+      "reason": "Restricted log data"
+    }
+  },
+  {
+    "id": "MVP-3025",
+    "project": "PAY",
+    "type": "APPLICATION_ACCESS",
+    "title": "CI logs access for defect investigation",
+    "requester": "Maya Patel",
+    "assignee": "Identity & Access",
+    "priority": "P3",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request job-log viewing for a specific defect investigation. Confirm the job scope and limited duration; do not request Jenkins administrative rights.",
+    "template": "tpl-access",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Jenkins",
+    "component": "Jenkins",
+    "environment": "CI",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/25",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Identity & Access"
+    ],
+    "approval": {
+      "status": "Pending",
+      "owner": "Repository Owner + IAM",
+      "reason": "Sensitive repository access"
+    }
+  },
+  {
+    "id": "MVP-3026",
+    "project": "CITY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Android 14 loan for checkout testing",
+    "requester": "Grace Mitchell",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Request an Android 14 QA device for a one-week checkout regression cycle. Confirm model availability, location, borrower and return date with the asset owner.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/26",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3027",
+    "project": "PAY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "iPad field testing device request",
+    "requester": "Sophie Turner",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request an iPad for field testing of the CityOS portal. The desired loan dates and pickup location are missing and must be clarified.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/27",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3028",
+    "project": "CITY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "MacBook replacement missing repair assessment",
+    "requester": "Grace Mitchell",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Request a MacBook replacement but no diagnosis or repair assessment is attached. Ask for business justification, assessment and required hardware specification.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Developer Equipment",
+    "component": "Developer Equipment",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/28",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3029",
+    "project": "PAY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "QA device loan return confirmation",
+    "requester": "Sophie Turner",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "The borrower reports returning a QA phone. Ask for asset identification and custodian acknowledgement before considering the loan closed.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/29",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3030",
+    "project": "CITY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Windows development laptop onboarding",
+    "requester": "Grace Mitchell",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Request a Windows laptop for a new engineer. Confirm approved specification, location, start date and manager approval; availability is unverified.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Developer Equipment",
+    "component": "Developer Equipment",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/30",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3031",
+    "project": "PAY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Physical device for accessibility regression",
+    "requester": "Sophie Turner",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request a physical mobile device for accessibility regression testing. Confirm OS version, required capabilities, loan interval and business need.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/31",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3032",
+    "project": "CITY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Loan extension for release regression",
+    "requester": "Grace Mitchell",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "Request an extension of the QA device loan through the release regression window. Confirm asset ID, new return date and custodian approval.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/32",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3033",
+    "project": "PAY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Replacement charger for engineering loan",
+    "requester": "Sophie Turner",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Request a compatible charger for a loaned development laptop. Confirm device model, asset record and the authorized equipment process.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "Developer Equipment",
+    "component": "Developer Equipment",
+    "environment": "Engineering",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/33",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3034",
+    "project": "CITY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Android hardware model not specified",
+    "requester": "Grace Mitchell",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 02, 2026",
+    "description": "The requester needs an Android device but has not specified model, OS, dates or test purpose. Ask for these fields instead of assuming availability.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/34",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 02, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  },
+  {
+    "id": "MVP-3035",
+    "project": "PAY",
+    "type": "DEVICE_PROVISIONING",
+    "title": "Secure wipe before QA device return",
+    "requester": "Sophie Turner",
+    "assignee": "Engineering Asset Desk",
+    "priority": "P4",
+    "status": "Open",
+    "created": "Dec 03, 2026",
+    "description": "Prepare a device return checklist including the approved test-data removal process. The asset custodian verifies reset and receipt; AI does not allocate or wipe equipment.",
+    "template": "tpl-device",
+    "runId": null,
+    "tags": [
+      "Synthetic",
+      "AI MVP"
+    ],
+    "service": "QA Mobile Lab",
+    "component": "QA Mobile Lab",
+    "environment": "QA",
+    "impact": "Training scenario; confirm actual business impact with the requester.",
+    "urgency": "Unspecified",
+    "affected": "Unspecified",
+    "firstSeen": "Dec 04, 2026",
+    "slaDue": "Calculated by project policy",
+    "sourceRef": "synthetic://mvp-ai-v1/35",
+    "version": "Unspecified",
+    "expected": "Evidence-backed proposal and independent human review.",
+    "actual": "Request is awaiting investigation.",
+    "reproduction": [],
+    "evidence": [],
+    "analysis": {},
+    "acceptance": [
+      "Preserve scope and uncertainty.",
+      "No write or approval by the AI."
+    ],
+    "related": [],
+    "timeline": [],
+    "events": [
+      "Ticket created \u2014 Dec 03, 2026",
+      "Assigned to Engineering Asset Desk"
+    ],
+    "approval": {
+      "status": "Not required at intake",
+      "owner": "Per workflow policy",
+      "reason": ""
+    }
+  }
+]

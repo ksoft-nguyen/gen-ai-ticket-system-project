@@ -1,0 +1,25 @@
+[project]
+name = "devflow-data"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+description = "DevFlow data release, dataset validation and controlled local seed tooling"
+dependencies = ["psycopg[binary]>=3.3,<4", "pyyaml>=6,<7", "jsonschema>=4.26,<5"]
+[project.scripts]
+devflow-data = "devflow_data.cli:main"
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+[tool.hatch.build.targets.wheel]
+packages = ["devflow_data"]
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.17,<1", "mypy>=1.20,<2", "types-PyYAML>=6", "types-jsonschema>=4.26"]
+[tool.pytest.ini_options]
+testpaths = ["../tests"]
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+[tool.mypy]
+strict = true
+files = ["devflow_data"]

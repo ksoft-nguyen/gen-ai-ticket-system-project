@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_uri": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "SYNTHETIC"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "APPROVED"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "source_id",
+    "source_version",
+    "tenant_id",
+    "project_id",
+    "title",
+    "content",
+    "source_uri",
+    "classification",
+    "status"
+  ]
+}

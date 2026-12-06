@@ -1,0 +1,15 @@
+{
+  "id": "employee-copilot-v1",
+  "version": "1.0.0",
+  "classification": "SYNTHETIC",
+  "allowed_environments": [
+    "local",
+    "ci",
+    "demo"
+  ],
+  "files": {
+    "conversation-history.json": "824dbf62b33e8905aa07adc9cd70a8d0ae7df4e11606bea201b63b95f5670508",
+    "copilot-golden-questions.jsonl": "1f25901d98a51ea64d48b618b19cb407dd22ea4e60b23dd5853bd9720bc630dd",
+    "expected-ticket-drafts.json": "70d9e04552d85bab3b50176f65ad0539d706281c3d2b0672be43deee34dfe9fa"
+  }
+}

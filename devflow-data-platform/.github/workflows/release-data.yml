@@ -1,0 +1,16 @@
+name: Package reviewed data artifact
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    environment: data-release-review
+    steps:
+      - uses: actions/checkout@v5
+      - name: Require a tagged release checkout
+        run: |
+          case "$GITHUB_REF" in refs/tags/data-v*) ;; *) echo 'Select an approved data-v tag'; exit 1;; esac
+      - run: docker build -f liquibase/docker/Dockerfile.postgres -t devflow-data-reviewed:$GITHUB_SHA .
+      # Registry push, signatures/SBOM/CVE policy and EKS promotion are governed in Infrastructure.

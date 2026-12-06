@@ -1,0 +1,9 @@
+{
+  "liquibase": "5.0.1",
+  "base_image_digest": "sha256:bcce257fe599dcbbeb7acc5ad84c6589af088c66af57d826485b7122ba2195d9",
+  "postgresql_jdbc": "42.7.4",
+  "jdbc_sha256": "188976721ead8e8627eb6d8389d500dccc0c9bebd885268a3047180274a6031e",
+  "pgvector": "0.8.7",
+  "postgres_major": 17,
+  "production_scan_status": "required-before-promotion"
+}

@@ -1,0 +1,57 @@
+version: 1.0.0
+classification: synthetic
+license: INTERNAL_SYNTHETIC
+redistributable: true
+contains_personal_data: false
+source_system: generated-for-devflow
+seed: 20261124
+required_data_release: data-v0.1.0
+integrity:
+  reject_duplicate_ids: true
+  enforce_foreign_keys: true
+  deterministic_ids: true
+access:
+  allowed_environments:
+  - local
+  - ci
+  - demo
+  requires_explicit_seed_command: true
+id: synthetic-baseline-v1
+description: Canonical synthetic fixtures; scenarios are test inputs, not evidence
+  of passing behavior.
+files:
+- kind: users
+  path: datasets/synthetic/users-projects/users.jsonl
+  format: jsonl
+  sha256: ce52e3d4ef5f6d4ba89d06fff289475c84026aaf9faf5530c3d75c3d7140760c
+  expected_rows: 6
+- kind: projects
+  path: datasets/synthetic/users-projects/projects.jsonl
+  format: jsonl
+  sha256: cdf6999ec950e2d919647b387ef9303dccd896fd8e70e6b5938e25475a7c5134
+  expected_rows: 2
+- kind: memberships
+  path: datasets/synthetic/users-projects/memberships.jsonl
+  format: jsonl
+  sha256: b320c136b7f58f33f28bcb7e8c918a7683bda49edc7abf60a80fd909043e390a
+  expected_rows: 6
+- kind: tickets
+  path: datasets/synthetic/tickets/tickets.jsonl
+  format: jsonl
+  sha256: 249051c8ae6a76ffe490fb559c446d90a903abde447b696544b657a934f56f3e
+  expected_rows: 60
+- kind: workflow_templates
+  path: datasets/synthetic/workflow-templates/templates.jsonl
+  format: jsonl
+  sha256: 06ef5586ad938616d2e7281df6c9eb13444166e3bf54a0559a926e3fa0b15767
+  expected_rows: 4
+- kind: articles
+  path: datasets/synthetic/knowledge-documents/articles.jsonl
+  format: jsonl
+  sha256: 5b88dff836d5bd9e305e27f90a3fbf7e8b8633eecce91f133c880f063069e661
+  expected_rows: 12
+- kind: incident_input
+  path: datasets/synthetic/tickets/incident-input.json
+  format: json
+  sha256: 62a8c30f350151877f3a60c718889cf31c4a8af4cddfc2c9f13e448d92365eb2
+  expected_rows: 1

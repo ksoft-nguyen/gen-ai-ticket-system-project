@@ -1,0 +1,5 @@
+model: NOT_ENABLED_IN_BASELINE_0
+dimension: 1536
+extension_schema: extensions
+index_strategy: deferred-until-measured
+fixture_model: synthetic-test-1536

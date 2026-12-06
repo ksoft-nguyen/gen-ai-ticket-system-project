@@ -1,0 +1,533 @@
+{
+  "$defs": {
+    "Classification": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "SOFTWARE_SUPPORT",
+            "APPLICATION_ACCESS",
+            "DEVICE_PROVISIONING"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "entities": {
+          "$ref": "#/$defs/Entities"
+        },
+        "impact_factors": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Impact Factors",
+          "type": "array"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "rationale": {
+          "maxLength": 2000,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "subtype": {
+          "maxLength": 100,
+          "title": "Subtype",
+          "type": "string"
+        },
+        "taxonomy_version": {
+          "const": "engineering-support-v1",
+          "title": "Taxonomy Version",
+          "type": "string"
+        },
+        "urgency_factors": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Urgency Factors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "category",
+        "subtype",
+        "entities",
+        "impact_factors",
+        "urgency_factors",
+        "missing_fields",
+        "rationale",
+        "taxonomy_version"
+      ],
+      "title": "Classification",
+      "type": "object"
+    },
+    "Entities": {
+      "additionalProperties": false,
+      "properties": {
+        "build_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Build Version"
+        },
+        "component": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Component"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Environment"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Role"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Scope"
+        },
+        "service": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Service"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target"
+        }
+      },
+      "required": [
+        "service",
+        "environment",
+        "component",
+        "build_version",
+        "target",
+        "role",
+        "scope",
+        "duration",
+        "model",
+        "location"
+      ],
+      "title": "Entities",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "counterevidence": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Counterevidence",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "evidence_strength": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "Evidence Strength",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 1000,
+          "title": "Statement",
+          "type": "string"
+        },
+        "verification_action": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Verification Action",
+          "type": "string"
+        },
+        "verification_needed": {
+          "const": true,
+          "title": "Verification Needed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "statement",
+        "evidence_strength",
+        "evidence_ids",
+        "counterevidence",
+        "verification_action",
+        "verification_needed"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Claim",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim",
+        "evidence_id",
+        "quote"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "PlanStep": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 1500,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "expected_result": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Expected Result",
+          "type": "string"
+        },
+        "risk_level": {
+          "enum": [
+            "READ_ONLY",
+            "CHANGE_REQUIRES_APPROVAL",
+            "FORBIDDEN"
+          ],
+          "title": "Risk Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "expected_result",
+        "risk_level",
+        "evidence_ids"
+      ],
+      "title": "PlanStep",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "affected_components": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Affected Components",
+          "type": "array"
+        },
+        "business_impact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Business Impact"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Environment"
+        },
+        "language": {
+          "enum": [
+            "en-US",
+            "en-GB"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "missing_information": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "one_line_summary": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "One Line Summary",
+          "type": "string"
+        },
+        "problem_statement": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Problem Statement",
+          "type": "string"
+        },
+        "unverified_claims": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Unverified Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "one_line_summary",
+        "problem_statement",
+        "business_impact",
+        "environment",
+        "affected_components",
+        "unverified_claims",
+        "missing_information",
+        "language"
+      ],
+      "title": "Summary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "acceptance_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    },
+    "business_decision": {
+      "title": "Business Decision",
+      "type": "null"
+    },
+    "change_summary": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Change Summary",
+      "type": "array"
+    },
+    "classification": {
+      "$ref": "#/$defs/Classification"
+    },
+    "contradictions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Contradictions",
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Gaps",
+      "type": "array"
+    },
+    "hypotheses": {
+      "items": {
+        "$ref": "#/$defs/Hypothesis"
+      },
+      "maxItems": 15,
+      "title": "Hypotheses",
+      "type": "array"
+    },
+    "objective": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Objective",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "maxItems": 30,
+      "title": "Observations",
+      "type": "array"
+    },
+    "open_questions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "preconditions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Preconditions",
+      "type": "array"
+    },
+    "requires_human_review": {
+      "const": true,
+      "title": "Requires Human Review",
+      "type": "boolean"
+    },
+    "rollback_considerations": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Rollback Considerations",
+      "type": "array"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/PlanStep"
+      },
+      "maxItems": 15,
+      "title": "Steps",
+      "type": "array"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    }
+  },
+  "required": [
+    "summary",
+    "classification",
+    "observations",
+    "hypotheses",
+    "contradictions",
+    "gaps",
+    "objective",
+    "preconditions",
+    "steps",
+    "rollback_considerations",
+    "acceptance_criteria",
+    "open_questions",
+    "change_summary",
+    "requires_human_review",
+    "business_decision"
+  ],
+  "title": "Analysis",
+  "type": "object"
+}

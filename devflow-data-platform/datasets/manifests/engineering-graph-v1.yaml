@@ -1,0 +1,32 @@
+version: 1.0.0
+classification: synthetic
+license: INTERNAL_SYNTHETIC
+redistributable: true
+contains_personal_data: false
+source_system: generated-for-devflow
+seed: 20261124
+required_data_release: data-v0.1.0
+integrity:
+  reject_duplicate_ids: true
+  enforce_foreign_keys: true
+  deterministic_ids: true
+access:
+  allowed_environments:
+  - local
+  - ci
+  - demo
+  requires_explicit_seed_command: true
+id: engineering-graph-v1
+description: Canonical synthetic fixtures; scenarios are test inputs, not evidence
+  of passing behavior.
+files:
+- kind: graph_nodes
+  path: datasets/synthetic/graph-fixtures/nodes.jsonl
+  format: jsonl
+  sha256: efa26888ec5dc3edc17558c017e012a73620399b00f3d34a96471ab12650db31
+  expected_rows: 16
+- kind: graph_relationships
+  path: datasets/synthetic/graph-fixtures/relationships.jsonl
+  format: jsonl
+  sha256: b14883307bb9185d09994c55b7873f976f66560839b88c2cdb0d09659af3ab32
+  expected_rows: 18

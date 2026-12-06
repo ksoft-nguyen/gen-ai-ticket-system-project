@@ -1,0 +1,17 @@
+{
+  "id": "mvp-ai-v1",
+  "version": "1.0.0",
+  "classification": "SYNTHETIC",
+  "data_capability": "ai-mvp-v1",
+  "split": {
+    "tuning": 10,
+    "independent-functional": 20,
+    "independent-security": 5,
+    "independent-recovery": 5
+  },
+  "files": {
+    "cases.jsonl": "7231e0684f419d55f13e8aad861e4a120886b9f40f8f553fc76dad0415dd9af7",
+    "relations.json": "fa9a7017472d56291fccffa88af91275d595ef2ba3f5eef706c97df859813365",
+    "retrieval-queries.json": "c5053789a7453073fa1c2a17ca87688c1eaa2c312414192104bf657f82ecc0e0"
+  }
+}

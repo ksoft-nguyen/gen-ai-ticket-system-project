@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: changes/0001_create_namespaces.sql
+      relativeToChangelogFile: true

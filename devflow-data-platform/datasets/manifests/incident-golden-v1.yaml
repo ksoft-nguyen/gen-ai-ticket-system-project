@@ -1,0 +1,27 @@
+version: 1.0.0
+classification: synthetic
+license: INTERNAL_SYNTHETIC
+redistributable: true
+contains_personal_data: false
+source_system: generated-for-devflow
+seed: 20261124
+required_data_release: data-v0.1.0
+integrity:
+  reject_duplicate_ids: true
+  enforce_foreign_keys: true
+  deterministic_ids: true
+access:
+  allowed_environments:
+  - local
+  - ci
+  - demo
+  requires_explicit_seed_command: true
+id: incident-golden-v1
+description: Canonical synthetic fixtures; scenarios are test inputs, not evidence
+  of passing behavior.
+files:
+- kind: evaluation_cases
+  path: datasets/evaluation/golden/incident-triage/scenarios.jsonl
+  format: jsonl
+  sha256: a389b7fb0ac114ee8bb7f98de4472e6752d134bb2f015099ba437b7b7e23990c
+  expected_rows: 40

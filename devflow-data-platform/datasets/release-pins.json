@@ -1,0 +1,7 @@
+{
+  "data_release": "data-v0.1.0",
+  "synthetic_dataset": "synthetic-baseline-v1",
+  "evaluation_dataset": "incident-golden-v1",
+  "graph_fixture": "engineering-graph-v1",
+  "embedding_model": "NOT_ENABLED_IN_BASELINE_0"
+}

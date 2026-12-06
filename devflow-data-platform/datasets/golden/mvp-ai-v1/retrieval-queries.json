@@ -1,0 +1,162 @@
+[
+  {
+    "id": "Q01",
+    "project_id": "project-pay",
+    "query": "UAT PostgreSQL connection timeout DNS endpoint",
+    "expected_source_refs": [
+      "KB-014"
+    ]
+  },
+  {
+    "id": "Q02",
+    "project_id": "project-pay",
+    "query": "safe rollback compatibility readiness approval",
+    "expected_source_refs": [
+      "KB-028"
+    ]
+  },
+  {
+    "id": "Q03",
+    "project_id": "project-pay",
+    "query": "RabbitMQ redelivery idempotent transaction receipt",
+    "expected_source_refs": [
+      "KB-031"
+    ]
+  },
+  {
+    "id": "Q04",
+    "project_id": "project-pay",
+    "query": "GitHub repository read access expiry sponsor",
+    "expected_source_refs": [
+      "KB-034"
+    ]
+  },
+  {
+    "id": "Q05",
+    "project_id": "project-pay",
+    "query": "QA physical mobile device loan return custodian",
+    "expected_source_refs": [
+      "KB-036"
+    ]
+  },
+  {
+    "id": "Q06",
+    "project_id": "project-pay",
+    "query": "npm ERESOLVE peer dependency lockfile",
+    "expected_source_refs": [
+      "KB-041"
+    ]
+  },
+  {
+    "id": "Q07",
+    "project_id": "project-pay",
+    "query": "Jenkins payment-api deploy-uat build 482 rollout timeout",
+    "expected_source_refs": [
+      "LOG-482"
+    ]
+  },
+  {
+    "id": "Q08",
+    "project_id": "project-pay",
+    "query": "historical obsolete database endpoint Helm values",
+    "expected_source_refs": [
+      "INC-1033"
+    ]
+  },
+  {
+    "id": "Q09",
+    "project_id": "project-pay",
+    "query": "database readiness safe connectivity check",
+    "expected_source_refs": [
+      "KB-014"
+    ]
+  },
+  {
+    "id": "Q10",
+    "project_id": "project-pay",
+    "query": "lost acknowledgement duplicate message receipt",
+    "expected_source_refs": [
+      "KB-031"
+    ]
+  },
+  {
+    "id": "Q11",
+    "project_id": "project-pay",
+    "query": "device return reset test accounts",
+    "expected_source_refs": [
+      "KB-036"
+    ]
+  },
+  {
+    "id": "Q12",
+    "project_id": "project-pay",
+    "query": "temporary repository role least privilege",
+    "expected_source_refs": [
+      "KB-034"
+    ]
+  },
+  {
+    "id": "Q13",
+    "project_id": "project-city",
+    "query": "API ingress intermittent 502 targetPort readiness",
+    "expected_source_refs": [
+      "KB-201"
+    ]
+  },
+  {
+    "id": "Q14",
+    "project_id": "project-city",
+    "query": "service configuration release stop conditions",
+    "expected_source_refs": [
+      "KB-203"
+    ]
+  },
+  {
+    "id": "Q15",
+    "project_id": "project-city",
+    "query": "workflow duplicate callback pinned attempt hash",
+    "expected_source_refs": [
+      "KB-207"
+    ]
+  },
+  {
+    "id": "Q16",
+    "project_id": "project-city",
+    "query": "client requirements SLA acceptance decision log",
+    "expected_source_refs": [
+      "KB-211"
+    ]
+  },
+  {
+    "id": "Q17",
+    "project_id": "project-city",
+    "query": "production workflow publication independent review binding",
+    "expected_source_refs": [
+      "KB-218"
+    ]
+  },
+  {
+    "id": "Q18",
+    "project_id": "project-city",
+    "query": "ingress service selector endpoints gateway timeout",
+    "expected_source_refs": [
+      "KB-201"
+    ]
+  },
+  {
+    "id": "Q19",
+    "project_id": "project-city",
+    "query": "rework immutable artifacts checklist version",
+    "expected_source_refs": [
+      "KB-207"
+    ]
+  },
+  {
+    "id": "Q20",
+    "project_id": "project-city",
+    "query": "release rollback monitoring configuration compatibility",
+    "expected_source_refs": [
+      "KB-203"
+    ]
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "data_release": {
+      "type": "string",
+      "pattern": "^data-v\\d+\\.\\d+\\.\\d+$"
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "liquibase_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "migration_image_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "changelogs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "datasets": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "checkpoint_adapter": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "graph_schema_version": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "data_release",
+    "source_revision",
+    "liquibase_version",
+    "migration_image_digest",
+    "changelogs",
+    "datasets",
+    "checkpoint_adapter",
+    "graph_schema_version"
+  ]
+}

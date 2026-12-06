@@ -1,0 +1,16 @@
+{
+  "id": "v12-wireframe",
+  "version": "3",
+  "classification": "SYNTHETIC",
+  "required_capability": "v12-workspace",
+  "allowed_environments": [
+    "local",
+    "ci",
+    "demo"
+  ],
+  "sha256": "a37ea11e018133224407ed42d06761a13827185177db4ff6c803c260f6bfe5f3",
+  "provenance": "DevFlow_AI_MVP_Realistic_SDLC_Wireframe_v12.html",
+  "execution": "Persisted engineering training intakes, full runbooks, evidence and simulated connectors; workflows start through the API; no human decisions or external writes fabricated.",
+  "articles_sha256": "f6c78f7bbf779dc488e90a312ef15868399648b5cc88ea57db0622df2e8d0df3",
+  "additional_tickets_sha256": "6adb1c623b6eb73c30d41cd5f4b2bc78fcfa3bc3ccdb919fd430ff104d2fc26b"
+}

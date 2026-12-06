@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "public",
+        "approved_redistribution"
+      ]
+    },
+    "license": {
+      "type": "string",
+      "enum": [
+        "INTERNAL_SYNTHETIC",
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "Apache-2.0"
+      ]
+    },
+    "redistributable": {
+      "const": true
+    },
+    "contains_personal_data": {
+      "const": false
+    },
+    "source_system": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "required_data_release": {
+      "type": "string",
+      "pattern": "^data-v\\d+\\.\\d+\\.\\d+$"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "users",
+              "projects",
+              "memberships",
+              "tickets",
+              "workflow_templates",
+              "articles",
+              "incident_input",
+              "graph_nodes",
+              "graph_relationships",
+              "evaluation_cases"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^datasets/"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "jsonl",
+              "csv"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "expected_rows": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "format",
+          "sha256",
+          "expected_rows"
+        ]
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reject_duplicate_ids": {
+          "const": true
+        },
+        "enforce_foreign_keys": {
+          "const": true
+        },
+        "deterministic_ids": {
+          "const": true
+        }
+      },
+      "required": [
+        "reject_duplicate_ids",
+        "enforce_foreign_keys",
+        "deterministic_ids"
+      ]
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed_environments": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "local",
+              "ci",
+              "demo"
+            ]
+          }
+        },
+        "requires_explicit_seed_command": {
+          "const": true
+        }
+      },
+      "required": [
+        "allowed_environments",
+        "requires_explicit_seed_command"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "classification",
+    "license",
+    "redistributable",
+    "contains_personal_data",
+    "source_system",
+    "description",
+    "seed",
+    "required_data_release",
+    "files",
+    "integrity",
+    "access"
+  ]
+}

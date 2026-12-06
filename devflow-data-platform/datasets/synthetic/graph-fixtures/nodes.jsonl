@@ -1,0 +1,16 @@
+{"classification": "SYNTHETIC", "id": "demo-sdlc", "label": "Project", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "demo-platform", "label": "Project", "project_id": "demo-platform", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "application-01-demo", "label": "Application", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "application-02-demo", "label": "Application", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "application-03-demo", "label": "Application", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "application-04-demo", "label": "Application", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "application-05-demo", "label": "Application", "project_id": "demo-platform", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "application-06-demo", "label": "Application", "project_id": "demo-platform", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "service-01-demo", "label": "Service", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "service-02-demo", "label": "Service", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "service-03-demo", "label": "Service", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "service-04-demo", "label": "Service", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "service-05-demo", "label": "Service", "project_id": "demo-platform", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "service-06-demo", "label": "Service", "project_id": "demo-platform", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "team-demo-sdlc", "label": "SupportTeam", "project_id": "demo-sdlc", "tenant_id": "demo-tenant"}
+{"classification": "SYNTHETIC", "id": "team-demo-platform", "label": "SupportTeam", "project_id": "demo-platform", "tenant_id": "demo-tenant"}

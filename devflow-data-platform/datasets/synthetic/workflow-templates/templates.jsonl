@@ -1,0 +1,4 @@
+{"definition": {"classification": "SYNTHETIC", "execution_support": "mock-triage", "step_keys": ["incident-triage"]}, "id": "incident-triage@1.0.0", "name": "incident-triage", "status": "PUBLISHED", "version": "1.0.0"}
+{"definition": {"classification": "SYNTHETIC", "execution_support": "future-milestone", "step_keys": ["investigate-build"]}, "id": "cicd-investigation@1.0.0", "name": "cicd-investigation", "status": "PUBLISHED", "version": "1.0.0"}
+{"definition": {"classification": "SYNTHETIC", "execution_support": "future-milestone", "step_keys": ["check-access"]}, "id": "access-approval@1.0.0", "name": "access-approval", "status": "PUBLISHED", "version": "1.0.0"}
+{"definition": {"classification": "SYNTHETIC", "execution_support": "future-milestone", "step_keys": ["device-check"]}, "id": "device-provisioning@0.1.0-draft", "name": "device-provisioning", "status": "DRAFT", "version": "0.1.0"}

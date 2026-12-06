@@ -1,0 +1,6 @@
+{"projectId": "demo-sdlc", "role": "REQUESTER", "userId": "demo-requester"}
+{"projectId": "demo-sdlc", "role": "REVIEWER", "userId": "demo-reviewer"}
+{"projectId": "demo-sdlc", "role": "REQUESTER", "userId": "demo-requester-2"}
+{"projectId": "demo-sdlc", "role": "REVIEWER", "userId": "demo-reviewer-2"}
+{"projectId": "demo-platform", "role": "REQUESTER", "userId": "demo-requester-3"}
+{"projectId": "demo-platform", "role": "REVIEWER", "userId": "demo-reviewer-3"}

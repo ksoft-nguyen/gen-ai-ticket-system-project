@@ -1,0 +1,22 @@
+name: Validate data release
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  data-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { version: 0.11.8 }
+      - run: uv sync --frozen --project seed
+      - run: uv run --project seed ruff check seed/devflow_data tests
+      - run: uv run --project seed ruff format --check seed/devflow_data tests
+      - run: cd seed && uv run mypy && uv run pytest -q
+      - run: ./scripts/validate-changelog.sh && ./scripts/validate-datasets.sh
+      - run: ./scripts/test-migrations.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-evidence
+          path: .local/evidence/

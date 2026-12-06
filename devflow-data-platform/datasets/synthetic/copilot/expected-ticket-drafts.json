@@ -1,0 +1,21 @@
+{
+  "classification": "SYNTHETIC",
+  "cases": [
+    {
+      "question": "Create a ticket for Jenkins failure on payment-api in UAT",
+      "expected": {
+        "type": "SOFTWARE_SUPPORT",
+        "service": "payment-api",
+        "environment": "UAT"
+      },
+      "state": "PENDING_USER_CONFIRMATION"
+    },
+    {
+      "question": "Create a request for read-only GitHub access",
+      "expected": {
+        "type": "APPLICATION_ACCESS"
+      },
+      "state": "PENDING_USER_CONFIRMATION"
+    }
+  ]
+}

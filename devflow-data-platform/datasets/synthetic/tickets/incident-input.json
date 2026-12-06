@@ -1,0 +1,6 @@
+{
+  "title": "Payment API UAT deployment fails",
+  "description": "Deployment health checks fail; database connection timeout observed.",
+  "category": "SOFTWARE_SUPPORT",
+  "expected_model": "mock-classifier-v1"
+}

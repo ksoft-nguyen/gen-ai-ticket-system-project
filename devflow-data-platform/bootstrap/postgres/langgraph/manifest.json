@@ -1,0 +1,1 @@
+{"enabled":false,"adapter_version":null,"schema":"ai","reason":"Postgres checkpointer is not enabled; add a pinned, reviewed vendor setup job before use"}

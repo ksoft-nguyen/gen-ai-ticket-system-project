@@ -1,0 +1,4 @@
+version: graph-v0.1.0
+labels: [Project, Repository, Application, Service, Component, Pipeline, Environment, SupportTeam, Ticket, Policy, KnowledgeArticle, ErrorSignature]
+relationships: [CONTAINS, DEPENDS_ON, OWNED_BY, MAY_BE_CAUSED_BY]
+inferred_relationship_status: PROPOSED

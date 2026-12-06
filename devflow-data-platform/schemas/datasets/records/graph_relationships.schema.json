@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "CONTAINS",
+        "DEPENDS_ON",
+        "OWNED_BY",
+        "MAY_BE_CAUSED_BY"
+      ]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "PROPOSED"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "source",
+    "target",
+    "provenance",
+    "type",
+    "verification_status"
+  ]
+}

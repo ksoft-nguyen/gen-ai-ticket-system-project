@@ -1,0 +1,230 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "title": "Classification",
+          "type": "string"
+        },
+        "content_hash": {
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "excerpt": {
+          "maxLength": 4000,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ticket",
+            "attachment",
+            "knowledge",
+            "related"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_version": {
+          "title": "Source Version",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "source_id",
+        "source_version",
+        "title",
+        "excerpt",
+        "content_hash",
+        "classification",
+        "kind"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "ReviewerFeedback": {
+      "additionalProperties": false,
+      "properties": {
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "required_changes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Required Changes",
+          "type": "array"
+        }
+      },
+      "title": "ReviewerFeedback",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "attempt_id": {
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "attempt_number": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Attempt Number",
+      "type": "integer"
+    },
+    "capabilities": {
+      "items": {
+        "enum": [
+          "summarize",
+          "classify",
+          "similar",
+          "retrieve",
+          "hypothesize",
+          "plan",
+          "render_markdown",
+          "rework"
+        ],
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "correlation_id": {
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "deadline_at": {
+      "title": "Deadline At",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 100,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "execution_allowed": {
+      "default": true,
+      "title": "Execution Allowed",
+      "type": "boolean"
+    },
+    "feedback": {
+      "maxLength": 4000,
+      "title": "Feedback",
+      "type": "string"
+    },
+    "input_hash": {
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "investigate",
+        "incident-triage",
+        "human-review",
+        "action-draft"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "policy": {
+      "additionalProperties": true,
+      "title": "Policy",
+      "type": "object"
+    },
+    "previous_analysis": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Previous Analysis"
+    },
+    "project_id": {
+      "title": "Project Id",
+      "type": "string"
+    },
+    "reviewer_feedback": {
+      "$ref": "#/$defs/ReviewerFeedback"
+    },
+    "scope_ref": {
+      "title": "Scope Ref",
+      "type": "string"
+    },
+    "similar_tickets": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "maxItems": 20,
+      "title": "Similar Tickets",
+      "type": "array"
+    },
+    "step_id": {
+      "title": "Step Id",
+      "type": "string"
+    },
+    "template_version_id": {
+      "title": "Template Version Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "ticket": {
+      "additionalProperties": true,
+      "title": "Ticket",
+      "type": "object"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "project_id",
+    "attempt_id",
+    "input_hash",
+    "operation",
+    "correlation_id",
+    "scope_ref",
+    "ticket",
+    "evidence",
+    "similar_tickets",
+    "policy",
+    "feedback",
+    "previous_analysis",
+    "capabilities",
+    "deadline_at",
+    "attempt_number",
+    "template_version_id",
+    "step_id"
+  ],
+  "title": "Task",
+  "type": "object"
+}

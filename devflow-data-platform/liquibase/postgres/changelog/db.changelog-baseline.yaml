@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - include:
+      file: changes/0001_create_namespaces.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0002_business_base.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0003_business_workflows.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0004_ai_runs.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0007_business_outbox.sql
+      relativeToChangelogFile: true

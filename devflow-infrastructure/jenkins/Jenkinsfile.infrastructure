@@ -1,0 +1,8 @@
+pipeline {
+  agent { label 'devflow-trusted-builder' }
+  options { timestamps(); disableConcurrentBuilds(); timeout(time: 30, unit: 'MINUTES') }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Quality') { steps { sh './scripts/validate-iac.sh' } }
+  }
+}

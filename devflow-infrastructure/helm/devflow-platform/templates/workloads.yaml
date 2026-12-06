@@ -1,0 +1,79 @@
+{{- range $name, $workload := .Values.workloads }}
+{{- if $workload.enabled }}
+{{- if ne $.Values.dataRelease "data-v0.1.0" }}
+{{- fail "Enabled baseline apps require the verified data-v0.1.0 release" }}
+{{- end }}
+{{- if not (regexMatch "@sha256:[a-f0-9]{64}$" $workload.image) }}
+{{- fail "Enabled workloads require an immutable sha256 image digest" }}
+{{- end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: {{ $name }} }
+  template:
+    metadata:
+      labels: { app: {{ $name }} }
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ default 45 $workload.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: {{ $name }}
+          image: {{ $workload.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          {{- if $workload.secretName }}
+          envFrom:
+            - secretRef: { name: {{ $workload.secretName }} }
+          {{- end }}
+          env:
+            {{- range $key, $value := $workload.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+          {{- if $workload.port }}
+          ports:
+            - { name: http, containerPort: {{ $workload.port }} }
+          readinessProbe:
+            httpGet: { path: {{ $workload.readinessPath }}, port: http }
+          livenessProbe:
+            httpGet: { path: {{ $workload.livenessPath }}, port: http }
+          {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
+{{- if $workload.exposeService }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  type: ClusterIP
+  selector: { app: {{ $name }} }
+  ports:
+    - { port: {{ $workload.port }}, targetPort: http }
+{{- end }}
+{{- end }}
+{{- end }}

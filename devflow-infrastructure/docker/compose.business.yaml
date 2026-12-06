@@ -1,0 +1,104 @@
+x-business-env: &business-env
+  NODE_ENV: development
+  AUTH_MODE: synthetic
+  PORT: 4000
+  DATABASE_URL: postgresql://business_user:${BUSINESS_DB_PASSWORD:?generate local .env}@postgres:5432/devflow?schema=business
+  RABBITMQ_URL: amqp://${LOCAL_RABBITMQ_USER:?required}:${LOCAL_RABBITMQ_PASSWORD:?required}@rabbitmq:5672/
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?required}
+  DEV_REQUESTER_TOKEN: ${DEV_REQUESTER_TOKEN:?required}
+  DEV_REVIEWER_TOKEN: ${DEV_REVIEWER_TOKEN:?required}
+  DEV_ADMIN_TOKEN: ${DEV_ADMIN_TOKEN:-synthetic-admin-token}
+  DEV_SUPPORT_TOKEN: ${DEV_SUPPORT_TOKEN:-synthetic-support-token}
+  DEV_QA_TOKEN: ${DEV_QA_TOKEN:-synthetic-quality-token}
+  DEV_ENGINEER_TOKEN: ${DEV_ENGINEER_TOKEN:-synthetic-engineer-token}
+  INTERNAL_ALLOWED_PROJECT_IDS: demo-sdlc,project-pay,project-city
+  AI_ANSWER_URL: http://ai-api:8000/internal/v1/ai/answers
+  COPILOT_ENABLED: ${COPILOT_ENABLED:-true}
+  COPILOT_EXECUTION_MODE: ${AI_PROVIDER:-mock}
+  COPILOT_AI_URL: http://ai-api:8000/internal/v1/ai/copilot/turns
+services:
+  business-api:
+    image: devflow-business-api:local
+    build:
+      context: ../../devflow-business-platform
+      dockerfile: Dockerfile
+      target: api
+    environment: *business-env
+    ports:
+      - 127.0.0.1:${API_PORT:-4000}:4000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:4000/api/v1/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  workflow-worker:
+    build:
+      context: ../../devflow-business-platform
+      dockerfile: Dockerfile
+      target: workflow-worker
+    image: devflow-workflow-worker:local
+    environment: *business-env
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:4000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  workspace-worker:
+    build:
+      context: ../../devflow-business-platform
+      dockerfile: Dockerfile
+      target: workspace-worker
+    image: devflow-workspace-worker:local
+    environment:
+      <<: *business-env
+      WORKSPACE_EXECUTION_MODE: broker
+      AI_ANSWER_URL: http://ai-api:8000/internal/v1/ai/answers
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  jira-worker:
+    profiles:
+      - extensions
+    build:
+      context: ../../devflow-business-platform
+      dockerfile: Dockerfile
+      target: jira-worker
+    image: devflow-jira-worker:local
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:4000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 5s
+      timeout: 5s
+      retries: 30

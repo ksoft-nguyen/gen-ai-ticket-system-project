@@ -1,0 +1,55 @@
+pipeline {
+  agent { label 'devflow-trusted-builder' }
+  options { timestamps(); disableConcurrentBuilds(); timeout(time: 40, unit: 'MINUTES') }
+  parameters {
+    string(name: 'DATA_REPOSITORY_URL', defaultValue: '', description: 'Reviewed HTTPS Data Platform Git URL')
+    string(name: 'DATA_REVISION', defaultValue: '', description: 'Full reviewed 40-character commit SHA')
+    string(name: 'DATA_SCM_CREDENTIALS_ID', defaultValue: 'devflow-scm-readonly', description: 'Read-only SCM credential ID')
+  }
+  stages {
+    stage('Checkout AI') { steps { checkout scm } }
+    stage('Checkout pinned canonical data') {
+      steps {
+        script {
+          if (!(params.DATA_REVISION ==~ /[a-f0-9]{40}/)) { error('Reviewed DATA_REVISION required') }
+          if (!(params.DATA_REPOSITORY_URL ==~ /https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?\/[A-Za-z0-9._\/-]+/)) {
+            error('HTTPS repository URL without embedded credentials required')
+          }
+        }
+        dir('canonical-data') {
+          checkout([$class: 'GitSCM', branches: [[name: params.DATA_REVISION]],
+            extensions: [[$class: 'CleanBeforeCheckout']],
+            userRemoteConfigs: [[url: params.DATA_REPOSITORY_URL, credentialsId: params.DATA_SCM_CREDENTIALS_ID]]])
+          sh 'test "$(git rev-parse HEAD)" = "$DATA_REVISION"'
+        }
+      }
+    }
+    stage('Quality and contracts') {
+      steps { sh '''python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m ruff check --isolated --target-version py313 --line-length 100 --select E,F,I,UP,B,ASYNC app tests
+.venv/bin/python -m ruff format --isolated --target-version py313 --line-length 100 --check app tests
+.venv/bin/python -m mypy --strict --python-version 3.13 app
+mkdir -p .local/evidence
+.venv/bin/python -m pytest --junitxml=.local/evidence/pytest.xml
+.venv/bin/python -m app.cli contracts --directory canonical-data/schemas/contracts/ai-mvp-v1 --check''' }
+    }
+    stage('Pinned baseline and improved mock contract smoke') {
+      steps { sh '.venv/bin/python -m app.cli evaluate-sdlc --data-root canonical-data --output .local/evidence/mvp-ai-v1.mock.json' }
+    }
+    stage('Package runtime images') {
+      steps { sh '''docker build --target api -t devflow/ai-api:$BUILD_NUMBER .
+docker build --target ai-worker -t devflow/ai-worker:$BUILD_NUMBER .
+docker build --target sdlc-worker -t devflow/ai-sdlc-worker:$BUILD_NUMBER .
+docker build --target ingestion -t devflow/ingestion:$BUILD_NUMBER .''' }
+    }
+  }
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: '.local/evidence/pytest.xml'
+      archiveArtifacts artifacts: '.local/evidence/**', allowEmptyArchive: true
+    }
+  }
+}
+// Packaging gates only. Real provider evaluation, broker/storage recovery, semantic review,
+// SBOM/CVE/signatures and a reviewed image digest are required before any promotion.

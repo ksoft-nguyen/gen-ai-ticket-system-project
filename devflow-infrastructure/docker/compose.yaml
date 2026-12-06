@@ -1,0 +1,8 @@
+# Entry point for the local stack. Keep service definitions in the grouped files.
+name: devflow-local
+include:
+  - compose.dependencies.yaml
+  - compose.business.yaml
+  - compose.ai.yaml
+  - compose.web.yaml
+  - compose.data.yaml

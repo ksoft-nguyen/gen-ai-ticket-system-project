@@ -1,0 +1,40 @@
+# Overlay for a reviewed private deployment. Insert verified image digests and secret names.
+# Keep disabled until the ai-mvp-v1 data capability and real-provider eval are verified.
+dataRelease: data-v0.1.0
+workloads:
+  ai-sdlc-worker:
+    enabled: false
+    terminationGracePeriodSeconds: 330
+    image: ""
+    secretName: devflow-ai-runtime
+    port: 8000
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    exposeService: false
+    env:
+      DEVFLOW_AI_ENVIRONMENT: production
+      DEVFLOW_AI_SDLC_PROVIDER: openai
+      DEVFLOW_AI_ARTIFACT_BACKEND: s3
+  ingestion-worker:
+    enabled: false
+    image: ""
+    secretName: devflow-ingestion-runtime
+    port: 8000
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    exposeService: false
+    env:
+      DEVFLOW_AI_ENVIRONMENT: production
+      DEVFLOW_AI_SDLC_PROVIDER: openai
+      DEVFLOW_AI_ARTIFACT_BACKEND: s3
+  workspace-worker:
+    enabled: false
+    image: ""
+    secretName: devflow-business-runtime
+    port: 4000
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    exposeService: false
+    env:
+      NODE_ENV: production
+      WORKSPACE_EXECUTION_MODE: broker

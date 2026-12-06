@@ -1,0 +1,96 @@
+x-data-tools-build: &data-tools-build
+  context: ../../devflow-data-platform
+  dockerfile: seed/Dockerfile
+x-data-volumes: &data-volumes
+  - ../../devflow-data-platform/datasets:/data/datasets:ro
+  - ../../devflow-data-platform/schemas:/data/schemas:ro
+  - ../../devflow-data-platform/releases:/data/releases:ro
+  - ../../devflow-data-platform/liquibase:/data/liquibase:ro
+  - ../../devflow-data-platform/tests:/data/tests:ro
+services:
+  db-bootstrap:
+    profiles:
+      - migration
+    build: *data-tools-build
+    image: devflow/data-tools:${DATA_RELEASE_TAG:-local}
+    environment:
+      BUSINESS_DB_PASSWORD: ${BUSINESS_DB_PASSWORD:?generate local .env}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?generate local .env}
+      LIQUIBASE_MIGRATION_PASSWORD: ${LIQUIBASE_MIGRATION_PASSWORD:?generate local .env}
+      KNOWLEDGE_DB_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?generate local .env}
+      SEED_DB_PASSWORD: ${SEED_DB_PASSWORD:?generate local .env}
+      INTROSPECTOR_DB_PASSWORD: ${INTROSPECTOR_DB_PASSWORD:?generate local .env}
+      EVAL_DB_PASSWORD: ${EVAL_DB_PASSWORD:?generate local .env}
+      BOOTSTRAP_DATABASE_URL: postgresql://devflow_admin:${LOCAL_POSTGRES_PASSWORD:?required}@postgres:5432/devflow
+    volumes: *data-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+    command:
+      - bootstrap
+      - --environment
+      - local
+  data-tools:
+    profiles:
+      - migration
+    build: *data-tools-build
+    image: devflow/data-tools:${DATA_RELEASE_TAG:-local}
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://devflow_migrator:${LIQUIBASE_MIGRATION_PASSWORD:?required}@postgres:5432/devflow
+      DATA_DATABASE_URL: postgresql://devflow_seed:${SEED_DB_PASSWORD:?required}@postgres:5432/devflow
+      BUSINESS_DATABASE_URL: postgresql://business_user:${BUSINESS_DB_PASSWORD:?required}@postgres:5432/devflow
+      AI_DATABASE_URL: postgresql://ai_user:${AI_DB_PASSWORD:?required}@postgres:5432/devflow
+      KNOWLEDGE_DATABASE_URL: postgresql://knowledge_user:${KNOWLEDGE_DB_PASSWORD:?required}@postgres:5432/devflow
+      INTROSPECTOR_DATABASE_URL: postgresql://devflow_introspector:${INTROSPECTOR_DB_PASSWORD:?required}@postgres:5432/devflow
+      EVAL_DATABASE_URL: postgresql://devflow_readonly_eval:${EVAL_DB_PASSWORD:?required}@postgres:5432/devflow
+    volumes: *data-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+    command:
+      - seed
+      - validate
+      - --manifest
+      - synthetic-baseline-v1
+  liquibase:
+    profiles:
+      - migration
+    build:
+      context: ../../devflow-data-platform
+      dockerfile: liquibase/docker/Dockerfile.postgres
+    image: devflow/liquibase-postgres:${DATA_RELEASE_TAG:-local}
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/devflow
+      LIQUIBASE_COMMAND_USERNAME: devflow_migrator
+      LIQUIBASE_COMMAND_PASSWORD: ${LIQUIBASE_MIGRATION_PASSWORD:?required}
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: db.changelog-master.yaml
+      LIQUIBASE_COMMAND_DEFAULT_SCHEMA_NAME: db_migration
+      LIQUIBASE_LIQUIBASE_SCHEMA_NAME: db_migration
+      LIQUIBASE_LOG_LEVEL: warning
+    volumes:
+      - ../../devflow-data-platform/liquibase/postgres/changelog:/liquibase/changelog:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+    command:
+      - status
+    read_only: true
+    tmpfs:
+      - /tmp
+  business-db-contract:
+    profiles:
+      - migration
+    build:
+      context: ../../devflow-business-platform
+      dockerfile: Dockerfile
+      target: tooling
+    image: devflow/business-db-contract:local
+    environment:
+      DATABASE_URL: postgresql://devflow_introspector:${INTROSPECTOR_DB_PASSWORD:?required}@postgres:5432/devflow?schema=business
+    command:
+      - pnpm
+      - test:db-contract
+    restart: 'no'

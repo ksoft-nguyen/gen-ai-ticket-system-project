@@ -1,0 +1,81 @@
+{{- if .Values.dataMigration.enabled }}
+{{- if ne .Values.dataRelease .Values.dataMigration.release }}
+{{- fail "Migration release must match the pinned application dataRelease" }}
+{{- end }}
+{{- if not (regexMatch "@sha256:[a-f0-9]{64}$" .Values.dataMigration.image) }}
+{{- fail "Migration job requires an immutable image digest" }}
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: devflow-migration
+automountServiceAccountToken: false
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: devflow-data-{{ .Values.dataMigration.release | replace "." "-" }}-{{ .Values.dataMigration.runId | required "A unique reviewed migration runId is required" }}
+  labels: { app: devflow-data-migration }
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: { app: devflow-data-migration }
+    spec:
+      restartPolicy: Never
+      serviceAccountName: devflow-migration
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: liquibase
+          image: {{ .Values.dataMigration.image | quote }}
+          args: [update]
+          env:
+            - { name: LIQUIBASE_COMMAND_CHANGELOG_FILE, value: db.changelog-master.yaml }
+            - { name: LIQUIBASE_COMMAND_DEFAULT_SCHEMA_NAME, value: db_migration }
+            - { name: LIQUIBASE_LIQUIBASE_SCHEMA_NAME, value: db_migration }
+            - name: LIQUIBASE_COMMAND_URL
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.dataMigration.secretName | quote }}, key: jdbc-url }
+            - name: LIQUIBASE_COMMAND_USERNAME
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.dataMigration.secretName | quote }}, key: username }
+            - name: LIQUIBASE_COMMAND_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.dataMigration.secretName | quote }}, key: password }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 128Mi }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: migration-database-egress
+spec:
+  podSelector:
+    matchLabels: { app: devflow-data-migration }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.dataMigration.databaseCidr | required "An approved private database CIDR is required" | quote }}
+      ports: [{ protocol: TCP, port: 5432 }]
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]
+{{- end }}

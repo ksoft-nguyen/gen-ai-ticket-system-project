@@ -1,0 +1,6 @@
+apiVersion: v2
+name: devflow-platform
+description: DevFlow workload foundation; disabled until immutable releases and auth are configured
+type: application
+version: 0.1.0
+appVersion: 0.1.0

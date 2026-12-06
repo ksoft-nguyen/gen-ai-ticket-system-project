@@ -1,0 +1,11 @@
+# Enable only with digest-pinned images and production authentication implemented.
+workloads: {}
+
+dataRelease: ""
+dataMigration:
+  enabled: false
+  release: ""
+  image: ""
+  secretName: devflow-migration-db
+  runId: ""
+  databaseCidr: ""

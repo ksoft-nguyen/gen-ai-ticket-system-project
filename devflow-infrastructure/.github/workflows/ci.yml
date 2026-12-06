@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.0
+      - uses: azure/setup-helm@v4.3.1
+        with:
+          version: v4.3.1
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: 0.11.8
+      - run: uv venv --python 3.13 && uv pip install ansible-core==2.22.0 ansible-lint==26.11.0
+      - run: PATH="$PWD/.venv/bin:$PATH" ./scripts/validate-iac.sh
+      - run: ./scripts/init-local-env.sh && docker compose --project-directory docker --profile migration --profile extensions config -q

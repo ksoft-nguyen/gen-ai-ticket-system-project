@@ -1,0 +1,43 @@
+pipeline {
+  agent { label 'devflow-trusted-builder' }
+  options { timestamps(); disableConcurrentBuilds(); skipDefaultCheckout(true); timeout(time: 30, unit: 'MINUTES') }
+  parameters {
+    string(name: 'DATA_REPOSITORY_URL', defaultValue: '', description: 'Reviewed Data Platform Git URL; no embedded credentials')
+    string(name: 'DATA_REVISION', defaultValue: '', description: 'Reviewed full 40-character Data Platform commit SHA')
+    string(name: 'DATA_SCM_CREDENTIALS_ID', defaultValue: 'devflow-scm-readonly', description: 'Jenkins read-only SCM credential ID')
+  }
+  stages {
+    stage('Checkout reviewed data revision') {
+      steps {
+        script {
+          if (!(params.DATA_REVISION ==~ /[a-f0-9]{40}/)) {
+            error('DATA_REVISION must be a reviewed full Git SHA')
+          }
+          if (!(params.DATA_REPOSITORY_URL ==~ /https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?\/[A-Za-z0-9._\/-]+/)) {
+            error('DATA_REPOSITORY_URL must be an HTTPS Git URL without embedded credentials')
+          }
+        }
+        dir('data-platform') {
+          checkout([$class: 'GitSCM', branches: [[name: params.DATA_REVISION]],
+            extensions: [[$class: 'CleanBeforeCheckout']],
+            userRemoteConfigs: [[url: params.DATA_REPOSITORY_URL, credentialsId: params.DATA_SCM_CREDENTIALS_ID]]])
+          sh 'test "$(git rev-parse HEAD)" = "$DATA_REVISION"'
+        }
+      }
+    }
+    stage('Static and datasets') {
+      steps { dir('data-platform') { sh 'uv sync --frozen --project seed && ./scripts/validate-changelog.sh && ./scripts/validate-datasets.sh' } }
+    }
+    stage('Unit and migration compatibility') {
+      steps { dir('data-platform') { sh 'cd seed && uv run ruff check devflow_data ../tests && uv run ruff format --check devflow_data ../tests && uv run mypy && uv run pytest -q' } }
+    }
+    stage('Fresh, upgrade, permissions and locks') { steps { dir('data-platform') { sh './scripts/test-migrations.sh' } } }
+    stage('Package migration artifact') {
+      steps { dir('data-platform') { sh 'docker build -f liquibase/docker/Dockerfile.postgres -t devflow/liquibase-postgres:$BUILD_NUMBER .' } }
+    }
+  }
+  post { always { archiveArtifacts artifacts: 'data-platform/.local/evidence/**', allowEmptyArchive: true } }
+}
+// This validation/package pipeline does not publish or deploy. Configure reviewed SHA/tag,
+// registry federation, SBOM/CVE/signatures, data-manifest verification, target approval,
+// migration Job completion and post-deploy compatibility before adding promotion stages.

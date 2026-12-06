@@ -1,0 +1,64 @@
+workloads:
+  web:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-web@sha256:REPLACE"
+    port: 8080
+    exposeService: true
+    livenessPath: /
+    readinessPath: /
+    secretName: ""
+    env: {}
+  business-api:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-business-api@sha256:REPLACE"
+    port: 4000
+    exposeService: true
+    livenessPath: /api/v1/health/live
+    readinessPath: /api/v1/health/ready
+    secretName: "devflow-business-api"
+    env: {}
+  workflow-worker:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-workflow-worker@sha256:REPLACE"
+    port: 4000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: "devflow-workflow-worker"
+    env: {}
+  jira-worker:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-jira-worker@sha256:REPLACE"
+    port: 4000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: ""
+    env: {}
+  ai-api:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-ai-api@sha256:REPLACE"
+    port: 8000
+    exposeService: true
+    livenessPath: /internal/v1/health/live
+    readinessPath: /internal/v1/health/ready
+    secretName: "devflow-ai-api"
+    env: {}
+  ai-worker:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-ai-worker@sha256:REPLACE"
+    port: 8000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: "devflow-ai-worker"
+    env: {}
+  ingestion-worker:
+    enabled: false
+    image: "ACCOUNT.dkr.ecr.REGION.amazonaws.com/devflow-ingestion-worker@sha256:REPLACE"
+    port: 8000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: ""
+    env: {}

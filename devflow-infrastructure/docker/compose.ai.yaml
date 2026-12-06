@@ -1,0 +1,113 @@
+x-ai-legacy-env: &ai-legacy-env
+  AI_MODE: mock
+  AI_DATABASE_URL: postgresql://ai_user:${AI_DB_PASSWORD:?required}@postgres:5432/devflow?options=-csearch_path%3Dai
+  RABBITMQ_URL: amqp://${LOCAL_RABBITMQ_USER:?required}:${LOCAL_RABBITMQ_PASSWORD:?required}@rabbitmq:5672/
+  BUSINESS_API_URL: http://business-api:4000
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?required}
+x-ai-env: &ai-env
+  <<: *ai-legacy-env
+  DEVFLOW_AI_SDLC_PROVIDER: ${AI_PROVIDER:-mock}
+  DEVFLOW_AI_PROVIDER_KEY: ${OPENAI_API_KEY:-}
+  DEVFLOW_AI_MODEL: ${AI_MODEL:-gpt-4.1-mini}
+  DEVFLOW_AI_PROVIDER_URL: ${AI_PROVIDER_URL:-https://api.openai.com/v1}
+  DEVFLOW_AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-text-embedding-3-small}
+  DEVFLOW_AI_COPILOT_INPUT_USD_PER_MILLION: ${COPILOT_INPUT_USD_PER_MILLION:-}
+  DEVFLOW_AI_COPILOT_OUTPUT_USD_PER_MILLION: ${COPILOT_OUTPUT_USD_PER_MILLION:-}
+  DEVFLOW_AI_COPILOT_MAX_COST_USD: ${COPILOT_MAX_COST_USD:-0.05}
+  DEVFLOW_AI_ARTIFACT_BACKEND: s3
+  DEVFLOW_AI_S3_ENDPOINT: http://object-store:8333
+  AWS_ACCESS_KEY_ID: ${LOCAL_S3_ACCESS_KEY:?required}
+  AWS_SECRET_ACCESS_KEY: ${LOCAL_S3_SECRET_KEY:?required}
+  AWS_DEFAULT_REGION: us-east-1
+services:
+  ai-api:
+    build:
+      context: ../../devflow-ai-core
+      dockerfile: Dockerfile
+      target: api
+    image: devflow-ai-api:local
+    environment: *ai-env
+    ports:
+      - 127.0.0.1:${AI_API_PORT:-8000}:8000
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/internal/v1/health/ready', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  ai-worker:
+    build:
+      context: ../../devflow-ai-core
+      dockerfile: Dockerfile
+      target: ai-worker
+    image: devflow-ai-worker:local
+    environment: *ai-legacy-env
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      business-api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  ai-sdlc-worker:
+    build:
+      context: ../../devflow-ai-core
+      dockerfile: Dockerfile
+      target: sdlc-worker
+    image: devflow-ai-sdlc-worker:local
+    environment: *ai-env
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 330s
+    depends_on:
+      business-api: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      object-store: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  ingestion-worker:
+    build:
+      context: ../../devflow-ai-core
+      dockerfile: Dockerfile
+      target: ingestion
+    image: devflow-ingestion-worker:local
+    environment:
+      DEVFLOW_AI_SDLC_PROVIDER: ${AI_PROVIDER:-mock}
+      DEVFLOW_AI_PROVIDER_KEY: ${OPENAI_API_KEY:-}
+      DEVFLOW_AI_PROVIDER_URL: ${AI_PROVIDER_URL:-https://api.openai.com/v1}
+      DEVFLOW_AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-text-embedding-3-small}
+      KNOWLEDGE_DATABASE_URL: postgresql://knowledge_user:${KNOWLEDGE_DB_PASSWORD:?required}@postgres:5432/devflow
+    depends_on:
+      postgres: {condition: service_healthy}
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 30

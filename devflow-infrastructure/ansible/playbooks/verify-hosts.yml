@@ -1,0 +1,8 @@
+---
+- name: Verify owned host configuration without changes
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Confirm baseline scope
+      ansible.builtin.debug:
+        msg: "Validation only. Configure owned Jenkins hosts after platform review."

@@ -1,0 +1,25 @@
+# Step Output — Generic Analysis
+
+## Summary
+
+{{ result.summary | md }}
+
+## Findings
+{% for finding in result.findings %}
+- {{ finding | md }}
+{% endfor %}
+## Evidence
+{% for ref in result.evidence %}
+- {{ ref.source_id | md }} ({{ ref.source_version | md }}): {{ ref.locator | md }}
+{% endfor %}
+## Recommended next actions
+{% for recommendation in result.recommendations %}
+- {{ recommendation | md }}
+{% endfor %}
+## Risks and uncertainties
+{% for uncertainty in result.uncertainties %}
+- {{ uncertainty | md }}
+{% endfor %}
+## Human review requested
+
+Please approve, reject or request rework in Business Platform. This output grants no approval.

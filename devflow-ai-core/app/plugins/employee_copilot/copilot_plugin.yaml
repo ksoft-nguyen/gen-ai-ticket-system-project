@@ -1,0 +1,13 @@
+schema_version: 1
+plugin_id: employee_copilot
+plugin_version: 1.0.0
+input_schema: employee-copilot.v1
+output_schema: employee-copilot.v1
+allowed_tool_capabilities: []
+risk_classification: low
+requires_business_review: true
+max_agent_steps: 3
+max_tool_calls: 0
+max_retrieval_calls: 1
+max_elapsed_seconds: 60
+max_output_tokens: 1500

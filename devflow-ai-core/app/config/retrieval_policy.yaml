@@ -1,0 +1,5 @@
+schema_version: 1
+index_version: mock-index-v1
+strategy: bm25
+max_results: 5
+allowed_source_ids: [demo-policy]

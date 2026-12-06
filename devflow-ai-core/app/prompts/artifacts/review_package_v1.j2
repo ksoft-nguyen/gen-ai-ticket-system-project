@@ -1,0 +1,38 @@
+# Review Package — Generic Analysis
+
+## Decision requested
+
+Review the evidence, recommendations and uncertainties. This package is a proposal.
+Business Platform records the authorized human decision.
+
+## Integrity checks
+{% for name, digest in hashes.items() %}
+- {{ name }} SHA-256: {{ digest }}
+{% endfor %}
+
+The outer artifact manifest records this review package's own hash.
+
+## Changes from the previous attempt
+
+- Attempt: {{ context.request.attempt_number }}
+- Previous output digest: {{ context.request.previous_output_sha256 or 'No previous output supplied.' }}
+- Reviewer feedback: {{ (context.request.review_feedback or 'No feedback supplied.') | md }}
+
+Compare the previous immutable output through the authorized Business artifact gateway.
+This package does not invent a comparison when the previous output is unavailable.
+
+## Sources
+{% for ref in result.evidence %}
+- {{ ref.source_id | md }}, {{ ref.source_version | md }}, {{ ref.locator | md }}
+{% endfor %}
+## Reviewer checklist
+
+- [ ] Scope and source versions match the request.
+- [ ] Recommendations follow the evidence.
+- [ ] Remaining uncertainty is acceptable.
+- [ ] Requested changes from prior feedback are addressed.
+
+## Version evidence
+{% for key, value in versions.items() %}
+- {{ key }}: {{ value | md }}
+{% endfor %}

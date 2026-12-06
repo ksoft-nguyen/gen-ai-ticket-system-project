@@ -1,0 +1,9 @@
+schema_version: 1
+environment: local
+provider: mock
+max_agent_steps: 6
+max_tool_calls: 5
+request_timeout_seconds: 90
+max_input_bytes: 65536
+max_output_tokens: 2000
+max_retries: 1

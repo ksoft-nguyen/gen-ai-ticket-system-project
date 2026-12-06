@@ -1,0 +1,8 @@
+schema_version: 1
+models:
+  - alias: mock-general
+    provider_model: mock-deterministic-v1
+    capabilities: [structured_output, tool_calling]
+    allowed_classifications: [synthetic]
+    max_input_tokens: 8192
+    max_output_tokens: 2000

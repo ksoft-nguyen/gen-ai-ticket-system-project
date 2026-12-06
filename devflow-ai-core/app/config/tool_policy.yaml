@@ -1,0 +1,4 @@
+schema_version: 1
+allowed_capabilities: [knowledge.read, policy.read]
+allowed_names: [policy.read]
+max_result_bytes: 8192

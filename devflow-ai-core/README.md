@@ -1,0 +1,143 @@
+# DevFlow AI Core
+
+Internal AI API, workflow workers and Employee Copilot. Business Platform owns ticket
+state and approvals; Data Platform owns schemas and canonical datasets.
+
+All runtime code, configuration, prompts and rendering templates live in **`app/`**.
+Dependency/build files, documentation and developer checks stay at the repository root.
+
+## Install and run
+
+Use Python **3.13**. `requirements.txt` is the only dependency file, with pinned
+runtime libraries and validation tools. Installation uses plain pip.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+export DEVFLOW_AI_INTERNAL_API_TOKEN=local-synthetic-token-at-least-24-characters
+python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Open [Swagger UI](http://127.0.0.1:8000/docs). Internal routes require the service
+bearer token; enter it through **Authorize**. Health routes are public. Settings
+come from process environment; `.env.example` documents the supported variables.
+Infrastructure injects them for Docker Compose.
+
+The standalone generic demo uses mock inference without a database or broker.
+Durable SDLC execution, Copilot persistence and workers use the integrated stack:
+`../devflow-infrastructure/scripts/compose-up.sh`. Mock mode remains the default.
+
+## Structure
+
+See the [file naming guide](docs/file-naming.md) for conventions, consolidation details
+and a complete before/after file reference.
+
+```text
+app/
+  main.py          FastAPI factory and lifecycle
+  dependencies.py  Generic dependency wiring
+  config/          Typed settings and runtime YAML policies
+  api/             Authenticated HTTP routes and request limits
+  schemas/         Pydantic HTTP, SDLC, Copilot and legacy wire models
+  llm/             LangChain provider, pure contracts, budgets and circuit breaker
+  prompts/         Versioned chat templates and Markdown artifact templates
+  embeddings/      LangChain embeddings and synthetic offline vectors
+  ingestion/       Authorized loading, chunking and ingestion use cases
+  retrieval/       Scoped lexical/vector retrieval and RRF fusion
+  pipelines/       Offline published-chunk indexing pipeline
+  generation/      Grounded answers and citation validation
+  agents/          Bounded generic agent graph and use cases
+  plugins/         Employee Copilot and generic analysis
+  sdlc/            Reviewed workflow execution, checkpoints and artifacts
+  workers/         Broker consumers and ingestion process
+  cli/             Evaluation, schema and ingestion commands
+  artifacts/       Immutable stores and review package rendering
+  safety/          Input guards, redaction and safe Markdown
+  ...              Shared contracts, evaluation, observability and resilience
+```
+
+Offline indexing and online query execution remain separate. Canonical documents,
+evaluation fixtures and migrations stay in Data Platform. Generated reports and
+local artifacts go under ignored `.local/`, separately from application source.
+
+## LangChain provider
+
+SDLC analysis, Employee Copilot and grounded answers share `app/llm/langchain_provider.py`, which
+uses LangChain **ChatOpenAI**. Embeddings use **OpenAIEmbeddings**. Direct chat and
+embedding HTTP implementations have been removed. OpenAI-compatible endpoints can
+use the configurable base URL.
+
+Configure live inference in the server environment:
+
+```bash
+export DEVFLOW_AI_SDLC_PROVIDER=openai
+export OPENAI_API_KEY=your-provider-key
+export DEVFLOW_AI_MODEL=gpt-4.1-mini
+# Optional OpenAI-compatible endpoint:
+export DEVFLOW_AI_PROVIDER_URL=https://api.openai.com/v1
+```
+
+`DEVFLOW_AI_PROVIDER_KEY` takes precedence over `OPENAI_API_KEY`. Compose uses
+`AI_PROVIDER`, `OPENAI_API_KEY`, `AI_MODEL`, `AI_PROVIDER_URL` and `AI_EMBEDDING_MODEL`
+from Infrastructure, along with its database, broker and private artifact storage
+credentials. Live Copilot requires explicitly reviewed input/output prices before
+budget admission. See `.env.example` and the
+[Copilot runbook](../devflow-infrastructure/docs/employee-copilot-v14-runbook.md).
+The standalone generic demo's `DEVFLOW_AI_PROVIDER=mock` is a separate setting.
+
+The provider uses async calls, strict JSON schemas, bounded output tokens,
+timeouts and SDK retries. It rejects malformed, refused, truncated and unapproved
+tool-call responses. Errors exclude provider bodies and credentials. The registered
+model identity and returned model snapshot are separate audit fields. Clients are
+reused and closed at shutdown. Redirects and automatic LangSmith payload tracing
+are disabled. Business authorization, grounding and human review still apply.
+
+## Prompt templates
+
+`app/prompts/prompt_registry.py` loads registered YAML resources and builds LangChain
+**ChatPromptTemplate** messages. The system instruction is fixed; request, history,
+evidence and feedback are serialized as JSON in the user message. Braces and
+template syntax inside user values remain data.
+
+The shipped versions cover generic analysis, SDLC evidence, Employee Copilot and
+grounded answers. Select a registered ID such as `sdlc-evidence-v1`; arbitrary paths
+and template engines are not accepted. Add a new version and registry entry when
+changing a prompt. Markdown rendering templates are in `app/prompts/artifacts/`.
+
+## Commands and checks
+
+```bash
+python -m app.workers.workflow_worker
+python -m app.workers.ingestion_worker
+python -m app.workers.triage_worker
+
+python -m app.cli --help
+python -m app.cli evaluate
+python -m app.cli evaluate-copilot --data-root ../devflow-data-platform
+python -m app.cli evaluate-sdlc --data-root ../devflow-data-platform --output .local/evaluation/sdlc.mock.json
+python -m app.cli contracts --directory ../devflow-data-platform/schemas/contracts/ai-mvp-v1 --check
+python -m app.cli ingest-demo
+
+python -m pytest -q
+python -m ruff check --isolated --target-version py313 --line-length 100 --select E,F,I,UP,B,ASYNC app tests
+python -m ruff format --isolated --target-version py313 --line-length 100 --check app tests
+python -m mypy --strict --python-version 3.13 app
+python -m pip_audit -r requirements.txt
+```
+
+`pytest.ini` keeps async test discovery consistent, so `python -m pytest -q` works
+without extra flags. Architecture and naming checks run inside
+`tests/security/test_architecture.py`, including checks against the actual repository.
+Ruff and mypy options are explicit in the commands above and CI. There is no
+Makefile, project metadata file or separate scripts directory to maintain.
+Python is pinned directly in Docker and CI. Provider tests exercise the actual
+LangChain/OpenAI SDK through an isolated HTTP transport; they do not call a paid
+model or establish live-model answer quality.
+
+The API, triage worker, SDLC worker and ingestion Docker target names are preserved.
+Each installs only `requirements.txt` and runs as an unprivileged user. HTTP/event
+contracts and Compose service names remain unchanged. See
+[code structure](docs/code-structure.md), [SDLC execution](docs/ai-mvp.md) and the
+[official LangChain guide](https://docs.langchain.com/oss/python/integrations/chat/openai).

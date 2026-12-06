@@ -1,0 +1,13 @@
+schema_version: 1
+plugin_id: generic_analysis
+plugin_version: 0.1.0
+entrypoint: app.plugins.generic_analysis.analysis_plugin:GenericAnalysisPlugin
+input_schema: devflow.ai.generic-analysis-input.v1
+output_schema: devflow.ai.generic-analysis-output.v1
+allowed_tool_capabilities: [knowledge.read, policy.read]
+risk_classification: low
+requires_business_review: true
+max_agent_steps: 6
+max_tool_calls: 5
+max_elapsed_seconds: 90
+max_output_tokens: 2000

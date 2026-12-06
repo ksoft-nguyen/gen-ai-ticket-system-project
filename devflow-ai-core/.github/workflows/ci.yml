@@ -1,0 +1,35 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Lint
+        run: >-
+          python -m ruff check --isolated --target-version py313 --line-length 100
+          --select E,F,I,UP,B,ASYNC app tests
+      - name: Formatting
+        run: >-
+          python -m ruff format --isolated --target-version py313 --line-length 100
+          --check app tests
+      - name: Strict typing
+        run: python -m mypy --strict --python-version 3.13 app
+      - name: Tests and architecture boundaries
+        run: python -m pytest -q
+      - name: Audit pinned requirements
+        run: python -m pip_audit -r requirements.txt
+      - name: Build non-root application images
+        run: |
+          docker build --target api -t devflow-check:api .
+          docker build --target ai-worker -t devflow-check:worker .
+          docker build --target sdlc-worker -t devflow-check:sdlc .
+          docker build --target ingestion -t devflow-check:ingestion .

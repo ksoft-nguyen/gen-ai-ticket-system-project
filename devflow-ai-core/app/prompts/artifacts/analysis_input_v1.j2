@@ -1,0 +1,28 @@
+# Step Input — Generic Analysis
+
+## Request at a glance
+
+- Project: {{ context.scope.project_id | md }}
+- Workflow step: {{ context.request.step_id | md }}
+- Review attempt: {{ context.request.attempt_number }}
+- Purpose: produce an evidence-based summary for human review.
+
+## Requested outcome
+
+{{ context.request.request_text | md }}
+
+## Important constraints
+
+- Read approved sources within the issued scope.
+- Do not modify external systems or infer missing evidence as fact.
+- Business Platform records the human decision.
+
+## Feedback from the previous attempt
+
+{{ (context.request.review_feedback or 'First attempt; no previous feedback.') | md }}
+
+## Acceptance checklist
+
+- [ ] The summary is understandable.
+- [ ] Findings link to approved evidence.
+- [ ] Risks and uncertainties are stated.

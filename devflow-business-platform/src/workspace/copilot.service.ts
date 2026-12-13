@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { DomainError } from "../common.js";
 import { WorkspaceService, digest, normalize } from "./workspace.service.js";
+import { knowledgeTerms } from "./knowledge-search.js";
 import {
   object,
   rows,
@@ -28,6 +29,7 @@ const scrub = (value: string) =>
   value
     .replace(/\b(?:sk-[\w-]{16,}|AKIA[A-Z0-9]{16})\b/g, "[REDACTED]")
     .replace(/\bBearer\s+[\w.~+/=-]+/gi, "[REDACTED]")
+    .replace(/[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}/g, "[REDACTED_EMAIL]")
     .replace(
       /\b(password|api[_ -]?key|secret|access[_ -]?token)\s*[:=]\s*\S+/gi,
       "$1=[REDACTED]",
@@ -963,11 +965,13 @@ export class CopilotService {
     actor: WorkspaceActor,
     c: Row,
     input: string,
+    searchQuery = input,
   ): Promise<{ evidence: Row[]; ticket: Row | null; restricted: boolean }> {
     const refs = [
       ...new Set(input.match(/\b(?:INC|REQ|DEF|CHG)-\d+\b/gi) || []),
     ].slice(0, 3);
-    if (c.context_ticket_id) refs.push(text(c.context_ticket_id));
+    if (!refs.length && c.context_ticket_id)
+      refs.push(text(c.context_ticket_id));
     const evidence: Row[] = [];
     let ticket: Row | null = null;
     for (const ref of refs) {
@@ -1002,7 +1006,7 @@ export class CopilotService {
         actor,
         "knowledgeSearch",
         { projectId: c.project_id },
-        { query: input.slice(0, 2000), mode: "Keyword", limit: 6 },
+        { query: searchQuery.slice(0, 2000), mode: "Keyword", limit: 6 },
       ),
     );
     for (const chunk of rows(search.items)) {
@@ -1126,15 +1130,31 @@ export class CopilotService {
           .reverse()
           .flatMap((message) => rows(object(message.answer).citations))
           .find((ref) => ref.kind === "ticket");
+        const followUp =
+          knowledgeTerms(input).length <= 1 ||
+          /^(and\b|what about\b|how about\b|tell me more\b)/i.test(input);
+        const previousQuestion = verifiedHistory
+          .filter((message) => message.role === "user")
+          .reverse()
+          .find((message) => knowledgeTerms(text(message.text)).length > 1);
         const context = {
           ...c,
           context_ticket_id:
+            (followUp ? recentTicket?.ticket_id : null) ||
             c.context_ticket_id ||
             (!/\b(?:INC|REQ|DEF|CHG)-\d+\b/i.test(input)
               ? recentTicket?.ticket_id
               : null),
         };
-        const bundle = await this.evidence(this.store, actor, context, input);
+        const bundle = await this.evidence(
+          this.store,
+          actor,
+          context,
+          input,
+          followUp && previousQuestion
+            ? text(previousQuestion.text) + " " + input
+            : input,
+        );
         let answer: Row;
         if (bundle.restricted)
           answer = {
@@ -1149,6 +1169,9 @@ export class CopilotService {
         else if (
           bundle.ticket &&
           /\b(status|track|progress|update|assigned|approval)\b/i.test(input) &&
+          !/\b(policy|procedure|runbook|troubleshoot|diagnos\w*|error|HTTP)\b/i.test(
+            input,
+          ) &&
           !/\b(create|prepare|draft|raise)\b/i.test(input)
         ) {
           const t = bundle.ticket;
@@ -1304,7 +1327,19 @@ export class CopilotService {
               "The answer could not be verified.",
               502,
             );
-          if (output.answer_kind === "evidence_guidance" && ids.length === 0)
+          if (
+            ["evidence_guidance", "policy"].includes(
+              text(output.answer_kind),
+            ) &&
+            (ids.length === 0 ||
+              rows(output.citations).some((citation) => {
+                const source = bundle.evidence.find(
+                  (e) => e.id === citation.evidence_id,
+                );
+                const quote = text(citation.quote);
+                return !quote || !text(source?.excerpt).includes(quote);
+              }))
+          )
             reject(
               "INVALID_AI_ANSWER",
               "A factual answer requires verified citations.",
@@ -1312,9 +1347,12 @@ export class CopilotService {
             );
           answer = {
             ...output,
-            citations: ids.map((id) =>
-              bundle.evidence.find((e) => e.id === id),
-            ),
+            citations: [...new Set(ids)].map((id) => ({
+              ...bundle.evidence.find((e) => e.id === id),
+              quote: rows(output.citations).find(
+                (ref) => ref.evidence_id === id,
+              )?.quote,
+            })),
           };
         }
         await this.store.transaction(tenantId + ":" + projectId, async (db) => {

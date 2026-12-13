@@ -3,6 +3,7 @@ import { CopilotService } from "../../dist/workspace/copilot.service.js";
 import { type Row } from "../../dist/workspace/types.js";
 import { workspaceRoutes } from "../../dist/contracts/workspace.js";
 import { CopilotMemoryStore } from "../support/copilot-store.js";
+import { knowledgeScore } from "../../dist/workspace/knowledge-search.js";
 const actor = { tenantId: "tenant", userId: "employee" };
 function fixture() {
   const store = new CopilotMemoryStore();
@@ -110,6 +111,150 @@ function provider(answer: Row = {}) {
   return { url: "http://ai.local/copilot/turns", token: "internal-test-token" };
 }
 afterEach(() => vi.unstubAllGlobals());
+function knowledge(store: CopilotMemoryStore) {
+  const base = { tenant_id: "tenant", project_id: "pay" };
+  const content =
+    "# GitHub read access policy\n\nThe repository owner approves read access and expiry.";
+  store.tables.sources = [{ ...base, id: "source", status: "APPROVED" }];
+  store.tables.source_versions = [
+    { ...base, id: "source-v1", source_id: "source", status: "PUBLISHED" },
+  ];
+  store.tables.documents = [
+    {
+      ...base,
+      id: "document",
+      source_id: "source",
+      title: "GitHub access policy",
+      visibility_scope: {},
+    },
+  ];
+  store.tables.document_versions = [
+    {
+      ...base,
+      id: "document-v1",
+      document_id: "document",
+      source_version_id: "source-v1",
+      visibility_scope: {},
+    },
+  ];
+  store.tables.chunks = [
+    {
+      ...base,
+      id: "chunk",
+      document_id: "document",
+      document_version_id: "document-v1",
+      chunk_text: content,
+    },
+  ];
+  store.tables.retrievable = [
+    {
+      ...base,
+      id: "chunk",
+      document_id: "document",
+      source_id: "source",
+      visibility_scope: {},
+      chunk_text: content,
+    },
+  ];
+  return content;
+}
+
+describe("Copilot response relevance", () => {
+  it("does not rank sources by question stop words or partial token matches", () => {
+    expect(
+      knowledgeScore(
+        "What should I do next?",
+        "What the platform should do next.",
+      ),
+    ).toBe(0);
+    expect(knowledgeScore("UAT", "Evaluate policy")).toBe(0);
+    expect(
+      knowledgeScore("RabbitMQ retries", "RabbitMQ retry handling"),
+    ).toBeGreaterThan(0);
+    expect(
+      knowledgeScore(
+        "How do I request GitHub access?",
+        "# GitHub access policy\nOwner review required.",
+      ),
+    ).toBeGreaterThan(
+      knowledgeScore(
+        "How do I request GitHub access?",
+        "Review the request and do the deployment.",
+      ),
+    );
+  });
+  it("retrieves the previous user topic for a short follow-up", async () => {
+    const { service, store } = fixture(),
+      c = await create(service);
+    knowledge(store);
+    const transport = provider({
+      answer_kind: "policy",
+      answer_markdown: "Repository owner approval is required.",
+      proposed_ticket_draft: null,
+      citations: [
+        {
+          evidence_id: "chunk",
+          quote: "The repository owner approves read access and expiry.",
+        },
+      ],
+    });
+    await send(service, c, "How do I request read-only GitHub access?");
+    await service.processPending("tenant", "pay", transport);
+    await send(service, c, "What should I do next?", "followup");
+    await service.processPending("tenant", "pay", transport);
+    const calls = vi.mocked(fetch).mock.calls;
+    const request = JSON.parse(String(calls.at(-1)![1]!.body));
+    expect(request.evidence).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: "chunk" })]),
+    );
+    expect(store.tables.cp_runs!.at(-1)!.status).toBe("COMPLETE");
+    expect(store.tables.cp_messages!.at(-1)!.answer).toMatchObject({
+      citations: [expect.objectContaining({ id: "chunk" })],
+    });
+  });
+  it("checks supporting quotations for policy answers at the backend boundary", async () => {
+    const { service, store } = fixture(),
+      c = await create(service);
+    knowledge(store);
+    await send(service, c, "Explain GitHub access policy");
+    await service.processPending(
+      "tenant",
+      "pay",
+      provider({
+        answer_kind: "policy",
+        proposed_ticket_draft: null,
+        citations: [
+          { evidence_id: "chunk", quote: "Everyone already has admin access." },
+        ],
+      }),
+    );
+    expect(store.tables.cp_runs![0]!.error_code).toBe("INVALID_AI_ANSWER");
+    expect(store.tables.cp_messages).toHaveLength(1);
+  });
+  it("uses an explicit ticket reference instead of an unrelated attached ticket", async () => {
+    const { service, store } = fixture(),
+      c = await create(service);
+    store.tables.tickets!.push({
+      ...store.tables.tickets![0],
+      id: "ticket-other",
+      ticket_key: "INC-1042",
+      title: "Another issue",
+      status: "IN_PROGRESS",
+    });
+    await service.handle(
+      actor,
+      "cpContext",
+      { conversationId: c.id },
+      { ticketId: "ticket-pay" },
+    );
+    await send(service, c, "What is the status of INC-1042?");
+    await service.processPending("tenant", "pay");
+    expect(store.tables.cp_messages!.at(-1)!.text).toContain("INC-1042");
+    const answer = store.tables.cp_messages!.at(-1)!.answer as Row;
+    expect(answer.citations).toHaveLength(1);
+    expect(answer.citations).toMatchObject([{ ticket_key: "INC-1042" }]);
+  });
+});
 describe("Employee Copilot authority and durability", () => {
   it("scopes personal conversations and rejects role/tenant spoofing in strict HTTP contracts", async () => {
     const { service } = fixture(),

@@ -1,4 +1,5 @@
 import { compileBpmn, legacyBpmn, type BpmnIssue } from "./bpmn.js";
+import { knowledgeScore } from "./knowledge-search.js";
 import { BPMN_EXECUTION_PROFILE } from "../contracts/bpmn.js";
 import { workspaceStepResultSchema } from "../contracts/workspace.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -1946,10 +1947,6 @@ export class WorkspaceService {
       tenant_id: c.actor.tenantId,
       project_id: c.projectId,
     });
-    const words = text(b.query)
-      .toLowerCase()
-      .split(/\W+/)
-      .filter((w) => w.length > 2);
     const ranked = chunks
       .filter((ch) => {
         const visibility = object(ch.visibility_scope);
@@ -1962,10 +1959,7 @@ export class WorkspaceService {
       })
       .map((ch) => ({
         ch,
-        score: words.reduce(
-          (n, w) => n + (text(ch.chunk_text).toLowerCase().includes(w) ? 1 : 0),
-          0,
-        ),
+        score: knowledgeScore(text(b.query), text(ch.chunk_text)),
       }))
       .filter((r) => r.score > 0)
       .sort(

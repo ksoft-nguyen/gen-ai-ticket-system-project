@@ -1,0 +1,87 @@
+grafana:
+  enabled: true
+  service:
+    type: ClusterIP
+  admin:
+    existingSecret: devflow-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: true
+    storageClassName: gp3-encrypted
+    size: 10Gi
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki-gateway.observability.svc.cluster.local
+      isDefault: false
+    - name: Tempo
+      type: tempo
+      access: proxy
+      url: http://tempo.observability.svc.cluster.local:3200
+      isDefault: false
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    secrets:
+      - devflow-alertmanager
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3-encrypted
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: {storage: 5Gi}
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: devflow-on-call
+      group_by: [alertname, namespace]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+    receivers:
+      - name: devflow-on-call
+        webhook_configs:
+          - url_file: /etc/alertmanager/secrets/devflow-alertmanager/webhook-url
+            send_resolved: true
+prometheus:
+  enabled: true
+  prometheusSpec:
+    retention: 7d
+    retentionSize: 25GB
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    secrets:
+      - amazon-mq-monitor
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3-encrypted
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: {storage: 30Gi}
+    additionalScrapeConfigs:
+      - job_name: amazon-mq-rabbitmq
+        scrape_interval: 60s
+        scheme: https
+        metrics_path: /metrics
+        basic_auth:
+          username_file: /etc/prometheus/secrets/amazon-mq-monitor/username
+          password_file: /etc/prometheus/secrets/amazon-mq-monitor/password
+        static_configs:
+          - targets:
+              - ${MQ_PROMETHEUS_HOST}:16001
+              - ${MQ_PROMETHEUS_HOST}:16002
+              - ${MQ_PROMETHEUS_HOST}:16003
+  additionalRulesForClusterRole: []
+prometheusOperator:
+  enabled: true
+prometheus-node-exporter:
+  enabled: true
+kube-state-metrics:
+  enabled: true
+defaultRules:
+  create: true

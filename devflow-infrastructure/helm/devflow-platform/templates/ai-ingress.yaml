@@ -1,0 +1,39 @@
+{{- if .Values.ingress.aiEnabled }}
+{{- if not .Values.workloads.ai-api.enabled }}
+{{- fail "The private AI API ingress requires ai-api to be enabled" }}
+{{- end }}
+{{- if or (not .Values.ingress.aiHostname) (not .Values.ingress.aiCertificateArn) (not .Values.ingress.aiSecurityGroupId) }}
+{{- fail "Private AI ingress requires its private hostname, ACM certificate, and EKS-only security group" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: devflow-ai-api
+  labels:
+    {{- include "devflow.labels" . | nindent 4 }}
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.ingress.aiCertificateArn | quote }}
+    alb.ingress.kubernetes.io/security-groups: {{ .Values.ingress.aiSecurityGroupId | quote }}
+    alb.ingress.kubernetes.io/manage-backend-security-group-rules: "true"
+    alb.ingress.kubernetes.io/healthcheck-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /health/ready
+    alb.ingress.kubernetes.io/success-codes: "200"
+    alb.ingress.kubernetes.io/load-balancer-attributes: "idle_timeout.timeout_seconds=60,routing.http.drop_invalid_header_fields.enabled=true"
+spec:
+  ingressClassName: alb
+  rules:
+    - host: {{ .Values.ingress.aiHostname | quote }}
+      http:
+        paths:
+          - path: /internal/v1/ai
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-api
+                port:
+                  number: 8000
+{{- end }}

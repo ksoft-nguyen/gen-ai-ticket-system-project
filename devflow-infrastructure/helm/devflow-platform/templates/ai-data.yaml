@@ -1,0 +1,149 @@
+{{- if .Values.aiData.enabled }}
+{{- if ne .Values.deploymentMode "production" }}
+{{- fail "The AWS-backed Chroma and Neo4j profile requires deploymentMode=production" }}
+{{- end }}
+{{- if not .Values.aiData.storageClassName }}
+{{- fail "aiData.storageClassName must name an encrypted EBS StorageClass" }}
+{{- end }}
+{{- range $name, $component := .Values.aiData.components }}
+{{- include "devflow.imageCheck" (dict "root" $ "image" $component.image) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    {{- range $component.ports }}
+    - name: {{ .name }}
+      port: {{ .port }}
+      targetPort: {{ .name }}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app: {{ $name }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+        {{- include "devflow.labels" $ | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $component.runAsUser }}
+        runAsGroup: {{ $component.runAsUser }}
+        fsGroup: {{ $component.runAsUser }}
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: {{ $component.image | quote }}
+          imagePullPolicy: IfNotPresent
+          {{- if eq $name "chroma" }}
+          env:
+            - {name: IS_PERSISTENT, value: "TRUE"}
+            - {name: PERSIST_DIRECTORY, value: /data}
+            - {name: ANONYMIZED_TELEMETRY, value: "FALSE"}
+          {{- else }}
+          env:
+            - name: NEO4J_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.aiData.neo4jSecretName | quote }}
+                  key: NEO4J_AUTH
+            - {name: NEO4J_server_memory_heap_initial__size, value: 256m}
+            - {name: NEO4J_server_memory_heap_max__size, value: 768m}
+            - {name: NEO4J_server_memory_pagecache_size, value: 512m}
+          {{- end }}
+          ports:
+            {{- range $component.ports }}
+            - name: {{ .name }}
+              containerPort: {{ .port }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: {{ eq $name "chroma" }}
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: {{ $component.cpuRequest }}
+              memory: {{ $component.memoryRequest }}
+            limits:
+              cpu: "1"
+              memory: {{ $component.memoryLimit }}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+            {{- if eq $name "neo4j" }}
+            - {name: logs, mountPath: /logs}
+            {{- end }}
+          startupProbe:
+            {{- if eq $name "chroma" }}
+            httpGet: {path: /api/v2/heartbeat, port: http}
+            {{- else }}
+            tcpSocket: {port: bolt}
+            {{- end }}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            {{- if eq $name "chroma" }}
+            httpGet: {path: /api/v2/heartbeat, port: http}
+            {{- else }}
+            tcpSocket: {port: bolt}
+            {{- end }}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            {{- if eq $name "chroma" }}
+            httpGet: {path: /api/v2/heartbeat, port: http}
+            {{- else }}
+            tcpSocket: {port: bolt}
+            {{- end }}
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi
+        {{- if eq $name "neo4j" }}
+        - name: logs
+          emptyDir:
+            sizeLimit: 256Mi
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: {{ $.Values.aiData.storageClassName | quote }}
+        resources:
+          requests:
+            storage: {{ $component.storage | quote }}
+{{- end }}
+{{- end }}

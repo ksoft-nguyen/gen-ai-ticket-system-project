@@ -6,6 +6,56 @@
     "local": {"type": "object", "properties": {"stage": {"enum": ["dependencies", "data", "applications"]}}, "required": ["stage"]},
     "dataRelease": {"type": "string"},
     "dependencies": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "storageClass": {"type": "string"}}},
-    "networkPolicy": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "allowExternalHttps": {"type": "boolean"}}}
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "allowExternalHttps": {"type": "boolean"},
+        "allowExternalHttpsFrom": {"type": "array", "items": {"type": "string"}},
+        "allowPodIdentity": {"type": "boolean"},
+        "cidrConnections": {"type": "array"},
+        "ingressCidrConnections": {"type": "array"},
+        "namespaceConnections": {"type": "array"},
+        "connections": {"type": "array"}
+      }
+    },
+    "aiData": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "storageClassName": {"type": "string"},
+        "neo4jSecretName": {"type": "string"},
+        "components": {"type": "object"}
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "hostname": {"type": "string"},
+        "certificateArn": {"type": "string"},
+        "securityGroupId": {"type": "string"},
+        "wafAclArn": {"type": "string"},
+        "aiEnabled": {"type": "boolean"},
+        "aiHostname": {"type": "string"},
+        "aiCertificateArn": {"type": "string"},
+        "aiSecurityGroupId": {"type": "string"}
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "properties": {
+        "aws": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "region": {"type": "string"},
+            "remotePrefix": {"type": "string"},
+            "storeName": {"type": "string"},
+            "refreshInterval": {"type": "string"}
+          }
+        }
+      }
+    }
   }
 }

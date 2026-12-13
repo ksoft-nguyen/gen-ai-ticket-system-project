@@ -31,9 +31,36 @@ dependencies:
   neo4j:
     image: neo4j:2026.11.0
     storage: 5Gi
+aiData:
+  enabled: false
+  storageClassName: ""
+  neo4jSecretName: devflow-neo4j
+  components: {}
+ingress:
+  enabled: false
+  hostname: ""
+  certificateArn: ""
+  securityGroupId: ""
+  wafAclArn: ""
+  aiEnabled: false
+  aiHostname: ""
+  aiCertificateArn: ""
+  aiSecurityGroupId: ""
+secrets:
+  aws:
+    enabled: false
+    region: ""
+    remotePrefix: ""
+    storeName: devflow-aws-secrets
+    refreshInterval: 1h
 networkPolicy:
   enabled: true
   allowExternalHttps: false
+  allowExternalHttpsFrom: []
+  allowPodIdentity: false
+  cidrConnections: []
+  ingressCidrConnections: []
+  namespaceConnections: []
   connections:
     - {from: [web, ai-api, ai-worker, ai-sdlc-worker, workspace-worker, workflow-worker, devflow-smoke], to: business-api, ports: [4000]}
     - {from: [business-api, workspace-worker, devflow-smoke], to: ai-api, ports: [8000]}

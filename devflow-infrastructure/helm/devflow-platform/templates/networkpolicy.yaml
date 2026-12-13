@@ -59,6 +59,88 @@ spec:
         - {protocol: TCP, port: {{ . }}}
         {{- end }}
 {{- end }}
+{{- range $i, $connection := .Values.networkPolicy.cidrConnections }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "cidr-%d-egress" $i }}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app, operator: In, values: {{ $connection.from | toJson }}}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: {{ $connection.cidr | quote }}
+      ports:
+        {{- range $connection.ports }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+{{- end }}
+{{- range $i, $connection := .Values.networkPolicy.ingressCidrConnections }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "cidr-%d-ingress" $i }}
+spec:
+  podSelector:
+    matchLabels: {app: {{ $connection.to }}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: {{ $connection.cidr | quote }}
+      ports:
+        {{- range $connection.ports }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+{{- end }}
+{{- range $i, $connection := .Values.networkPolicy.namespaceConnections }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "namespace-%d-egress" $i }}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app, operator: In, values: {{ $connection.from | toJson }}}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $connection.namespace | quote }}}
+          podSelector:
+            matchLabels: {app: {{ $connection.to }}}
+      ports:
+        {{- range $connection.ports }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "namespace-%d-ingress" $i }}
+  namespace: {{ $connection.namespace | quote }}
+spec:
+  podSelector:
+    matchLabels: {app: {{ $connection.to }}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: {{ $.Release.Namespace | quote }}}
+          podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: {{ $connection.from | toJson }}}
+      ports:
+        {{- range $connection.ports }}
+        - {protocol: TCP, port: {{ . }}}
+        {{- end }}
+{{- end }}
 {{- if .Values.networkPolicy.allowExternalHttps }}
 ---
 apiVersion: networking.k8s.io/v1
@@ -68,7 +150,7 @@ metadata:
 spec:
   podSelector:
     matchExpressions:
-      - {key: app, operator: In, values: [ai-api, ai-sdlc-worker, ingestion-worker]}
+      - {key: app, operator: In, values: {{ .Values.networkPolicy.allowExternalHttpsFrom | toJson }}}
   policyTypes: [Egress]
   egress:
     - to:
@@ -76,5 +158,20 @@ spec:
             cidr: 0.0.0.0/0
             except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
       ports: [{protocol: TCP, port: 443}]
+{{- end }}
+{{- if .Values.networkPolicy.allowPodIdentity }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-eks-pod-identity
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 169.254.170.23/32
+      ports: [{protocol: TCP, port: 80}]
 {{- end }}
 {{- end }}

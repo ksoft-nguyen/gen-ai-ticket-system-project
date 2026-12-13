@@ -1,0 +1,18 @@
+tempo:
+  retention: 168h
+  receivers:
+    otlp:
+      protocols:
+        grpc: {}
+        http: {}
+  storage:
+    trace:
+      backend: local
+      local:
+        path: /var/tempo/traces
+persistence:
+  enabled: true
+  storageClassName: efs-shared
+  size: 20Gi
+service:
+  type: ClusterIP

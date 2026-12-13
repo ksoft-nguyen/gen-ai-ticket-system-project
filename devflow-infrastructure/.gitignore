@@ -16,6 +16,7 @@ __pycache__/
 *.tfplan
 *.tfvars
 !*.tfvars.example
+terraform/**/backend.hcl
 .ansible/
 test-results/
 playwright-report/

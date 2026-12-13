@@ -106,6 +106,16 @@ uses synthetic authentication and mock AI and is for development only. The detai
 port-forward map, troubleshooting, backup and cleanup steps are in the [local Docker and
 Kubernetes runbook](../../plans/DevFlow_Infrastructure_Local_Docker_Kubernetes_K3s_Helm_K9s_Runbook_v1.md).
 
+## AWS cloud deployment
+
+The AWS Terraform environment provisions the two-VPC EKS architecture, private PostgreSQL and
+RabbitMQ, ECR/S3/EFS, edge delivery, Pod Identity, SSM-only Jenkins and KMS-backed storage.
+Pinned Helm profiles install the DevFlow workloads and private self-hosted observability stack.
+The complete bootstrap, staged apply, secret contract, migration, ALB/CloudFront, frontend
+publish and operational procedure is in the [AWS cloud deployment runbook](docs/aws-cloud-native-runbook.md).
+This profile is separate from Compose and local K3s; AWS scripts are operator-run and are not
+invoked by local startup.
+
 For an existing database created before Liquibase:
 
 ```bash
@@ -178,10 +188,11 @@ Applications never receive migration credentials. Prepare data before starting a
 ./scripts/validate-iac.sh        # Terraform, Helm, Ansible and boundary checks
 ```
 
-The IaC check requires Terraform 1.14+, Helm 4.3.1, Ansible and ansible-lint. Terraform contains
-validation metadata only. Helm applications and the migration Job are disabled by default;
-enabling them requires pinned image digests and a matching verified data release. No AWS
-resources are provisioned by these scripts.
+The IaC check requires Terraform 1.14+, Helm 4.3.1, Ansible and ansible-lint. The Terraform
+environment provisions AWS resources when explicitly planned and applied. Helm applications
+and the migration Job remain disabled in the default profile; the AWS profile requires verified
+image digests, runtime secrets and a matching data release. AWS scripts are operator-run and
+are not invoked by local checks or startup.
 
 `jenkins/` defines per-repository validation and packaging pipelines. Shared deployment requires
 reviewed commits, registry artifacts, image scans/signatures, private networking, managed

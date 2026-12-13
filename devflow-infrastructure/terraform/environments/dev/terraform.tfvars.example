@@ -1,2 +1,38 @@
 region = "ap-southeast-1"
 environment = "dev"
+project = "devflow"
+owner = "platform"
+cost_center = "engineering"
+# Check these AZs and the latest EKS add-on compatibility in the chosen account/region.
+availability_zones = ["ap-southeast-1a", "ap-southeast-1b"]
+application_vpc_cidr = "10.0.0.0/16"
+data_vpc_cidr = "10.1.0.0/16"
+single_nat_gateway = true
+kubernetes_version = "1.37"
+node_instance_types = ["m7i.large"]
+node_min_size = 2
+node_desired_size = 2
+node_max_size = 4
+cluster_public_access = false
+database_engine_version = "17.12"
+database_instance_class = "db.t4g.medium"
+database_multi_az = false
+database_deletion_protection = true
+mq_engine_version = "4.3"
+mq_instance_type = "mq.m7g.large"
+mq_deployment_mode = "SINGLE_INSTANCE"
+mq_username = "devflow_service"
+enable_jenkins = true
+jenkins_instance_type = "t3.medium"
+jenkins_version = "2.580.3"
+# Configure deployment_role_arn or use the private Jenkins role created by Terraform.
+# deployment_role_arn = "arn:aws:iam::123456789012:role/devflow-deployer"
+# Add a hosted zone and reviewed domains before enabling CloudFront/ALB ingress.
+# hosted_zone_id = "Z0123456789EXAMPLE"
+# frontend_domain = "app.devflow.example.com"
+# origin_domain = "origin.devflow.example.com"
+# ai_origin_domain = "ai-origin.internal.devflow.example.com"
+# alb_dns_name and alb_zone_id are populated after the ALB ingress is provisioned.
+# ai_alb_dns_name and ai_alb_zone_id are populated after the private AI ALB is provisioned.
+# budget_alert_email = "platform@example.com"
+monthly_budget_usd = 250

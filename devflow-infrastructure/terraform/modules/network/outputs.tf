@@ -1,0 +1,9 @@
+output "application_vpc_id" { value = aws_vpc.application.id }
+output "application_vpc_cidr" { value = aws_vpc.application.cidr_block }
+output "data_vpc_id" { value = aws_vpc.data.id }
+output "data_vpc_cidr" { value = aws_vpc.data.cidr_block }
+output "application_private_subnet_ids" { value = [for subnet in aws_subnet.application : subnet.id] }
+output "application_private_subnet_cidrs" { value = [for subnet in aws_subnet.application : subnet.cidr_block] }
+output "public_subnet_ids" { value = [for subnet in aws_subnet.public : subnet.id] }
+output "data_private_subnet_ids" { value = [for subnet in aws_subnet.data : subnet.id] }
+output "vpc_peering_id" { value = aws_vpc_peering_connection.application_data.id }

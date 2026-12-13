@@ -1,0 +1,9 @@
+region           = "ap-southeast-1"
+state_bucket_name = "replace-with-globally-unique-devflow-state-bucket"
+state_kms_alias   = "alias/devflow/terraform-state"
+
+tags = {
+  Project   = "DevFlowAI"
+  ManagedBy = "TerraformBootstrap"
+  Owner     = "platform"
+}

@@ -1,0 +1,29 @@
+{{- range $name, $workload := .Values.workloads }}
+{{- $autoscaling := default dict $workload.autoscaling }}
+{{- if and $workload.enabled $autoscaling.enabled }}
+{{- if or (not $autoscaling.minReplicas) (not $autoscaling.maxReplicas) (not $autoscaling.targetCPUUtilizationPercentage) }}
+{{- fail (printf "workloads.%s autoscaling requires minReplicas, maxReplicas and targetCPUUtilizationPercentage" $name) }}
+{{- end }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $name }}
+  minReplicas: {{ $autoscaling.minReplicas }}
+  maxReplicas: {{ $autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}
+{{- end }}

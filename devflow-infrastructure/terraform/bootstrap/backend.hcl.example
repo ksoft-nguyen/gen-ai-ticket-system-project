@@ -1,0 +1,6 @@
+bucket       = "REPLACE_WITH_PRIVATE_STATE_BUCKET"
+key          = "devflow/bootstrap/state.tfstate"
+region       = "ap-southeast-1"
+kms_key_id   = "arn:aws:kms:ap-southeast-1:123456789012:key/REPLACE_WITH_STATE_KEY_ID"
+encrypt      = true
+use_lockfile = true

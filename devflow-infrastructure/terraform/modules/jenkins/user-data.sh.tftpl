@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+
+JENKINS_VERSION="${jenkins_version}"
+KUBERNETES_VERSION="${kubernetes_version}"
+HELM_VERSION="4.3.1"
+
+dnf install -y java-21-amazon-corretto-headless docker curl tar gzip
+
+curl --fail --silent --show-error --location \
+  https://pkg.jenkins.io/redhat-stable/jenkins.repo \
+  --output /etc/yum.repos.d/jenkins.repo
+rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+dnf install -y "jenkins-$${JENKINS_VERSION}"
+
+curl --fail --silent --show-error --location \
+  "https://dl.k8s.io/release/v$${KUBERNETES_VERSION}.0/bin/linux/amd64/kubectl" \
+  --output /usr/local/bin/kubectl
+chmod 0755 /usr/local/bin/kubectl
+
+curl --fail --silent --show-error --location \
+  "https://get.helm.sh/helm-v$${HELM_VERSION}-linux-amd64.tar.gz" \
+  --output /tmp/helm.tar.gz
+tar -xzf /tmp/helm.tar.gz -C /tmp
+install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+rm -rf /tmp/helm.tar.gz /tmp/linux-amd64
+
+systemctl enable --now docker
+usermod -aG docker jenkins
+systemctl enable --now jenkins
+systemctl restart jenkins

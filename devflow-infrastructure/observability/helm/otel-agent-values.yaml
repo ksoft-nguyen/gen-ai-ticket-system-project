@@ -1,0 +1,46 @@
+mode: daemonset
+fullnameOverride: otel-agent
+image:
+  repository: otel/opentelemetry-collector-contrib
+podLabels:
+  app: otel-agent
+presets:
+  logsCollection:
+    enabled: true
+    include: [/var/log/pods/*/*/*.log]
+  kubernetesAttributes:
+    enabled: true
+config:
+  exporters:
+    otlp:
+      endpoint: otel-gateway.observability.svc.cluster.local:4317
+      tls:
+        insecure: true
+  processors:
+    memory_limiter:
+      check_interval: 5s
+      limit_mib: 256
+      spike_limit_mib: 64
+    transform/redact:
+      error_mode: ignore
+      log_statements:
+        - context: log
+          statements:
+            - delete_key(attributes, "authorization")
+            - delete_key(attributes, "cookie")
+            - delete_key(attributes, "http.request.header.authorization")
+            - delete_key(attributes, "http.request.header.cookie")
+            - delete_key(attributes, "user.email")
+            - delete_key(attributes, "prompt")
+    batch: {}
+  service:
+    pipelines:
+      logs:
+        receivers: [filelog]
+        processors: [memory_limiter, transform/redact, batch, k8sattributes]
+        exporters: [otlp]
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 384Mi}
+tolerations:
+  - operator: Exists

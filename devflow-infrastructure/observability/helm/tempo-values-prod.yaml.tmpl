@@ -1,0 +1,25 @@
+tempo:
+  retention: 720h
+  receivers:
+    otlp:
+      protocols:
+        grpc: {}
+        http: {}
+  storage:
+    trace:
+      backend: s3
+      s3:
+        bucket: ${TEMPO_BUCKET}
+        endpoint: s3.${AWS_REGION}.amazonaws.com
+        region: ${AWS_REGION}
+        insecure: false
+persistence:
+  enabled: true
+  storageClassName: efs-shared
+  size: 20Gi
+replicas: 2
+service:
+  type: ClusterIP
+serviceAccount:
+  create: true
+  name: tempo

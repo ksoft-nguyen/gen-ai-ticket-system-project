@@ -1,0 +1,190 @@
+# AWS DEV profile. Mirror approved third-party images to ECR and replace the digest markers before deployment.
+deploymentMode: production
+dataRelease: data-v0.1.0
+workloadDefaults:
+  resources:
+    requests: {cpu: 200m, memory: 384Mi}
+    limits: {cpu: "1", memory: 1Gi}
+workloads:
+  web:
+    enabled: false
+  business-api:
+    enabled: true
+    image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-business-api@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+    secretName: devflow-business-api
+    persistence:
+      enabled: true
+      mountPath: /var/lib/devflow/evidence
+      size: 10Gi
+      storageClassName: efs-shared
+      accessModes: [ReadWriteMany]
+    port: 4000
+    exposeService: true
+    livenessPath: /api/v1/health/live
+    readinessPath: /api/v1/health/ready
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 6
+      targetCPUUtilizationPercentage: 70
+    env:
+      NODE_ENV: production
+      AUTH_MODE: oidc
+      PORT: "4000"
+      COPILOT_ENABLED: "true"
+      COPILOT_EXECUTION_MODE: mock
+      EVIDENCE_DIRECTORY: /var/lib/devflow/evidence
+      COPILOT_AI_URL: "https://${AI_ORIGIN_HOST}/internal/v1/ai/copilot/turns"
+  workspace-worker:
+    enabled: true
+    image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-workspace-worker@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+    secretName: devflow-workspace-worker
+    port: 4000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    env:
+      NODE_ENV: production
+      AUTH_MODE: oidc
+      WORKSPACE_EXECUTION_MODE: broker
+      COPILOT_ENABLED: "true"
+      COPILOT_EXECUTION_MODE: mock
+      COPILOT_AI_URL: "https://${AI_ORIGIN_HOST}/internal/v1/ai/copilot/turns"
+  workflow-worker:
+    enabled: true
+    image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-workflow-worker@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+    secretName: devflow-workflow-worker
+    port: 4000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    env: {NODE_ENV: production, AUTH_MODE: oidc, PORT: "4000"}
+  ai-api:
+    enabled: true
+    image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-ai-api@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+    secretName: devflow-ai-api
+    port: 8000
+    exposeService: true
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 6
+      targetCPUUtilizationPercentage: 70
+    env:
+      DEVFLOW_AI_ENVIRONMENT: demo
+      DEVFLOW_AI_SDLC_PROVIDER: mock
+      DEVFLOW_AI_ARTIFACT_BACKEND: s3
+      DEVFLOW_AI_ARTIFACT_BUCKET: "devflow-dev-${AWS_ACCOUNT_ID}-${AWS_REGION}-artifacts"
+      AWS_REGION: "${AWS_REGION}"
+      AWS_DEFAULT_REGION: "${AWS_REGION}"
+      DEVFLOW_AI_CHROMA_HOST: chroma
+      DEVFLOW_AI_CHROMA_PORT: "8000"
+      DEVFLOW_AI_NEO4J_URI: bolt://neo4j:7687
+      DEVFLOW_AI_NEO4J_USER: neo4j
+      DEVFLOW_AI_NEO4J_DATABASE: neo4j
+      DEVFLOW_AI_BUSINESS_API_URL: http://business-api:4000
+    additionalSecretNames: [devflow-neo4j]
+  ai-sdlc-worker:
+    enabled: true
+    image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-ai-sdlc-worker@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+    secretName: devflow-ai-sdlc-worker
+    port: 8000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    terminationGracePeriodSeconds: 330
+    env:
+      DEVFLOW_AI_ENVIRONMENT: demo
+      DEVFLOW_AI_SDLC_PROVIDER: mock
+      DEVFLOW_AI_ARTIFACT_BACKEND: s3
+      DEVFLOW_AI_CHROMA_HOST: chroma
+      DEVFLOW_AI_CHROMA_PORT: "8000"
+      DEVFLOW_AI_ARTIFACT_BUCKET: "devflow-dev-${AWS_ACCOUNT_ID}-${AWS_REGION}-artifacts"
+      AWS_REGION: "${AWS_REGION}"
+      AWS_DEFAULT_REGION: "${AWS_REGION}"
+      DEVFLOW_AI_NEO4J_URI: bolt://neo4j:7687
+      DEVFLOW_AI_NEO4J_USER: neo4j
+      DEVFLOW_AI_NEO4J_DATABASE: neo4j
+    additionalSecretNames: [devflow-neo4j]
+  ai-worker:
+    enabled: false
+  ingestion-worker:
+    enabled: true
+    image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-ingestion-worker@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+    secretName: devflow-ingestion-worker
+    port: 8000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    env:
+      DEVFLOW_AI_ENVIRONMENT: demo
+      DEVFLOW_AI_SDLC_PROVIDER: mock
+      DEVFLOW_AI_CHROMA_HOST: chroma
+      DEVFLOW_AI_CHROMA_PORT: "8000"
+  jira-worker:
+    enabled: false
+networkPolicy:
+  enabled: true
+  allowExternalHttps: true
+  allowExternalHttpsFrom: [business-api, workspace-worker, workflow-worker]
+  allowPodIdentity: true
+  connections:
+    - {from: [ai-api, ai-sdlc-worker], to: business-api, ports: [4000]}
+    - {from: [ai-api, ai-sdlc-worker, ingestion-worker], to: chroma, ports: [8000]}
+    - {from: [ai-api, ai-sdlc-worker], to: neo4j, ports: [7687]}
+  ingressCidrConnections:
+    - {to: business-api, cidr: "10.0.0.0/23", ports: [4000]}
+    - {to: ai-api, cidr: "10.0.0.0/16", ports: [8000]}
+  cidrConnections:
+    - {from: [business-api, workspace-worker, workflow-worker, ai-api, ai-sdlc-worker, ingestion-worker], cidr: "10.1.0.0/16", ports: [5432]}
+    - {from: [business-api, workspace-worker, workflow-worker, ai-api, ai-sdlc-worker, ingestion-worker], cidr: "10.1.0.0/16", ports: [5671]}
+    - {from: [business-api, workspace-worker], cidr: "10.0.0.0/16", ports: [443]}
+  namespaceConnections:
+    - {from: [business-api, workspace-worker, workflow-worker, ai-api, ai-sdlc-worker, ingestion-worker], namespace: observability, to: otel-gateway, ports: [4317, 4318]}
+aiData:
+  enabled: true
+  storageClassName: gp3-encrypted
+  neo4jSecretName: devflow-neo4j
+  components:
+    chroma:
+      image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-chroma@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+      storage: 30Gi
+      runAsUser: 1000
+      cpuRequest: 250m
+      memoryRequest: 768Mi
+      memoryLimit: 2Gi
+      ports: [{name: http, port: 8000}]
+    neo4j:
+      image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-neo4j@sha256:REPLACE_WITH_VERIFIED_DIGEST"
+      storage: 50Gi
+      runAsUser: 7474
+      cpuRequest: 500m
+      memoryRequest: 1Gi
+      memoryLimit: 3Gi
+      ports: [{name: bolt, port: 7687}, {name: browser, port: 7474}]
+ingress:
+  enabled: false
+  hostname: ""
+  certificateArn: ""
+  securityGroupId: ""
+  wafAclArn: ""
+  aiEnabled: false
+  aiHostname: ""
+  aiCertificateArn: ""
+  aiSecurityGroupId: ""
+secrets:
+  aws:
+    enabled: true
+    region: "${AWS_REGION}"
+    remotePrefix: devflow/dev
+    storeName: devflow-aws-secrets
+    refreshInterval: 1h
+dataMigration:
+  enabled: false
+  release: data-v0.1.0
+  image: ""
+  runId: ""
+  secretName: devflow-migration-db
+  databaseCidr: "10.1.0.0/16"

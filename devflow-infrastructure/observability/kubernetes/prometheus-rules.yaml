@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: devflow-platform
+  namespace: observability
+  labels:
+    release: devflow-monitoring
+spec:
+  groups:
+    - name: devflow-kubernetes
+      rules:
+        - alert: DevFlowPodCrashLooping
+          expr: max_over_time(kube_pod_container_status_waiting_reason{namespace=~"devflow|observability",reason="CrashLoopBackOff"}[5m]) > 0
+          for: 5m
+          labels: {severity: warning, team: platform}
+          annotations:
+            summary: "A DevFlow workload is crash looping"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} container {{ $labels.container }} is in CrashLoopBackOff."
+        - alert: DevFlowDeploymentUnavailable
+          expr: kube_deployment_status_replicas_unavailable{namespace=~"devflow|observability"} > 0
+          for: 10m
+          labels: {severity: critical, team: platform}
+          annotations:
+            summary: "A DevFlow deployment has unavailable replicas"
+            description: "{{ $labels.namespace }}/{{ $labels.deployment }} has unavailable replicas."
+        - alert: DevFlowPrometheusTargetDown
+          expr: up{namespace=~"devflow|observability",job!=""} == 0
+          for: 5m
+          labels: {severity: warning, team: platform}
+          annotations:
+            summary: "A monitored DevFlow target is down"
+            description: "Prometheus target {{ $labels.job }} in {{ $labels.namespace }} is down."
+        - alert: DevFlowAmazonMQUnavailable
+          expr: up{job="amazon-mq-rabbitmq"} == 0
+          for: 3m
+          labels: {severity: critical, team: platform}
+          annotations:
+            summary: "Amazon MQ RabbitMQ metrics endpoint is unavailable"
+            description: "Check broker endpoint, credentials, security group, and TLS access."

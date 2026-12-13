@@ -1,0 +1,10 @@
+output "alb_security_group_id" { value = aws_security_group.api_alb.id }
+output "ai_internal_alb_security_group_id" { value = try(aws_security_group.ai_internal_alb[0].id, "") }
+output "origin_certificate_arn" { value = try(aws_acm_certificate_validation.origin[0].certificate_arn, "") }
+output "ai_origin_certificate_arn" { value = try(aws_acm_certificate_validation.ai_origin[0].certificate_arn, "") }
+output "origin_waf_arn" { value = try(aws_wafv2_web_acl.api_origin[0].arn, "") }
+output "cloudfront_distribution_id" { value = try(aws_cloudfront_distribution.this[0].id, "") }
+output "cloudfront_distribution_arn" { value = try(aws_cloudfront_distribution.this[0].arn, "") }
+output "cloudfront_domain_name" { value = try(aws_cloudfront_distribution.this[0].domain_name, "") }
+output "origin_domain_record_name" { value = var.origin_domain }
+output "ai_origin_domain" { value = var.ai_origin_domain }

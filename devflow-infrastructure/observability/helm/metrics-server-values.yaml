@@ -1,0 +1,12 @@
+replicas: 2
+apiService:
+  insecureSkipTLSVerify: false
+tls:
+  type: helm
+resources:
+  requests:
+    cpu: 100m
+    memory: 200Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

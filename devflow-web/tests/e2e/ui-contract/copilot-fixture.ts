@@ -27,6 +27,7 @@ export async function copilotFixture(
     fail?: boolean;
     stale?: boolean;
     injection?: boolean;
+    providerConfigured?: boolean;
   } = {},
 ) {
   const workspaceCalls = await workspaceFixture(page),
@@ -129,7 +130,7 @@ export async function copilotFixture(
         page: { hasMore: false, nextCursor: null },
         availability: {
           enabled: true,
-          providerConfigured: true,
+          providerConfigured: options.providerConfigured ?? true,
           executionMode: "SIMULATED",
         },
       };
@@ -214,6 +215,7 @@ export async function copilotFixture(
           run.status = "COMPLETE";
           const text = thread!._question || "",
             draftIntent = /create|prepare|draft/i.test(text),
+            policyIntent = /github/i.test(text),
             restricted =
               projectId === "project-city" && text.includes("INC-1041"),
             answerId = "answer-" + run.id;
@@ -224,20 +226,26 @@ export async function copilotFixture(
                 ? "## Ticket draft prepared\nNo ticket has been created. Review the fields before submission."
                 : options.injection
                   ? '# Unsafe source\n\n<script>window.__copilot_xss=1</script>\n\n[bad](javascript:alert%281%29)\n\n[external](https://invalid.example/)\n\n<iframe src="https://invalid.example/"></iframe>'
-                  : "## Suggested investigation\nThe cause remains unverified. Review the authorized evidence before changing configuration.",
+                  : policyIntent
+                    ? "## Access policy\nThe repository owner approves read access and expiry."
+                    : "## Suggested investigation\nThe cause remains unverified. Review the authorized evidence before changing configuration.",
             answerKind: restricted
               ? "not_authorized"
               : draftIntent
                 ? "draft"
-                : "evidence_guidance",
+                : policyIntent
+                  ? "policy"
+                  : "evidence_guidance",
             citations: restricted
               ? []
               : [
                   {
-                    id: "KB-014",
+                    id: policyIntent ? "KB-034" : "KB-014",
                     kind: "knowledge",
-                    sourceId: "KB-014",
-                    title: "Connectivity runbook",
+                    sourceId: policyIntent ? "KB-034" : "KB-014",
+                    title: policyIntent
+                      ? "GitHub access policy"
+                      : "Connectivity runbook",
                     sourceVersion: "3",
                   },
                 ],

@@ -51,6 +51,35 @@ test("CP-E2E-003 @ui-contract Enter submits a durable question and renders a saf
     fixture.calls.filter((c) => c.path.endsWith("/messages")),
   ).toHaveLength(1);
 });
+test("@ui-contract a new topic updates the source rail without replacing historical answers", async ({
+  page,
+}) => {
+  await copilotFixture(page);
+  await page
+    .getByRole("link", { name: /Payment API deployment investigation/ })
+    .click();
+  await expect(page.locator(".cp-rail")).toContainText("Connectivity runbook");
+  await send(page, "How do I request read-only GitHub access?");
+  await expect(page.getByRole("log")).toContainText(
+    "repository owner approves",
+  );
+  await expect(page.locator(".cp-rail")).toContainText("GitHub access policy");
+  await expect(page.locator(".cp-rail")).not.toContainText(
+    "Connectivity runbook",
+  );
+  await expect(page.getByRole("log")).toContainText(
+    "The cause remains unverified",
+  );
+});
+test("@ui-contract an unavailable provider is not labelled as live AI assistance", async ({
+  page,
+}) => {
+  await copilotFixture(page, { providerConfigured: false });
+  await expect(page.locator(".cp-chat-top")).toContainText("AI unavailable");
+  await expect(page.locator(".cp-chat-top")).not.toContainText(
+    "● AI assistance",
+  );
+});
 test("CP-E2E-004 @ui-contract Shift Enter inserts a newline without sending", async ({
   page,
 }) => {

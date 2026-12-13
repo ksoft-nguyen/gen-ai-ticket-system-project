@@ -108,13 +108,15 @@ function CopilotWorkspace({ id }: { id?: string }) {
     isArchived = active?.status === "ARCHIVED",
     unavailable = !!id && (thread.isPending || !!thread.error),
     disabled = unavailable || isArchived || availability?.enabled === false;
-  const references = messages
-    .flatMap((m) =>
-      (m.answer?.citations ?? []).map((citation) => ({
-        answerId: m.id,
-        citation,
-      })),
-    )
+  const latestAnswer = messages
+    .slice()
+    .reverse()
+    .find((message) => message.role === "assistant");
+  const references = (latestAnswer?.answer?.citations ?? [])
+    .map((citation) => ({
+      answerId: latestAnswer!.id,
+      citation,
+    }))
     .filter(
       (ref, index, all) =>
         all.findIndex((r) => r.citation.id === ref.citation.id) === index,
@@ -165,10 +167,23 @@ function CopilotWorkspace({ id }: { id?: string }) {
               </div>
             </div>
             <div className="actions">
-              <span className="pill green">
-                {availability?.executionMode === "SIMULATED"
-                  ? "● Demo mode"
-                  : "● AI assistance"}
+              <span
+                className={`pill ${availability?.providerConfigured ? "green" : "amber"}`}
+                title={
+                  availability?.executionMode === "SIMULATED"
+                    ? "Demo responses quote published project sources. Open-ended model reasoning requires a live provider."
+                    : undefined
+                }
+              >
+                {!availability
+                  ? "Checking availability…"
+                  : !availability.providerConfigured
+                    ? "AI unavailable"
+                    : availability.executionMode === "SIMULATED"
+                      ? "● Demo mode"
+                      : availability.executionMode === "LIVE"
+                        ? "● AI assistance"
+                        : "AI unavailable"}
               </span>
               <button
                 className="btn tiny"

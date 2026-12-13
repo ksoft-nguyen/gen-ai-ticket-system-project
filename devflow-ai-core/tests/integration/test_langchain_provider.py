@@ -307,7 +307,7 @@ async def test_copilot_runs_through_langchain_and_revalidates_the_source_quote()
             output = await graph.execute(turn)
             assert output["execution_mode"] == "LIVE"
             assert output["citations"][0]["evidence_id"] == "knowledge:1"
-            assert output["model_usage"]["prompt_version"] == "employee-copilot-v1"
+            assert output["model_usage"]["prompt_version"] == "employee-copilot-v2"
             assert output["model_usage"]["input_tokens"] == 71
             assert output["model_usage"]["resolved_model"] == "configured-model-snapshot"
         finally:

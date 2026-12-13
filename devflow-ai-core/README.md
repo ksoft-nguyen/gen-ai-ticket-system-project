@@ -106,6 +106,13 @@ grounded answers. Select a registered ID such as `sdlc-evidence-v1`; arbitrary p
 and template engines are not accepted. Add a new version and registry entry when
 changing a prompt. Markdown rendering templates are in `app/prompts/artifacts/`.
 
+Employee Copilot uses `employee-copilot-v2` for answers that follow the current
+question and preserve reported details in follow-ups. Mock mode provides an
+extractive preview of relevant published sources, with separate policy,
+troubleshooting and documentation responses. It does not provide open-ended
+model reasoning. Live Copilot uses the provider configuration and reviewed
+pricing described above. Ticket status remains an authoritative business read.
+
 ## Commands and checks
 
 ```bash

@@ -16,6 +16,7 @@ PROMPT_FILES = {
     "generic-analysis/1.0.0": "generic_analysis_v1.yaml",
     "sdlc-evidence-v1": "sdlc_evidence_v1.yaml",
     "employee-copilot-v1": "employee_copilot_v1.yaml",
+    "employee-copilot-v2": "employee_copilot_v2.yaml",
     "grounded-answer-v1": "grounded_answer_v1.yaml",
 }
 

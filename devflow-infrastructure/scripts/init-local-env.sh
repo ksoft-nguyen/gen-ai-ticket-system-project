@@ -9,7 +9,7 @@ path = Path(sys.argv[1])
 content = path.read_text() if path.exists() else ''
 existing = {line.split('=', 1)[0] for line in content.splitlines() if line and not line.startswith('#')}
 secrets_needed = ['LOCAL_POSTGRES_PASSWORD','BUSINESS_DB_PASSWORD','AI_DB_PASSWORD',
-    'LOCAL_RABBITMQ_PASSWORD','INTERNAL_SERVICE_TOKEN','LIQUIBASE_MIGRATION_PASSWORD',
+    'LOCAL_RABBITMQ_PASSWORD','LOCAL_NEO4J_PASSWORD','INTERNAL_SERVICE_TOKEN','LIQUIBASE_MIGRATION_PASSWORD',
     'KNOWLEDGE_DB_PASSWORD','SEED_DB_PASSWORD','INTROSPECTOR_DB_PASSWORD','EVAL_DB_PASSWORD','LOCAL_S3_ACCESS_KEY','LOCAL_S3_SECRET_KEY']
 values = {key: secrets.token_hex(24) for key in secrets_needed}
 values.update(LOCAL_RABBITMQ_USER='devflow_local', DEV_REQUESTER_TOKEN='synthetic-requester-token',

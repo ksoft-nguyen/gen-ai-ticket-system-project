@@ -1,0 +1,129 @@
+# Explicit local-only profile. Secrets are created separately by local-k8s.py.
+deploymentMode: local
+dataRelease: data-v0.1.0
+local:
+  stage: applications
+localData:
+  enabled: true
+  runId: initial
+  toolsImage: devflow/data-tools:local
+  migrationImage: devflow/liquibase-postgres:local
+dependencies:
+  enabled: true
+workloadDefaults:
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: "1", memory: 512Mi}
+workloads:
+  web:
+    enabled: true
+    image: devflow-web:local
+    runAsUser: 101
+    port: 8080
+    exposeService: true
+    livenessPath: /
+    readinessPath: /
+  business-api:
+    enabled: true
+    image: devflow-business-api:local
+    runAsUser: 1000
+    port: 4000
+    exposeService: true
+    livenessPath: /api/v1/health/live
+    readinessPath: /api/v1/health/ready
+    secretName: devflow-business
+    persistence: {enabled: true, mountPath: /var/lib/devflow/evidence, size: 1Gi}
+    env:
+      NODE_ENV: development
+      AUTH_MODE: synthetic
+      PORT: "4000"
+      INTERNAL_ALLOWED_PROJECT_IDS: demo-sdlc,project-pay,project-city
+      AI_ANSWER_URL: http://ai-api:8000/internal/v1/ai/answers
+      COPILOT_ENABLED: "true"
+      COPILOT_EXECUTION_MODE: mock
+      COPILOT_AI_URL: http://ai-api:8000/internal/v1/ai/copilot/turns
+      EVIDENCE_DIRECTORY: /var/lib/devflow/evidence
+  workflow-worker:
+    enabled: true
+    image: devflow-workflow-worker:local
+    runAsUser: 1000
+    port: 4000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: devflow-business
+    env: {NODE_ENV: development, AUTH_MODE: synthetic, PORT: "4000"}
+  workspace-worker:
+    enabled: true
+    image: devflow-workspace-worker:local
+    runAsUser: 1000
+    port: 4000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: devflow-business
+    env:
+      NODE_ENV: development
+      AUTH_MODE: synthetic
+      PORT: "4000"
+      INTERNAL_ALLOWED_PROJECT_IDS: demo-sdlc,project-pay,project-city
+      WORKSPACE_EXECUTION_MODE: broker
+      AI_ANSWER_URL: http://ai-api:8000/internal/v1/ai/answers
+      COPILOT_ENABLED: "true"
+      COPILOT_EXECUTION_MODE: mock
+      COPILOT_AI_URL: http://ai-api:8000/internal/v1/ai/copilot/turns
+  ai-api:
+    enabled: true
+    image: devflow-ai-api:local
+    port: 8000
+    exposeService: true
+    livenessPath: /internal/v1/health/live
+    readinessPath: /internal/v1/health/ready
+    secretName: devflow-ai
+    env: &ai-settings
+      AI_MODE: mock
+      BUSINESS_API_URL: http://business-api:4000
+      DEVFLOW_AI_SDLC_PROVIDER: mock
+      DEVFLOW_AI_ARTIFACT_BACKEND: s3
+      DEVFLOW_AI_S3_ENDPOINT: http://object-store:8333
+      DEVFLOW_AI_CHROMA_HOST: chroma
+      DEVFLOW_AI_CHROMA_PORT: "8000"
+      DEVFLOW_AI_NEO4J_URI: bolt://neo4j:7687
+      DEVFLOW_AI_NEO4J_USER: neo4j
+      DEVFLOW_AI_NEO4J_DATABASE: neo4j
+      DEVFLOW_AI_LOCAL_TENANT_ID: demo-tenant
+      DEVFLOW_AI_LOCAL_PROJECT_ID: project-pay
+      DEVFLOW_AI_GRAPH_FIXTURE_DIRECTORY: /app/graph-fixtures
+      DEVFLOW_AI_GRAPH_PROJECT_MAP: demo-sdlc:project-pay,demo-platform:project-city
+      AWS_DEFAULT_REGION: us-east-1
+  ai-worker:
+    enabled: true
+    image: devflow-ai-worker:local
+    port: 8000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: devflow-ai
+    env: *ai-settings
+  ai-sdlc-worker:
+    enabled: true
+    image: devflow-ai-sdlc-worker:local
+    port: 8000
+    exposeService: false
+    terminationGracePeriodSeconds: 330
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: devflow-ai
+    env: *ai-settings
+  ingestion-worker:
+    enabled: true
+    image: devflow-ingestion-worker:local
+    port: 8000
+    exposeService: false
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    secretName: devflow-ingestion
+    env:
+      DEVFLOW_AI_SDLC_PROVIDER: mock
+      DEVFLOW_AI_CHROMA_HOST: chroma
+      DEVFLOW_AI_CHROMA_PORT: "8000"

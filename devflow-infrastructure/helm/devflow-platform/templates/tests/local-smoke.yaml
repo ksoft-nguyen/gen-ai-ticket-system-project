@@ -1,0 +1,39 @@
+{{- if and (eq .Values.deploymentMode "local") (eq .Values.local.stage "applications") .Values.localData.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-local-smoke
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+  labels:
+    {{- include "devflow.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: devflow-smoke
+        {{- include "devflow.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: smoke
+          image: {{ .Values.localData.toolsImage | quote }}
+          imagePullPolicy: IfNotPresent
+          command: [python, -c]
+          args:
+            - |
+              {{- .Files.Get "files/local-smoke.py" | nindent 14 }}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+{{- end }}

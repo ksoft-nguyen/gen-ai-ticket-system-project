@@ -1,0 +1,190 @@
+{{- if .Values.dependencies.enabled }}
+{{- if ne .Values.deploymentMode "local" }}
+{{- fail "Bundled development databases are enabled only in deploymentMode=local" }}
+{{- end }}
+{{- $components := list
+  (dict "name" "postgres" "config" .Values.dependencies.postgres "user" 999 "mount" "/var/lib/postgresql/data" "ports" (list (dict "name" "postgres" "port" 5432)) "memory" "512Mi")
+  (dict "name" "rabbitmq" "config" .Values.dependencies.rabbitmq "user" 999 "mount" "/var/lib/rabbitmq" "ports" (list (dict "name" "amqp" "port" 5672) (dict "name" "management" "port" 15672)) "memory" "768Mi")
+  (dict "name" "object-store" "config" .Values.dependencies.objectStore "user" 1000 "mount" "/data" "ports" (list (dict "name" "s3" "port" 8333) (dict "name" "master" "port" 9333)) "memory" "512Mi")
+  (dict "name" "chroma" "config" .Values.dependencies.chroma "user" 1000 "mount" "/data" "ports" (list (dict "name" "http" "port" 8000)) "memory" "1Gi")
+  (dict "name" "neo4j" "config" .Values.dependencies.neo4j "user" 7474 "mount" "/data" "ports" (list (dict "name" "bolt" "port" 7687) (dict "name" "browser" "port" 7474)) "memory" "2Gi") }}
+{{- range $component := $components }}
+{{- include "devflow.imageCheck" (dict "root" $ "image" $component.config.image) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $component.name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector: {app: {{ $component.name }}, app.kubernetes.io/instance: {{ $.Release.Name }}}
+  ports:
+    {{- range $component.ports }}
+    - {name: {{ .name }}, port: {{ .port }}, targetPort: {{ .name }}}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $component.name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  serviceName: {{ $component.name }}
+  replicas: 1
+  persistentVolumeClaimRetentionPolicy: {whenDeleted: Retain, whenScaled: Retain}
+  selector:
+    matchLabels: {app: {{ $component.name }}, app.kubernetes.io/instance: {{ $.Release.Name }}}
+  template:
+    metadata:
+      labels:
+        app: {{ $component.name }}
+        {{- include "devflow.labels" $ | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $component.user }}
+        runAsGroup: {{ $component.user }}
+        {{- if ne $component.name "rabbitmq" }}
+        fsGroup: {{ $component.user }}
+        {{- end }}
+        seccompProfile: {type: RuntimeDefault}
+      {{- if eq $component.name "rabbitmq" }}
+      initContainers:
+        - name: repair-erlang-cookie-mode
+          image: {{ $component.config.image | quote }}
+          imagePullPolicy: IfNotPresent
+          command: [/bin/sh, -ec]
+          args: ["if [ -f /var/lib/rabbitmq/.erlang.cookie ]; then chmod 400 /var/lib/rabbitmq/.erlang.cookie; fi"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: {{ $component.user }}
+            runAsGroup: {{ $component.user }}
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/rabbitmq}
+      {{- end }}
+      containers:
+        - name: {{ $component.name }}
+          image: {{ $component.config.image | quote }}
+          imagePullPolicy: IfNotPresent
+          {{- if eq $component.name "object-store" }}
+          args: [mini, -dir=/data]
+          {{- end }}
+          envFrom:
+            - secretRef: {name: devflow-{{ $component.name }}}
+          {{- if eq $component.name "postgres" }}
+          env:
+            - {name: POSTGRES_DB, value: devflow}
+            - {name: POSTGRES_USER, value: devflow_admin}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          {{- else if eq $component.name "object-store" }}
+          env:
+            - {name: S3_BUCKET, value: devflow-artifacts}
+            - {name: GOMEMLIMIT, value: 192MiB}
+          {{- else if eq $component.name "chroma" }}
+          env:
+            - {name: IS_PERSISTENT, value: "TRUE"}
+            - {name: PERSIST_DIRECTORY, value: /data}
+            - {name: ANONYMIZED_TELEMETRY, value: "FALSE"}
+          {{- else if eq $component.name "neo4j" }}
+          env:
+            - {name: NEO4J_server_memory_heap_initial__size, value: 256m}
+            - {name: NEO4J_server_memory_heap_max__size, value: 512m}
+            - {name: NEO4J_server_memory_pagecache_size, value: 256m}
+            - {name: NEO4J_dbms_security_auth__minimum__password__length, value: "16"}
+          {{- end }}
+          ports:
+            {{- range $component.ports }}
+            - {name: {{ .name }}, containerPort: {{ .port }}}
+            {{- end }}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: {{ $component.memory }}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: {{ not (has $component.name (list "rabbitmq" "neo4j")) }}
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: {{ $component.mount }}}
+            - {name: tmp, mountPath: /tmp}
+            {{- if eq $component.name "neo4j" }}
+            - {name: logs, mountPath: /logs}
+            {{- end }}
+            {{- if eq $component.name "postgres" }}
+            - {name: socket, mountPath: /var/run/postgresql}
+            {{- end }}
+          startupProbe:
+            {{- if eq $component.name "postgres" }}
+            exec: {command: [pg_isready, -U, devflow_admin, -d, devflow]}
+            {{- else if eq $component.name "rabbitmq" }}
+            exec: {command: [rabbitmq-diagnostics, -q, ping]}
+            {{- else if eq $component.name "chroma" }}
+            httpGet: {path: /api/v2/heartbeat, port: http}
+            {{- else if eq $component.name "neo4j" }}
+            tcpSocket: {port: bolt}
+            {{- else }}
+            httpGet: {path: /cluster/status, port: master}
+            {{- end }}
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            {{- if eq $component.name "postgres" }}
+            exec: {command: [pg_isready, -U, devflow_admin, -d, devflow]}
+            {{- else if eq $component.name "rabbitmq" }}
+            exec: {command: [rabbitmq-diagnostics, -q, ping]}
+            {{- else if eq $component.name "chroma" }}
+            httpGet: {path: /api/v2/heartbeat, port: http}
+            {{- else if eq $component.name "neo4j" }}
+            tcpSocket: {port: bolt}
+            {{- else }}
+            httpGet: {path: /cluster/status, port: master}
+            {{- end }}
+            periodSeconds: 10
+            timeoutSeconds: 10
+          livenessProbe:
+            {{- if eq $component.name "postgres" }}
+            exec: {command: [pg_isready, -U, devflow_admin, -d, devflow]}
+            {{- else if eq $component.name "rabbitmq" }}
+            exec: {command: [rabbitmq-diagnostics, -q, ping]}
+            {{- else if eq $component.name "chroma" }}
+            httpGet: {path: /api/v2/heartbeat, port: http}
+            {{- else if eq $component.name "neo4j" }}
+            tcpSocket: {port: bolt}
+            {{- else }}
+            httpGet: {path: /cluster/status, port: master}
+            {{- end }}
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 6
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+        {{- if eq $component.name "neo4j" }}
+        - name: logs
+          emptyDir: {sizeLimit: 128Mi}
+        {{- end }}
+        {{- if eq $component.name "postgres" }}
+        - name: socket
+          emptyDir: {sizeLimit: 16Mi}
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- if $.Values.dependencies.storageClass }}
+        storageClassName: {{ $.Values.dependencies.storageClass | quote }}
+        {{- end }}
+        resources:
+          requests: {storage: {{ $component.config.storage }}}
+{{- end }}
+{{- end }}

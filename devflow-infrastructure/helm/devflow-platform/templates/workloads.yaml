@@ -1,79 +1,138 @@
 {{- range $name, $workload := .Values.workloads }}
-{{- if $workload.enabled }}
+{{- if and $workload.enabled (or (ne $.Values.deploymentMode "local") (eq $.Values.local.stage "applications")) }}
 {{- if ne $.Values.dataRelease "data-v0.1.0" }}
 {{- fail "Enabled baseline apps require the verified data-v0.1.0 release" }}
 {{- end }}
-{{- if not (regexMatch "@sha256:[a-f0-9]{64}$" $workload.image) }}
-{{- fail "Enabled workloads require an immutable sha256 image digest" }}
+{{- include "devflow.imageCheck" (dict "root" $ "image" $workload.image) }}
+{{- if and (ne $.Values.deploymentMode "local") (eq (get (default dict $workload.env) "AUTH_MODE") "synthetic") }}
+{{- fail "Synthetic authentication is restricted to local deployments" }}
 {{- end }}
+{{- $persistence := default dict $workload.persistence }}
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
 automountServiceAccountToken: false
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
 spec:
-  replicas: 1
+  replicas: {{ default 1 $workload.replicas }}
+  {{- if $persistence.enabled }}
+  strategy: {type: Recreate}
+  {{- end }}
   selector:
-    matchLabels: { app: {{ $name }} }
+    matchLabels: {app: {{ $name }}, app.kubernetes.io/instance: {{ $.Release.Name }}}
   template:
     metadata:
-      labels: { app: {{ $name }} }
+      labels:
+        app: {{ $name }}
+        {{- include "devflow.labels" $ | nindent 8 }}
     spec:
       serviceAccountName: {{ $name }}
       automountServiceAccountToken: false
+      enableServiceLinks: false
       terminationGracePeriodSeconds: {{ default 45 $workload.terminationGracePeriodSeconds }}
       securityContext:
         runAsNonRoot: true
-        seccompProfile: { type: RuntimeDefault }
+        runAsUser: {{ default 10001 $workload.runAsUser }}
+        runAsGroup: {{ default 10001 $workload.runAsUser }}
+        fsGroup: {{ default 10001 $workload.runAsUser }}
+        seccompProfile: {type: RuntimeDefault}
       containers:
         - name: {{ $name }}
           image: {{ $workload.image | quote }}
+          imagePullPolicy: {{ default "IfNotPresent" $workload.imagePullPolicy }}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-            capabilities: { drop: [ALL] }
+            capabilities: {drop: [ALL]}
           resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { cpu: "1", memory: 1Gi }
+            {{- toYaml (default $.Values.workloadDefaults.resources $workload.resources) | nindent 12 }}
           {{- if $workload.secretName }}
           envFrom:
-            - secretRef: { name: {{ $workload.secretName }} }
+            - secretRef: {name: {{ $workload.secretName }}}
           {{- end }}
+          {{- if $workload.env }}
           env:
             {{- range $key, $value := $workload.env }}
             - name: {{ $key }}
               value: {{ $value | quote }}
             {{- end }}
+          {{- end }}
           volumeMounts:
-            - { name: tmp, mountPath: /tmp }
+            - {name: tmp, mountPath: /tmp}
+            {{- if eq $name "ai-api" }}
+            - {name: graph-fixtures, mountPath: /app/graph-fixtures, readOnly: true}
+            {{- end }}
+            {{- if $persistence.enabled }}
+            - {name: data, mountPath: {{ $persistence.mountPath | quote }}}
+            {{- end }}
           {{- if $workload.port }}
           ports:
-            - { name: http, containerPort: {{ $workload.port }} }
+            - {name: http, containerPort: {{ $workload.port }}}
+          startupProbe:
+            httpGet: {path: {{ $workload.livenessPath }}, port: http}
+            periodSeconds: 3
+            failureThreshold: 60
           readinessProbe:
-            httpGet: { path: {{ $workload.readinessPath }}, port: http }
+            httpGet: {path: {{ $workload.readinessPath }}, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
-            httpGet: { path: {{ $workload.livenessPath }}, port: http }
+            httpGet: {path: {{ $workload.livenessPath }}, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
           {{- end }}
       volumes:
         - name: tmp
-          emptyDir: { sizeLimit: 64Mi }
+          emptyDir: {sizeLimit: 128Mi}
+        {{- if eq $name "ai-api" }}
+        - name: graph-fixtures
+          configMap: {name: devflow-graph-fixtures}
+        {{- end }}
+        {{- if $persistence.enabled }}
+        - name: data
+          persistentVolumeClaim: {claimName: {{ $name }}-data}
+        {{- end }}
 {{- if $workload.exposeService }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
 spec:
   type: ClusterIP
-  selector: { app: {{ $name }} }
+  selector: {app: {{ $name }}, app.kubernetes.io/instance: {{ $.Release.Name }}}
   ports:
-    - { port: {{ $workload.port }}, targetPort: http }
+    - {name: http, port: {{ $workload.port }}, targetPort: http}
+{{- end }}
+{{- if $persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-data
+  annotations: {helm.sh/resource-policy: keep}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- if $.Values.dependencies.storageClass }}
+  storageClassName: {{ $.Values.dependencies.storageClass | quote }}
+  {{- end }}
+  resources:
+    requests: {storage: {{ default "1Gi" $persistence.size }}}
 {{- end }}
 {{- end }}
 {{- end }}

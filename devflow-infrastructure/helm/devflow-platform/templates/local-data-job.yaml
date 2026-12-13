@@ -1,0 +1,78 @@
+{{- if and .Values.localData.enabled (ne .Values.local.stage "dependencies") }}
+{{- if ne .Values.deploymentMode "local" }}
+{{- fail "Synthetic data initialization is restricted to deploymentMode=local" }}
+{{- end }}
+{{- include "devflow.imageCheck" (dict "root" . "image" .Values.localData.toolsImage) }}
+{{- include "devflow.imageCheck" (dict "root" . "image" .Values.localData.migrationImage) }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: devflow-local-data-{{ .Values.localData.runId | required "Set localData.runId for each local migration run" }}
+  labels:
+    {{- include "devflow.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: devflow-local-data
+        {{- include "devflow.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: bootstrap
+          image: {{ .Values.localData.toolsImage | quote }}
+          imagePullPolicy: IfNotPresent
+          args: [bootstrap, --environment, local]
+          envFrom: [{secretRef: {name: devflow-bootstrap}}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: "1", memory: 256Mi}}
+        - name: liquibase
+          image: {{ .Values.localData.migrationImage | quote }}
+          imagePullPolicy: IfNotPresent
+          args: [update]
+          envFrom: [{secretRef: {name: devflow-migration}}]
+          env:
+            - {name: LIQUIBASE_COMMAND_CHANGELOG_FILE, value: db.changelog-master.yaml}
+            - {name: LIQUIBASE_COMMAND_DEFAULT_SCHEMA_NAME, value: db_migration}
+            - {name: LIQUIBASE_LIQUIBASE_SCHEMA_NAME, value: db_migration}
+            - {name: LIQUIBASE_LOG_LEVEL, value: warning}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+          # Match the nonroot UID bundled in the official Liquibase image.
+          securityContext: {runAsUser: 1001, runAsGroup: 1001, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}
+        - name: verify-catalog
+          image: {{ .Values.localData.toolsImage | quote }}
+          imagePullPolicy: IfNotPresent
+          args: [schema, verify]
+          envFrom: [{secretRef: {name: devflow-catalog}}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: "1", memory: 256Mi}}
+      containers:
+        - name: seed
+          image: {{ .Values.localData.toolsImage | quote }}
+          imagePullPolicy: IfNotPresent
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              devflow-data schema release
+              devflow-data seed apply --environment local --manifest synthetic-baseline-v1
+              devflow-data seed verify --environment local --manifest synthetic-baseline-v1
+              devflow-data workspace --environment local
+              devflow-data workspace --environment local --verify
+              devflow-data copilot --environment local
+          envFrom: [{secretRef: {name: devflow-seed}}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: "1", memory: 256Mi}}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+{{- end }}

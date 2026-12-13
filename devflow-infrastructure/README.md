@@ -72,6 +72,40 @@ Business and AI publish live OpenAPI documents at `/openapi.json`. Their Swagger
 use separate user and service bearer authorization. Set `AI_API_PORT` in `docker/.env`
 to override the AI API's host port (default 8000).
 
+## Local Kubernetes with K3s, Helm and K9s
+
+The separate local Kubernetes profile runs K3s in Docker through k3d. It uses an isolated
+`.local/kubernetes/kubeconfig.yaml`, the `devflow-local` namespace and its own named volumes;
+it does not change the active kubectl context or reuse the Compose database. Compose remains
+the quickest default for daily development. The Kubernetes profile builds/imports local images,
+installs dependencies, initializes the database, then deploys the applications with Helm.
+
+The local data services include persistent Chroma (`127.0.0.1:8002`) for embeddings and
+Neo4j (`127.0.0.1:7474` Browser, `127.0.0.1:7687` Bolt) for the curated engineering graph.
+Credentials are generated into the ignored `docker/.env`; do not commit or print that file.
+The AI ingestion worker projects published chunks into Chroma. AI Core loads the versioned
+synthetic graph fixture into Neo4j and exposes the scoped `/internal/v1/graph/neighbors`
+query for dependency and ownership lookups. Kubernetes forwards are available through
+`make k8s-forward K8S_SERVICE=chroma`, `K8S_SERVICE=neo4j`, or `K8S_SERVICE=neo4j-browser`.
+
+On macOS with Docker Desktop running, use:
+
+```bash
+make k8s-tools                 # Install pinned kubectl, Helm, k3d and K9s under .tools/bin
+export PATH="$PWD/.tools/bin:$PATH"
+make k8s-check                 # Check chart rendering and local safety boundaries
+make k8s-up                    # Build, create cluster, import images, deploy and smoke-test
+make k8s-status
+make k8s-ui                    # Open http://127.0.0.1:8081
+```
+
+Use `make k8s-test` to repeat the in-cluster workflow review check, `make k8s-k9s` to inspect
+the namespace in K9s read-only mode, and `make k8s-backup` to save a private database dump.
+`make k8s-stop` and `make k8s-start` preserve the K3s cluster and its data. This local profile
+uses synthetic authentication and mock AI and is for development only. The detailed setup,
+port-forward map, troubleshooting, backup and cleanup steps are in the [local Docker and
+Kubernetes runbook](../../plans/DevFlow_Infrastructure_Local_Docker_Kubernetes_K3s_Helm_K9s_Runbook_v1.md).
+
 For an existing database created before Liquibase:
 
 ```bash

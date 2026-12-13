@@ -70,6 +70,7 @@ services:
       dockerfile: Dockerfile
       target: workspace-worker
     image: devflow-workspace-worker:local
+    stop_grace_period: 45s
     environment:
       <<: *business-env
       WORKSPACE_EXECUTION_MODE: broker

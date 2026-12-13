@@ -1,7 +1,48 @@
-# Enable only with digest-pinned images and production authentication implemented.
-workloads: {}
-
+# The default chart remains closed until a deployment profile is explicitly selected.
+deploymentMode: production
 dataRelease: ""
+workloads: {}
+workloadDefaults:
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+local:
+  stage: applications
+localData:
+  enabled: false
+  runId: ""
+  toolsImage: ""
+  migrationImage: ""
+dependencies:
+  enabled: false
+  storageClass: ""
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    storage: 2Gi
+  rabbitmq:
+    image: rabbitmq:4.4.1-management
+    storage: 1Gi
+  objectStore:
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    storage: 2Gi
+  chroma:
+    image: chromadb/chroma:1.5.9
+    storage: 5Gi
+  neo4j:
+    image: neo4j:2026.11.0
+    storage: 5Gi
+networkPolicy:
+  enabled: true
+  allowExternalHttps: false
+  connections:
+    - {from: [web, ai-api, ai-worker, ai-sdlc-worker, workspace-worker, workflow-worker, devflow-smoke], to: business-api, ports: [4000]}
+    - {from: [business-api, workspace-worker, devflow-smoke], to: ai-api, ports: [8000]}
+    - {from: [business-api, workflow-worker, workspace-worker, ai-api, ai-worker, ai-sdlc-worker, ingestion-worker, jira-worker, devflow-local-data], to: postgres, ports: [5432]}
+    - {from: [business-api, workflow-worker, workspace-worker, ai-worker, ai-sdlc-worker, jira-worker], to: rabbitmq, ports: [5672]}
+    - {from: [ai-api, ai-sdlc-worker], to: object-store, ports: [8333]}
+    - {from: [ai-api, ai-sdlc-worker, ingestion-worker], to: chroma, ports: [8000]}
+    - {from: [ai-api], to: neo4j, ports: [7687]}
+    - {from: [devflow-smoke], to: web, ports: [8080]}
 dataMigration:
   enabled: false
   release: ""

@@ -1,6 +1,7 @@
 apiVersion: v2
 name: devflow-platform
-description: DevFlow workload foundation; disabled until immutable releases and auth are configured
+description: DevFlow local K3s/Kubernetes platform and guarded shared-deployment foundation
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: 0.1.0
+kubeVersion: ">=1.32.0-0"

@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "deploymentMode": {"enum": ["local", "production"]},
+    "local": {"type": "object", "properties": {"stage": {"enum": ["dependencies", "data", "applications"]}}, "required": ["stage"]},
+    "dataRelease": {"type": "string"},
+    "dependencies": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "storageClass": {"type": "string"}}},
+    "networkPolicy": {"type": "object", "properties": {"enabled": {"type": "boolean"}, "allowExternalHttps": {"type": "boolean"}}}
+  }
+}

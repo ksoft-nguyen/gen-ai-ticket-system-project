@@ -75,7 +75,16 @@ help:
 	  '  playwright        Alias for playwright-ui' \
 	  '' \
 	  'Examples: make up | make logs GROUP=ai | make down GROUP=web' \
-	  'Legacy adoption: make up ADOPT_LEGACY=1'
+	  'Legacy adoption: make up ADOPT_LEGACY=1' \
+	  '' \
+	  'Local Kubernetes: make k8s-tools && make k8s-up' \
+	  '  k8s-ui       Forward the Helm web service to 127.0.0.1:8081' \
+	  '  k8s-status   Show pods, services, persistent volumes and jobs' \
+	  '  k8s-test     Run the in-cluster reviewed workflow smoke check' \
+	  '  k8s-k9s      Open K9s in the local namespace (read-only)' \
+	  '  k8s-backup   Save a private PostgreSQL dump' \
+	  '  k8s-stop     Stop K3s while retaining its local data' \
+	  '  k8s-start    Restart the existing K3s cluster'
 
 env:
 	@"$(ROOT)/scripts/init-local-env.sh"
@@ -169,3 +178,24 @@ playwright-list: playwright-preflight
 
 playwright-test: playwright-preflight
 	@cd "$(WEB_ROOT)" && E2E_ENVIRONMENT="$(PLAYWRIGHT_ENVIRONMENT)" E2E_START_WEB=false E2E_GATE_SCOPE=p0 pnpm exec playwright test --project="$(PLAYWRIGHT_BROWSER)" --grep=@p0
+
+# K3s in Docker; every helper command uses its own kubeconfig and namespace.
+K8S_CLUSTER ?= devflow
+K8S_NAMESPACE ?= devflow-local
+K8S_SERVICE ?= web
+K8S_TEST_PYTHON ?= $(if $(wildcard $(ROOT)/../devflow-data-platform/seed/.venv/bin/python),$(ROOT)/../devflow-data-platform/seed/.venv/bin/python,python3)
+K8S_LOCAL := python3 "$(ROOT)/scripts/local-k8s.py"
+K8S_OPTIONS := --cluster "$(K8S_CLUSTER)" --namespace "$(K8S_NAMESPACE)"
+.PHONY: k8s-tools k8s-create k8s-build k8s-load k8s-secrets k8s-deploy k8s-up k8s-status k8s-test k8s-ui k8s-forward k8s-k9s k8s-backup k8s-stop k8s-start k8s-check
+k8s-tools:
+	python3 "$(ROOT)/scripts/install-local-k8s-tools.py"
+k8s-create k8s-build k8s-load k8s-secrets k8s-deploy k8s-up k8s-status k8s-test k8s-backup k8s-stop k8s-start:
+	$(K8S_LOCAL) $(patsubst k8s-%,%,$@) $(K8S_OPTIONS)
+k8s-ui:
+	$(K8S_LOCAL) forward $(K8S_OPTIONS) --service web
+k8s-forward:
+	$(K8S_LOCAL) forward $(K8S_OPTIONS) --service "$(K8S_SERVICE)"
+k8s-k9s:
+	$(K8S_LOCAL) k9s $(K8S_OPTIONS)
+k8s-check:
+	$(K8S_TEST_PYTHON) "$(ROOT)/tests/kubernetes/test_local_kubernetes.py"

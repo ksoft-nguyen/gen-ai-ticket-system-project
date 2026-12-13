@@ -2,13 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Card, Badge } from "../components";
-import {
-  useLiveWorkspace,
-  useResource,
-  Resource,
-  canManage,
-  canAdmin,
-} from "./context";
+import { useLiveWorkspace, useResource, Resource, canManage } from "./context";
 import { read, type Row } from "./client";
 import {
   Listing,
@@ -457,44 +451,19 @@ export function Settings() {
     "memberships",
     { projectId },
     { limit: 100 },
-    ["ADMIN", "TECH_LEAD"].includes(role),
+    canManage(role),
   );
   const teams = useResource("teams", { projectId }, { limit: 100 });
   const dialog = useDialog();
   const sections = [
     ["general", "General"],
-    ...(["ADMIN", "TECH_LEAD"].includes(role) ? [["members", "Members"]] : []),
+    ...(canManage(role) ? [["members", "Members"]] : []),
     ["teams", "Teams"],
-    ...(canAdmin(role) ? [["connectors", "Connectors"]] : []),
-  ];
-  const permissions = [
-    ["Requester", "Submit requests and view your tickets."],
-    ["Support Engineer", "Triage requests and prepare action drafts."],
-    ["Tech Lead", "Review outputs and workflow changes."],
-    ["Admin", "Manage project settings and access."],
+    ...(canManage(role) ? [["connectors", "Connectors"]] : []),
   ];
   return (
     <>
-      <PageTitle title="Project & User Management">
-        <button
-          className="btn"
-          onClick={() =>
-            dialog.open(
-              "Project roles",
-              <div className="role-reference">
-                {permissions.map(([name, description]) => (
-                  <div className="lineitem" key={name}>
-                    <strong>{name}</strong>
-                    <span className="small muted">{description}</span>
-                  </div>
-                ))}
-              </div>,
-            )
-          }
-        >
-          Role permissions
-        </button>
-      </PageTitle>
+      <PageTitle title="Project & User Management" />
       <nav className="section-tabs" aria-label="Project settings sections">
         {sections.map(([value, label]) => (
           <button
@@ -510,7 +479,7 @@ export function Settings() {
       {section === "general" && (
         <div className="grid settings-grid">
           <Card title="Project settings">
-            {canAdmin(role) ? (
+            {canManage(role) ? (
               <CommandForm
                 key={str(project.version)}
                 title="Project settings"
@@ -546,11 +515,11 @@ export function Settings() {
           </Card>
         </div>
       )}
-      {section === "members" && ["ADMIN", "TECH_LEAD"].includes(role) && (
+      {section === "members" && canManage(role) && (
         <Card
           title="Project members"
           badge={
-            canAdmin(role) && (
+            canManage(role) && (
               <button
                 className="btn primary"
                 onClick={() =>
@@ -576,7 +545,7 @@ export function Settings() {
                   {
                     label: "Manage",
                     render: (member) =>
-                      canAdmin(role) && (
+                      canManage(role) && (
                         <button
                           className="btn tiny"
                           onClick={() =>
@@ -605,7 +574,7 @@ export function Settings() {
         <Card
           title="Project teams"
           badge={
-            canAdmin(role) && (
+            canManage(role) && (
               <button
                 className="btn primary"
                 onClick={() =>
@@ -648,7 +617,7 @@ export function Settings() {
                   {
                     label: "Manage",
                     render: (team) =>
-                      canAdmin(role) && (
+                      canManage(role) && (
                         <button
                           className="btn tiny"
                           onClick={() =>
@@ -668,7 +637,7 @@ export function Settings() {
           </Resource>
         </Card>
       )}
-      {section === "connectors" && canAdmin(role) && <Connectors />}
+      {section === "connectors" && canManage(role) && <Connectors />}
       {dialog.element}
     </>
   );
@@ -708,14 +677,6 @@ function Membership({
           version,
         }}
         fields={[
-          {
-            name: "role",
-            label: "Project role",
-            kind: "select",
-            options: ["REQUESTER", "SUPPORT_ENGINEER", "TECH_LEAD", "ADMIN"],
-            required: true,
-            value: initial.role ?? "REQUESTER",
-          },
           {
             name: "status",
             label: "Membership status",
@@ -778,7 +739,7 @@ function Connectors() {
     <Card
       title="Connector configuration"
       badge={
-        canAdmin(role) && (
+        canManage(role) && (
           <button
             className="btn primary"
             onClick={() =>

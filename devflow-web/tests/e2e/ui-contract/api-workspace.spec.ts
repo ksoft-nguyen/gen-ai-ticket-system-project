@@ -16,14 +16,14 @@ test("@ui-contract administration edits use current resource versions and authen
     .getByRole("button", { name: "Edit membership", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Project role").selectOption("TECH_LEAD");
+  await dialog.getByLabel("Membership status").selectOption("DISABLED");
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   const request = calls.find(
     (c) => c.method === "PUT" && c.path.endsWith("/memberships/demo-support"),
   );
   expect(request?.headers["if-match"]).toBe("7");
   expect(request?.headers.authorization).toMatch(/^Bearer /);
-  expect(request?.body).toEqual({ role: "TECH_LEAD", status: "ACTIVE" });
+  expect(request?.body).toEqual({ status: "DISABLED" });
 });
 test("@ui-contract designer loads backend graph and saves a draft with the correct revision", async ({
   page,

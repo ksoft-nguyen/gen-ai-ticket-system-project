@@ -104,74 +104,18 @@ export function SettingsPage() {
             ]}
           />
         </Card>
-        <Card large title="Demo user roles">
-          {[
-            ["Requester", "Submit requests, view own tickets and replies"],
-            ["Support Engineer", "Triage, investigate and draft actions"],
-            ["Tech Lead", "Review AI outputs, approve/rework workflows"],
-            ["Admin", "Manage project scope, templates and sources"],
-          ].map(([role, desc]) => (
-            <div className="lineitem" key={role}>
-              <span className="mini-avatar">
-                {role!.slice(0, 2).toUpperCase()}
-              </span>
-              <div>
-                <b style={{ fontSize: 12 }}>{role}</b>
-                <div className="small muted" style={{ marginTop: 3 }}>
-                  {desc}
-                </div>
-              </div>
-            </div>
-          ))}
+        <Card large title="User access">
+          <p>
+            Every project member can request, review, approve, and manage the
+            workspace.
+          </p>
         </Card>
       </div>
-      <Card
-        large
-        title="Minimum access control matrix"
-        badge={<Badge color="blue">Design reference</Badge>}
-        className="runtime-history"
-      >
-        <div className="tablewrap">
-          <table className="table">
-            <thead>
-              <tr>
-                {["Action", "Requester", "Support", "Tech Lead", "Admin"].map(
-                  (x) => (
-                    <th scope="col" key={x}>
-                      {x}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Create own ticket", "✓", "✓", "✓", "✓"],
-                ["View project ticket", "Own", "Assigned", "Scoped", "Scoped"],
-                ["Execute AI investigation", "—", "✓", "✓", "✓"],
-                ["Approve worker output", "—", "—", "✓", "✓"],
-                ["Approve Jira mutation", "—", "—", "Authorized", "Authorized"],
-                ["Publish workflow template", "—", "—", "Review", "✓"],
-                ["Manage knowledge source", "—", "Assigned", "Review", "✓"],
-              ].map((row) => (
-                <tr key={row[0]}>
-                  {row.map((text, i) => (
-                    <td className={i ? "rolecell" : ""} key={i}>
-                      {text}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
       {editing && (
         <Modal title="Project settings" onClose={() => setEditing(false)}>
           <div className="info">
-            Project settings are intentionally read-only in this demo. In
-            production, only an authenticated administrator may alter RBAC and
-            project memberships.
+            This preview uses sample settings. Open the connected workspace to
+            update the project and its members.
           </div>
         </Modal>
       )}

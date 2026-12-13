@@ -284,33 +284,14 @@ export function WorkspaceShell() {
                   <option value="en-US">EN-US</option>
                   <option value="en-GB">EN-GB</option>
                 </select>
-                <select
-                  className="select smallctl"
-                  aria-label="Demo user role"
-                  value={db.role}
-                  onChange={(e) =>
-                    update((d) => {
-                      d.role = e.target.value;
-                    })
-                  }
+                <span
+                  className="workspace-role"
+                  aria-label="Current project role"
                 >
-                  {["Tech Lead", "Support Engineer", "Requester", "Admin"].map(
-                    (role) => (
-                      <option key={role}>{role}</option>
-                    ),
-                  )}
-                </select>
-                <div className="avatar" title={db.role}>
-                  {
-                    (
-                      {
-                        "Tech Lead": "TL",
-                        "Support Engineer": "SE",
-                        Requester: "RQ",
-                        Admin: "AD",
-                      } as Record<string, string>
-                    )[db.role]
-                  }
+                  User
+                </span>
+                <div className="avatar" title="User">
+                  US
                 </div>
               </div>
             </header>

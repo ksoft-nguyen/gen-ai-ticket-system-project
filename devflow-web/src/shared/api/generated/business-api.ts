@@ -274,7 +274,7 @@ export interface components {
             tenantId: string;
             projectIds: string[];
             /** @enum {string} */
-            role: "REQUESTER" | "REVIEWER";
+            role: "USER";
         };
         Command: {
             /** @constant */

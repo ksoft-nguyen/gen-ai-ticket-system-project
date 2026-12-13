@@ -794,8 +794,7 @@ function ReviewBody({ review }: { review: Row }) {
               )}
             </p>
             <span className="small muted">
-              Review plan.md along with the original evidence. The plan author
-              cannot approve this revision.
+              Review plan.md along with the original evidence before approving.
             </span>
           </div>
         )}
@@ -936,8 +935,7 @@ function ReviewBody({ review }: { review: Row }) {
           ))}
           {!capability(review, "canReview") && (
             <p>
-              You cannot decide this review. An active, independent reviewer is
-              required.
+              You cannot decide this review. An active project user is required.
             </p>
           )}
         </CommandForm>

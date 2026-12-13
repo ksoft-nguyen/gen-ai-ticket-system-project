@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Badge, Facts, Kpi, Modal, PageTitle } from "./components";
-import { canReview, formatDate, record, type Source } from "./model";
+import { formatDate, record, type Source } from "./model";
 import { useWorkspace } from "./WorkspaceProvider";
 
 export function SourcesPage() {
@@ -217,15 +217,11 @@ function SourceDialog({
   source: Source;
   onClose: () => void;
 }) {
-  const { db, update, notify } = useWorkspace(),
+  const { update, notify } = useWorkspace(),
     [verified, setVerified] = useState(false),
     [redacted, setRedacted] = useState(false);
   const pending = s.status === "Pending Review";
   function approve() {
-    if (!canReview(db.role)) {
-      notify("Select Tech Lead/Admin demo role.");
-      return;
-    }
     if (!verified || !redacted) {
       notify("Check both source quality controls.");
       return;

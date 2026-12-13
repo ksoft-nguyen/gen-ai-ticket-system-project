@@ -10,16 +10,13 @@ test(
     expect(rows(me.projects).map((p) => p.id)).toEqual([
       s.env.fixture.payProject,
     ]);
+    expect(rows(me.projects).every((p) => p.role === "USER")).toBe(true);
     const tickets = await api.list("tickets", {
       params: { projectId: s.env.fixture.payProject },
     });
-    expect(
-      tickets.every(
-        (t) =>
-          t.projectId === s.env.fixture.payProject &&
-          t.requesterId === api.actor.userId,
-      ),
-    ).toBe(true);
+    expect(tickets.every((t) => t.projectId === s.env.fixture.payProject)).toBe(
+      true,
+    );
     await expect(app.page.getByLabel("Project workspace")).toHaveValue(
       s.env.fixture.payProject,
     );
@@ -30,13 +27,6 @@ test(
     const api = await s.api("support"),
       app = await s.app("support");
     await app.navigate("tickets");
-    const teams = await api.list("teams", {
-      params: { projectId: s.env.fixture.payProject },
-      query: { limit: 100 },
-    });
-    const ids = teams
-      .filter((t) => rows(t.members).some((m) => m.userId === api.actor.userId))
-      .map((t) => t.id);
     const queue = await api.list("tickets", {
       params: { projectId: s.env.fixture.payProject },
       query: { limit: 100 },
@@ -44,10 +34,6 @@ test(
     expect(queue.length).toBeGreaterThan(0);
     for (const ticket of queue) {
       expect(ticket.projectId).toBe(s.env.fixture.payProject);
-      expect(
-        ticket.requesterId === api.actor.userId ||
-          ids.includes(ticket.assigneeTeamId),
-      ).toBe(true);
     }
     await expect(
       app.page.getByRole("heading", {
@@ -57,50 +43,49 @@ test(
     ).toBeVisible();
   }),
 );
+// The pinned v1 case IDs are retained; the unified User policy replaces role separation.
 test(
-  ...caseTest(
-    "AUTH-03",
-    { requires: ["assigned-review-inbox", "scenario-control"] },
-    async ({ system: s }) => {
-      const scenario = await s.control.provision("assigned-review-inbox");
-      const api = await s.api("approver"),
-        app = await s.app("approver");
-      await app.navigate("reviews");
-      const reviews = await api.list("reviews", {
-        params: { projectId: s.env.fixture.payProject },
-        query: { status: "PENDING", limit: 100 },
-      });
-      expect(reviews.map((r) => r.id)).toContain(scenario.resources.reviewId);
-      expect(
-        reviews.every(
-          (r) =>
-            r.expectedUserId === api.actor.userId ||
-            (scenario.expected.allowedTeamIds as string[]).includes(
-              String(r.expectedTeamId),
-            ),
-        ),
-      ).toBe(true);
-      await expect(
-        app.page.getByText(text(scenario.resources.forbiddenReviewId), {
-          exact: true,
-        }),
-      ).toHaveCount(0);
-    },
-  ),
+  ...caseTest("AUTH-03", {}, async ({ system: s }) => {
+    const run = await s.ready(await s.create()),
+      api = await s.api(),
+      app = await s.app();
+    const review = await api.get("review", {
+      params: { reviewId: text(run.review.id) },
+    });
+    expect(review.projectId).toBe(s.env.fixture.payProject);
+    expect((review.capabilities as Record<string, unknown>).canReview).toBe(
+      true,
+    );
+    await app.openReview(text(run.review.id));
+    await expect(
+      app.page.getByRole("heading", {
+        name: "Human Approval & Rework Inbox",
+        exact: true,
+      }),
+    ).toBeVisible();
+  }),
 );
 test(
   ...caseTest("AUTH-04", {}, async ({ system: s }) => {
     const app = await s.app();
     await app.navigate("settings");
     await expect(
-      app.page.getByRole("button", { name: "Edit membership", exact: true }),
-    ).toHaveCount(0);
-    await (
+      app.page.getByLabel("Project name", { exact: true }),
+    ).toBeVisible();
+    await app.page
+      .getByRole("navigation", {
+        name: "Project settings sections",
+        exact: true,
+      })
+      .getByRole("button", { name: "Members", exact: true })
+      .click();
+    await expect(
+      app.page.getByRole("button", { name: "Add member", exact: true }),
+    ).toBeVisible();
+    const memberships = await (
       await s.api()
-    ).send("memberships", {
-      params: { projectId: s.env.fixture.payProject },
-      expected: [403, 404],
-    });
+    ).list("memberships", { params: { projectId: s.env.fixture.payProject } });
+    expect(memberships.every((member) => member.role === "USER")).toBe(true);
   }),
 );
 test(

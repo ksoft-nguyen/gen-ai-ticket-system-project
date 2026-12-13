@@ -106,8 +106,8 @@ export function WorkflowReview({ ticket }: { ticket: Ticket }) {
           <section className="panel">
             <h2>Review decision</h2>
             <p>
-              Decisions are verified by the business API. Use the reviewer
-              identity.
+              Verify the current output and complete the checklist before
+              deciding.
             </p>
             <fieldset>
               <legend>Acceptance checklist</legend>

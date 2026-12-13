@@ -60,8 +60,7 @@ export function ActionPlanEditor({
           </div>
           {saved && (
             <p className="plan-saved" role="status">
-              Plan revision saved. The updated package requires an independent
-              review.
+              Plan revision saved. The updated package requires human review.
             </p>
           )}
           {editing && plan.editable ? (

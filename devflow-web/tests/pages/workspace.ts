@@ -15,14 +15,12 @@ export class WorkspacePage {
   ) {}
   async login() {
     await this.page.goto("/login");
-    await this.page
-      .getByRole("button", { name: "Explore interactive demo" })
-      .click();
+    await this.page.getByRole("button", { name: "Use session token" }).click();
     await this.page
       .getByLabel("Session token", { exact: true })
       .fill(this.actor.token);
     await this.page
-      .getByRole("button", { name: "Sign in", exact: true })
+      .getByRole("button", { name: "Sign in to workspace", exact: true })
       .click();
     await expect(
       this.page.getByRole("heading", {

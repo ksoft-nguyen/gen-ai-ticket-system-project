@@ -87,7 +87,7 @@ export function BpmnExecutionProperties({
     <section className="bpmn-execution" aria-label="DevFlow execution settings">
       <h3>DevFlow execution</h3>
       <p className="small muted">
-        Every executable step produces a package for independent human review.
+        Every executable step produces a package for human review.
       </p>
       {process ? (
         <label className="bpmn-check">

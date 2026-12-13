@@ -116,11 +116,6 @@ export function ApprovalsPage() {
             </tbody>
           </table>
         </div>
-        <div className="info" style={{ marginTop: 16 }}>
-          Only a configured approver may authorize the real business action. The
-          role picker here only simulates reviewer perspective; it is not
-          authentication.
-        </div>
       </section>
       {reviewing && (
         <TemplateReviewDialog

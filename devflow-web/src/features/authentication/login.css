@@ -1057,3 +1057,33 @@
 .auth-page .modal small {
   font-size: 12px;
 }
+
+.auth-page .account-input {
+  width: 100%;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.auth-page .account-caption {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+.auth-page .account-toggle {
+  display: block;
+  margin: 20px auto 0;
+}
+.auth-page .login-error {
+  color: var(--red);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+.auth-page .primary:disabled {
+  cursor: default;
+  opacity: 0.6;
+}

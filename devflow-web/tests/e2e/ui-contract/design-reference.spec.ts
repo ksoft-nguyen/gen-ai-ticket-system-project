@@ -9,10 +9,19 @@ for (const viewport of [
   { width: 1280, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`@ui-contract v13 login dimensions at ${viewport.width}px`, async ({
+  test(`@ui-contract simplified login dimensions at ${viewport.width}px`, async ({
     page,
   }, info) => {
     await page.setViewportSize(viewport);
+    await page.route("**/api/v1/auth/demo-accounts", (route) =>
+      route.fulfill({
+        json: {
+          accounts: [
+            { id: "demo-requester", displayName: "Alex Morgan", role: "USER" },
+          ],
+        },
+      }),
+    );
     await page.goto("/login");
     const left = await page.locator(".auth-page .left").boundingBox();
     expect(left?.x).toBe(0);
@@ -25,11 +34,7 @@ for (const viewport of [
       viewport.width > 480 ? 440 : viewport.width - 38,
       0,
     );
-    for (const selector of [
-      "#email",
-      "#password",
-      ".login-shell form > .primary",
-    ])
+    for (const selector of ["#account", ".login-shell form > .primary"])
       expect((await page.locator(selector).boundingBox())?.height).toBe(52);
     await expect(page.locator(".auth-page .right")).toBeVisible({
       visible: viewport.width > 970,
@@ -123,43 +128,67 @@ test("@ui-contract v12 workspace foundations and page compositions", async ({
   });
 });
 
-test("@ui-contract v13 login keeps token authentication and dialog behavior", async ({
+test("@ui-contract login preselects a real account and reports authentication failures", async ({
   page,
 }) => {
-  await page.goto("/login");
-  await page
-    .getByLabel("Work email", { exact: true })
-    .fill("engineer@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("example-password");
-  await page
-    .getByRole("button", { name: "Show password", exact: true })
-    .click();
-  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
-    "type",
-    "text",
+  await page.route("**/api/v1/auth/demo-accounts", (route) =>
+    route.fulfill({
+      json: {
+        accounts: [
+          { id: "demo-requester", displayName: "Alex Morgan", role: "USER" },
+          { id: "demo-reviewer", displayName: "Taylor Chen", role: "USER" },
+        ],
+      },
+    }),
   );
+  let selected = "";
+  await page.route("**/api/v1/auth/demo-session", (route) => {
+    selected = route.request().postDataJSON().accountId;
+    return route.fulfill({ json: { accessToken: "synthetic-demo-token" } });
+  });
+  await page.route("**/api/v1/me", (route) =>
+    route.fulfill({
+      status: 401,
+      json: { error: { code: "UNAUTHORIZED", message: "Account unavailable" } },
+    }),
+  );
+  await page.goto("/login");
+  await expect(
+    page.getByLabel("Available account", { exact: true }),
+  ).toHaveValue("demo-requester");
+  await expect(page.getByLabel("Work email", { exact: true })).toHaveCount(0);
+  await page
+    .getByLabel("Available account", { exact: true })
+    .selectOption("demo-reviewer");
   await page
     .getByRole("button", { name: "Sign in to workspace", exact: true })
     .click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "Email, password and SSO sign-in are not configured",
+  await expect(page.getByRole("alert")).toContainText("Account unavailable");
+  expect(selected).toBe("demo-reviewer");
+  await expect(page).toHaveURL(/login$/);
+});
+
+test("@ui-contract token login remains available when demo accounts are disabled", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/auth/demo-accounts", (route) =>
+    route.fulfill({ status: 404, json: {} }),
   );
   await page.route("**/api/v1/me", (route) =>
     route.fulfill({
       status: 401,
-      json: {
-        error: { code: "UNAUTHORIZED", message: "Invalid workspace token" },
-      },
+      json: { error: { message: "Invalid workspace token" } },
     }),
   );
+  await page.goto("/login");
   await page.getByLabel("Session token", { exact: true }).fill("invalid-token");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sign in to workspace", exact: true })
+    .click();
   await expect(page.getByRole("alert")).toContainText(
     "Invalid workspace token",
   );
-  await expect(page).toHaveURL(/\/login$/);
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/login$/);
 });
 
 // Track sizes and collapse points match the supplied v14 Copilot CSS.

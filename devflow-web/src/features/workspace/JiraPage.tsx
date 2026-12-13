@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Badge, Card, Facts, Modal, PageTitle } from "./components";
-import { canReview, record, type JiraDraft } from "./model";
+import { record, type JiraDraft } from "./model";
 import { useWorkspace } from "./WorkspaceProvider";
 
 export function JiraPage() {
@@ -129,7 +129,7 @@ export function JiraPage() {
             {[
               "AI prepares issue draft",
               "Business Backend validates target/project",
-              "Tech Lead reviews exact fields",
+              "Review exact fields",
               "Jira adapter executes once",
               "Reconcile external issue ID",
               "Audit the action and evidence",
@@ -164,10 +164,6 @@ function JiraDialog({
   const { db, update, notify } = useWorkspace(),
     [note, setNote] = useState("");
   function approve() {
-    if (!canReview(db.role)) {
-      notify("Select the Tech Lead/Admin demo role for write approval.");
-      return;
-    }
     if (db.jira.find((d) => d.id === j.id)?.status !== "Waiting Approval") {
       notify("Only a pending draft may be approved.");
       return;

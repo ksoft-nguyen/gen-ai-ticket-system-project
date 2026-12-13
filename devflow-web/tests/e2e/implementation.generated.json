@@ -14,49 +14,49 @@
     {
       "id": "AUTH-02",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 29,
+      "line": 26,
       "requires": [],
       "executionStatus": "NOT_RUN"
     },
     {
       "id": "AUTH-03",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 61,
-      "requires": ["assigned-review-inbox", "scenario-control"],
+      "line": 48,
+      "requires": [],
       "executionStatus": "NOT_RUN"
     },
     {
       "id": "AUTH-04",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 92,
+      "line": 69,
       "requires": [],
       "executionStatus": "NOT_RUN"
     },
     {
       "id": "AUTH-05",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 107,
+      "line": 92,
       "requires": ["session-expiry", "scenario-control"],
       "executionStatus": "NOT_RUN"
     },
     {
       "id": "AUTH-06",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 136,
+      "line": 121,
       "requires": [],
       "executionStatus": "NOT_RUN"
     },
     {
       "id": "AUTH-07",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 164,
+      "line": 149,
       "requires": [],
       "executionStatus": "NOT_RUN"
     },
     {
       "id": "AUTH-08",
       "file": "tests/e2e/auth/auth.access.spec.ts",
-      "line": 184,
+      "line": 169,
       "requires": ["session-revocation"],
       "executionStatus": "NOT_RUN"
     },

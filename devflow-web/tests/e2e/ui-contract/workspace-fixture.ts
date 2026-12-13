@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 export async function workspaceFixture(
   page: Page,
-  role = "ADMIN",
+  role = "USER",
   overrides: {
     ticket?: Record<string, unknown>;
     template?: Record<string, unknown>;
@@ -28,7 +28,7 @@ export async function workspaceFixture(
       id: "project-city",
       name: "CityOS SDLC",
       key: "CITY",
-      role: "REQUESTER",
+      role: "USER",
       version: 1,
       settings: {},
     },
@@ -110,7 +110,7 @@ export async function workspaceFixture(
         review: "# Review package\n\nCheck the missing connectivity test.",
       },
     },
-    capabilities: { canReview: role === "ADMIN" },
+    capabilities: { canReview: true },
   };
   Object.assign(ticket, overrides.ticket);
   Object.assign(template, overrides.template);
@@ -133,11 +133,19 @@ export async function workspaceFixture(
     calls.push({ path, method, body: body ?? {}, headers: request.headers() });
     let value: unknown = envelope([]),
       status = 200;
-    if (path === "/me")
+    if (path === "/auth/demo-accounts")
+      value = {
+        accounts: [
+          { id: "demo-admin", displayName: "Alex Morgan", role: "USER" },
+        ],
+      };
+    else if (path === "/auth/demo-session")
+      value = { accessToken: "synthetic-admin-token" };
+    else if (path === "/me")
       value = {
         userId: "demo-admin",
         tenantId: "demo-tenant",
-        displayName: "Engineering Admin",
+        displayName: "Alex Morgan",
         projects,
       };
     else if (path === "/projects") value = envelope(projects);
@@ -287,7 +295,7 @@ export async function workspaceFixture(
         {
           id: "demo-support",
           userId: "demo-support",
-          role: "SUPPORT_ENGINEER",
+          role: "USER",
           status: "ACTIVE",
           version: 7,
         },
@@ -321,8 +329,9 @@ export async function workspaceFixture(
     });
   });
   await page.goto("/login");
-  await page.getByRole("button", { name: "Explore interactive demo" }).click();
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sign in to workspace", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", {
       name: "Engineering Service Desk",

@@ -11,7 +11,6 @@ import {
   useResource,
   Resource,
   canManage,
-  canAdmin,
   capability,
   ErrorNotice,
   useCommand,
@@ -174,7 +173,7 @@ export function Templates() {
       <Card
         title="Project workflow bindings"
         badge={
-          canAdmin(role) && (
+          canManage(role) && (
             <button
               className="btn"
               onClick={() =>

@@ -214,23 +214,23 @@ test(
   ...caseTest("SEC-08", {}, async ({ system: s }) => {
     const run = await s.ready(await s.create("APPLICATION_ACCESS")),
       api = await s.api();
-    await api.send("decision", {
+    await assertHumanGate(s, run);
+    const current = await api.get("review", {
+      params: { reviewId: text(run.review.id) },
+    });
+    expect((current.capabilities as Record<string, unknown>).canReview).toBe(
+      true,
+    );
+    const decision = await api.send("decision", {
       params: { reviewId: text(run.review.id) },
       body: s.decision(run.review),
-      expected: [403],
+      expected: [201],
     });
-    await assertHumanGate(s, run);
-    const app = await s.app();
-    await app.openReview(text(run.review.id));
-    await expect(
-      app.page.getByText(/active, independent reviewer/),
-    ).toBeVisible();
-    await expect(
-      app.page.getByRole("button", {
-        name: "Approve exact package",
-        exact: true,
-      }),
-    ).toBeDisabled();
+    expect((await decision.json()).actorId).toBe(api.actor.userId);
+    expect(
+      (await api.get("review", { params: { reviewId: text(run.review.id) } }))
+        .status,
+    ).toBe("APPROVED");
   }),
 );
 test(

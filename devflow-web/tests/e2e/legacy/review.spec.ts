@@ -10,11 +10,11 @@ test("persisted seed supports real ticket, artifact review, ingestion and simula
   test.setTimeout(180000);
   async function login(token: string) {
     await page.goto("/login");
-    await page
-      .getByRole("button", { name: "Explore interactive demo" })
-      .click();
+    await page.getByRole("button", { name: "Use session token" }).click();
     await page.getByLabel("Session token", { exact: true }).fill(token);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Sign in to workspace", exact: true })
+      .click();
     await expect(
       page.getByRole("heading", {
         name: "Engineering Service Desk",

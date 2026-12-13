@@ -55,8 +55,7 @@ export class WorkspaceApi {
         .map((p) => p.id)
         .sort(),
     ).toEqual([...actor.projectIds].sort());
-    for (const project of rows(me.projects))
-      expect(project.role).toBe(actor.role);
+    for (const project of rows(me.projects)) expect(project.role).toBe("USER");
     return client;
   }
   async send(operation: Operation, options: Call = {}): Promise<APIResponse> {

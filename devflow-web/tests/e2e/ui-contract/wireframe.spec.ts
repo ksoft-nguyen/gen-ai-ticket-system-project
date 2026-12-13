@@ -184,5 +184,5 @@ test("@ui-contract unauthenticated deep link goes to login without loading sampl
 }) => {
   await page.goto("/tickets/ticket-1");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByLabel("Work email", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Session token", { exact: true })).toBeVisible();
 });

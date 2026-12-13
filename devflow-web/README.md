@@ -1,6 +1,6 @@
 # DevFlow Web
 
-API-backed React/TypeScript implementation of the DevFlow v12 wireframe. The default `/` workspace now requires sign-in and reads persisted project data from the Business API. Ticket creation, evidence, workflow execution, immutable artifact review, template publication, source ingestion, Jira approval, audit exports, and project administration use server requests. Project roles come from active memberships; there is no browser role switch or local-storage database in the running workspace.
+API-backed React/TypeScript implementation of the DevFlow v12 wireframe. The default `/` workspace now requires sign-in and reads persisted project data from the Business API. Ticket creation, evidence, workflow execution, immutable artifact review, template publication, source ingestion, Jira approval, audit exports, and project administration use server requests. Every active project member has the single User role and can request, review, approve and manage the workspace; there is no browser role switch or local-storage database in the running workspace.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Vite proxies `/api` to `http://127.0.0.1:4000`. Sign in using the configured requester/reviewer tokens or a configured OIDC token. Optional `DEV_ADMIN_TOKEN` and `DEV_SUPPORT_TOKEN` map to the seeded administrator and support identities. Tokens stay in memory; refreshing the page requires signing in again. PAY/CITY use IDs `project-pay` and `project-city`. The seed contains fictional engineering training records, full Markdown runbooks and simulated connectors, not customer data.
+Vite proxies `/api` to `http://127.0.0.1:4000`. Select an available account (the first is preselected) and click **Sign in to workspace**. All accounts have User permissions, including approval of their own requests. **Use session token** remains available for configured bearer/OIDC credentials. Local account discovery and quick sign-in are enabled only for non-production synthetic authentication; credential values are never embedded in the web bundle. Existing `DEV_*_TOKEN` names remain compatible and identify accounts, without assigning different roles. Tokens stay in memory; refreshing the page requires signing in again. PAY/CITY use IDs `project-pay` and `project-city`. The seed contains fictional engineering training records, full Markdown runbooks and simulated connectors, not customer data.
 
 The original v1 incident API screens remain available at `/live/tickets`. The previous local-only wireframe components and original JSON remain in the source as reference; the main router does not load their state or simulated writes.
 
@@ -41,10 +41,10 @@ The workspace includes:
 - Template registry, clone, draft graph editor/canvas, validation, export, publication review and project bindings.
 - Authorized knowledge search, exact document versions, answer jobs and graph capability responses.
 - Source/version registration, document ingestion, publication review and revocation.
-- Jira drafts from approved ticket artifacts, exact payload revisions, independent approval, action ledger and reconciliation requests.
+- Jira drafts from approved ticket artifacts, exact payload revisions, human approval, action ledger and reconciliation requests.
 - Audit filters and background CSV exports, project settings, memberships, teams, connectors and connection tests.
 
-Graph/vector/hybrid retrieval, grounded AI answers, live Jira and binary scanning require corresponding backend capabilities. The UI displays the API's unavailable/error response when they are unconfigured. Simulated Jira actions show SIMULATED and never invent a real issue key. Markdown is sanitized. The backend enforces authorization, immutable snapshots, independent reviewers and current-state checks.
+Graph/vector/hybrid retrieval, grounded AI answers, live Jira and binary scanning require corresponding backend capabilities. The UI displays the API's unavailable/error response when they are unconfigured. Simulated Jira actions show SIMULATED and never invent a real issue key. Markdown is sanitized. The backend enforces authorization, immutable snapshots, explicit human decisions and current-state checks.
 
 The operation catalog is generated from `../devflow-business-platform/contracts/workspace-v12/routes.json`:
 
@@ -62,7 +62,7 @@ pnpm test:e2e
 DEVFLOW_API_E2E=1 pnpm test:e2e
 ```
 
-Browser tests start Vite on port 4173 unless `BASE_URL` points to a running frontend. The optional real-stack test creates its own intake, approves an immutable attempt as an independent administrator, creates and independently approves a Jira draft, observes simulated execution, ingests a new source version and downloads a server-generated audit export. It requires the four synthetic tokens configured as `synthetic-requester-token`, `synthetic-reviewer-token`, `synthetic-admin-token` and `synthetic-support-token` in an isolated test environment. Install Chromium once with `pnpm exec playwright install chromium`.
+Browser tests start Vite on port 4173 unless `BASE_URL` points to a running frontend. The optional real-stack test creates its own intake, approves an immutable attempt as the same authenticated user, creates and approves a Jira draft, observes simulated execution, ingests a new source version and downloads a server-generated audit export. It requires the four synthetic tokens configured as `synthetic-requester-token`, `synthetic-reviewer-token`, `synthetic-admin-token` and `synthetic-support-token` in an isolated test environment. Install Chromium once with `pnpm exec playwright install chromium`.
 
 `src/app/` owns routing/auth/query providers, `src/features/workspace/live/` owns the integrated product screens, and `src/shared/api/` owns transport and generated operation metadata. Nginx proxies `/api`, blocks `/internal`, refreshes backend DNS, and requires writable `/tmp` for its resolver include.
 
@@ -78,7 +78,7 @@ The [E2E implementation guide](docs/e2e/README.md) documents the 100-case catalo
 
 Ticket Details separates Overview, Evidence, Activity and Related tickets, with the current workflow and latest events in a compact context column. Workflow Runtime provides a step navigator and focused Output, Action plan, Input and Review package sections. Technical provenance and detailed findings are available on demand.
 
-On the current step awaiting review, authorized engineers can select **Edit action plan**, update Markdown, preview it, and save with a change summary. Saving persists an immutable human revision, supersedes the old pending review and creates a new package containing `plan.md`. Stale edits are rejected while retaining editor text. The plan author cannot approve their revision; approved and historical attempts are read only. Original AI documents and downloads remain intact. This requires Data Platform migration `0022_workflow_plan_revisions.sql` and the two generated plan API operations.
+On the current step awaiting review, authorized engineers can select **Edit action plan**, update Markdown, preview it, and save with a change summary. Saving persists an immutable human revision, supersedes the old pending review and creates a new package containing `plan.md`. Stale edits are rejected while retaining editor text. The plan author can approve their revision after completing the review checklist; approved and historical attempts are read only. Original AI documents and downloads remain intact. This requires Data Platform migration `0022_workflow_plan_revisions.sql` and the two generated plan API operations.
 
 ## BPMN template designer
 
@@ -115,6 +115,6 @@ Published and submitted versions use a read-only viewer; clone a version to edit
 
 Local changes survive polling and save failures. Revision conflicts and unsaved
 navigation are explicit. The backend stores XML and derives the execution graph;
-publication remains limited to the existing independently reviewed runtime.
+publication remains limited to the existing human-reviewed runtime.
 See the [BPMN integration guide](../devflow-infrastructure/docs/bpmn-template-designer.md)
 for supported execution semantics, API contracts, migration behavior and tests.

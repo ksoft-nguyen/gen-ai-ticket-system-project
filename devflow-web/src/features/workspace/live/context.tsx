@@ -173,7 +173,7 @@ export function LiveWorkspaceShell() {
     projects = items(projectsQuery.data),
     project = projects.find((p) => key(p) === selected) ?? projects[0] ?? {},
     projectId = key(project),
-    role = str(project.role);
+    role = "USER";
   const dashboard = useQuery({
     queryKey: ["workspace", projectId, "dashboard", { projectId }, {}],
     queryFn: () => read("dashboard", { projectId }),
@@ -291,11 +291,7 @@ export function LiveWorkspaceShell() {
               <div key={group.section}>
                 <div className="navhead">{group.section}</div>
                 {group.links
-                  .filter(
-                    ([path]) =>
-                      path !== "/audit" ||
-                      ["ADMIN", "TECH_LEAD"].includes(role),
-                  )
+                  .filter(([path]) => path !== "/audit" || canManage(role))
                   .filter(
                     ([path]) =>
                       path !== "/integrations/jira" || canManage(role),
@@ -411,13 +407,12 @@ export function LiveWorkspaceShell() {
               >
                 {roleName}
               </span>
-              <div className="avatar" title={roleName}>
-                {{
-                  ADMIN: "AD",
-                  TECH_LEAD: "TL",
-                  SUPPORT_ENGINEER: "SE",
-                  REQUESTER: "RQ",
-                }[role] ?? role.slice(0, 2)}
+              <div className="avatar" title={str(me.displayName) || roleName}>
+                {(str(me.displayName) || "User")
+                  .split(" ")
+                  .map((part) => part[0])
+                  .slice(0, 2)
+                  .join("")}
               </div>
             </div>
           </header>
@@ -494,9 +489,7 @@ export function LiveWorkspaceShell() {
     </Context.Provider>
   );
 }
-export const canManage = (role: string) =>
-  ["ADMIN", "TECH_LEAD", "SUPPORT_ENGINEER"].includes(role);
-export const canAdmin = (role: string) => role === "ADMIN";
+export const canManage = (role: string) => role === "USER";
 export function capability(value: Row, name: string) {
   return row(value.capabilities)[name] === true;
 }

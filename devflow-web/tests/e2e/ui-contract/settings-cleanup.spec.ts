@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { workspaceFixture } from "./workspace-fixture";
 
-async function settings(page: Page, role = "ADMIN") {
+async function settings(page: Page, role = "USER") {
   await workspaceFixture(page, role);
   await page
     .getByRole("navigation", { name: "Main navigation", exact: true })
@@ -31,8 +31,8 @@ test("@ui-contract settings sections preserve administration actions without dis
   await expect(
     member.getByLabel("Existing user ID", { exact: true }),
   ).toBeVisible();
-  await expect(member.getByLabel("Project role", { exact: true })).toHaveValue(
-    "REQUESTER",
+  await expect(member.getByLabel("Project role", { exact: true })).toHaveCount(
+    0,
   );
   await member
     .getByRole("button", { name: "Close dialog", exact: true })
@@ -61,44 +61,31 @@ test("@ui-contract settings sections preserve administration actions without dis
   await connector
     .getByRole("button", { name: "Close dialog", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Role permissions", exact: true })
-    .click();
   await expect(
-    page.getByRole("dialog", { name: "Project roles", exact: true }),
-  ).toContainText("Requester");
+    page.getByRole("button", { name: "Role permissions", exact: true }),
+  ).toHaveCount(0);
 });
 
-for (const role of ["REQUESTER", "TECH_LEAD"]) {
-  test(`@ui-contract ${role} retains permitted settings without administrator controls`, async ({
-    page,
-  }) => {
-    await settings(page, role);
-    const sections = page.getByRole("navigation", {
-      name: "Project settings sections",
-      exact: true,
-    });
-    await expect(
-      sections.getByRole("button", { name: "Connectors", exact: true }),
-    ).toHaveCount(0);
-    await expect(page.getByLabel("Project name", { exact: true })).toHaveCount(
-      0,
-    );
-    if (role === "TECH_LEAD") {
-      await sections
-        .getByRole("button", { name: "Members", exact: true })
-        .click();
-      await expect(
-        page.getByRole("button", { name: "Add member", exact: true }),
-      ).toHaveCount(0);
-    } else {
-      await expect(
-        sections.getByRole("button", { name: "Members", exact: true }),
-      ).toHaveCount(0);
-    }
-    await sections.getByRole("button", { name: "Teams", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "Create team", exact: true }),
-    ).toHaveCount(0);
+test("@ui-contract one user can manage requests, templates and project settings", async ({
+  page,
+}) => {
+  await settings(page);
+  await expect(page.getByLabel("Current project role")).toHaveText("User");
+  await expect(page.getByLabel("Demo user role")).toHaveCount(0);
+  await expect(page.getByLabel("Project name", { exact: true })).toBeVisible();
+  const sections = page.getByRole("navigation", {
+    name: "Project settings sections",
+    exact: true,
   });
-}
+  await expect(
+    sections.getByRole("button", { name: "Connectors", exact: true }),
+  ).toBeVisible();
+  await sections.getByRole("button", { name: "Members", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Add member", exact: true }),
+  ).toBeVisible();
+  await sections.getByRole("button", { name: "Teams", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Create team", exact: true }),
+  ).toBeVisible();
+});

@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, Modal, PageTitle } from "./components";
-import {
-  canReview,
-  record,
-  validateWorkflow,
-  type WorkflowTemplate,
-} from "./model";
+import { record, validateWorkflow, type WorkflowTemplate } from "./model";
 import { useWorkspace } from "./WorkspaceProvider";
 
 export function useTemplateActions() {
@@ -138,13 +133,9 @@ export function TemplateReviewDialog({
   template: WorkflowTemplate;
   onClose: () => void;
 }) {
-  const { db, update, notify } = useWorkspace(),
+  const { update, notify } = useWorkspace(),
     [feedback, setFeedback] = useState("");
   function decide(decision: "approve" | "rework") {
-    if (!canReview(db.role)) {
-      notify("Select the Tech Lead/Admin demo role to approve.");
-      return;
-    }
     if (template.status !== "Review Requested") {
       notify("Only templates awaiting review can be published.");
       return;

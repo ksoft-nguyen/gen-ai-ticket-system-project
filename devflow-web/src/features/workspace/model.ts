@@ -48,7 +48,7 @@ export type Workspace = Omit<typeof seed, "templates" | "runs"> & {
 };
 export const STORAGE_KEY = "devflow-web-v12-workspace";
 export const freshWorkspace = (): Workspace =>
-  structuredClone({ ...seed, locale: "en-US" as const });
+  structuredClone({ ...seed, role: "User", locale: "en-US" as const });
 export function loadWorkspace(): Workspace {
   try {
     const value: unknown = JSON.parse(
@@ -77,15 +77,14 @@ export function loadWorkspace(): Workspace {
           (r) => Array.isArray(r.steps) && Array.isArray(r.history),
         )
       )
-        return saved;
+        return { ...saved, role: "User" };
     }
   } catch {
     /* Private browsing and corrupt storage use the sample dataset. */
   }
   return freshWorkspace();
 }
-export const canReview = (role: string) =>
-  role === "Tech Lead" || role === "Admin";
+
 export function record(
   db: Workspace,
   action: string,

@@ -373,7 +373,7 @@ export function WorkspaceTicketPage() {
             <Facts
               rows={[
                 ["Review decision", t.approval.status || "Per workflow"],
-                ["Expected approver", t.approval.owner || "Project Tech Lead"],
+                ["Expected approver", t.approval.owner || "Project user"],
                 ["Approval reason", t.approval.reason || "Workflow-defined"],
                 ["Jira integration", "Review-before-write"],
                 ["Production actions", "Not executed in demo"],

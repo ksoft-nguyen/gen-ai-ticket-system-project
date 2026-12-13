@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { MarkdownDocumentReader } from "../workflow-runtime";
 import { Badge, Card, Modal, PageTitle } from "./components";
 import { stepDocs } from "./documents";
-import { canReview, downloadFile, record, type WorkflowRun } from "./model";
+import { downloadFile, record, type WorkflowRun } from "./model";
 import { useWorkspace } from "./WorkspaceProvider";
 
 const qualityChecks = [
@@ -78,10 +78,6 @@ function RuntimeReview({ run }: { run: WorkflowRun }) {
   function decide(decision: "approve" | "rework" | "reject") {
     if (!waiting) {
       notify("Only the current waiting step may be reviewed.");
-      return;
-    }
-    if (!canReview(db.role)) {
-      notify("Demo role must be Tech Lead/Admin for approval actions.");
       return;
     }
     if (decision === "approve" && done !== 4) {

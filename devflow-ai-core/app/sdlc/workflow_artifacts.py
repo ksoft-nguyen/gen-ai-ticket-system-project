@@ -73,7 +73,7 @@ No automatic approval, Jira write, access grant, device allocation or environmen
 
 {safe_markdown(report.summary.one_line_summary)}
 
-This is a proposal requiring independent human review.
+This is a proposal requiring human review.
 It does not confirm a root cause or authorize a change.
 
 ## Observed findings
@@ -154,7 +154,7 @@ unverified hypotheses and a proposed investigation plan.
 
 ## Reviewer decision
 
-Pending independent human decision in DevFlow. The AI cannot approve this package.
+Pending human decision in DevFlow. The AI cannot approve this package.
 
 ## Execution trace references
 

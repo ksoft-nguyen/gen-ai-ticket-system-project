@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[2]
 env = dict(line.split("=", 1) for line in (ROOT / "docker/.env").read_text().splitlines() if line and not line.startswith("#"))
 BASE = os.getenv("BUSINESS_API_URL", "http://127.0.0.1:" + env.get("API_PORT", "4000"))
 requester = env["DEV_REQUESTER_TOKEN"]
-reviewer = env["DEV_REVIEWER_TOKEN"]
 
 
 def call(path, token=requester, data=None, expected=200):
@@ -56,11 +55,10 @@ def main():
                     checklistVersion=1, decision="APPROVE", feedback="",
                     checklistResults=dict(input_understood=True, evidence_verified=False, output_complete=True))
     path = f'/api/v1/tickets/{ticket_id}/reviews/{attempt["reviewId"]}/decisions'
-    call(path, token=requester, data=decision, expected=403)
-    call(path, token=reviewer, data=decision, expected=422)
+    call(path, token=requester, data=decision, expected=422)
     decision.update(decision="REQUEST_REWORK", feedback="Verify deployment environment and original log.")
-    call(path, token=reviewer, data=decision, expected=201)
-    call(path, token=reviewer, data=decision, expected=409)
+    call(path, token=requester, data=decision, expected=201)
+    call(path, token=requester, data=decision, expected=409)
     ticket = wait_ticket(ticket_id, lambda t: len(t["attempts"]) == 2 and t["attempts"][-1]["state"] == "WAITING_REVIEW")
     assert ticket["attempts"][0]["result"] == attempt["result"]
     assert "Verify deployment" in ticket["attempts"][-1]["result"]["documents"]["input"]
@@ -68,7 +66,7 @@ def main():
     decision.update(stepAttemptId=attempt["id"], expectedArtifactHash=attempt["artifactHash"], decision="APPROVE",
                     checklistResults=dict(input_understood=True, evidence_verified=True, output_complete=True))
     path = f'/api/v1/tickets/{ticket_id}/reviews/{attempt["reviewId"]}/decisions'
-    call(path, token=reviewer, data=decision, expected=201)
+    call(path, token=requester, data=decision, expected=201)
     ticket = wait_ticket(ticket_id, lambda t: t["status"] == "CLOSED")
     assert len(ticket["attempts"]) == 2
     print(json.dumps({"status": "passed", "ticket_id": ticket_id,

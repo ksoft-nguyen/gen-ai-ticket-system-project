@@ -1694,7 +1694,7 @@
       "role",
       "text",
       true,
-      null
+      "'USER'::text"
     ],
     [
       "business",
@@ -2030,7 +2030,7 @@
       "expected_role",
       "text",
       true,
-      "'TECH_LEAD'::text"
+      "'USER'::text"
     ],
     [
       "business",
@@ -4774,7 +4774,7 @@
       "business",
       "memberships",
       "membership_role",
-      "CHECK ((role = ANY (ARRAY['REQUESTER'::text, 'REVIEWER'::text, 'SUPPORT_ENGINEER'::text, 'TECH_LEAD'::text, 'ADMIN'::text])))"
+      "CHECK ((role = 'USER'::text))"
     ],
     [
       "business",

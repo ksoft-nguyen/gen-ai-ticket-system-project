@@ -126,3 +126,9 @@ Legacy JSON versions remain readable and unchanged until a draft is explicitly
 saved as BPMN. Full BPMN models can be authored as drafts; publication, approval
 and runtime start enforce `devflow-reviewed-v1` compatibility. See the
 [BPMN integration guide](../devflow-infrastructure/docs/bpmn-template-designer.md).
+
+### User permissions and local login
+
+All active project members use the `USER` role. A user can request, edit action plans, review/approve their own output, publish templates and sources through review, and manage project resources. Tenant/project membership, explicit source user visibility, private Copilot ownership, checklists, immutable targets and optimistic versions remain enforced. Historical approver role/user/team fields are informational under this policy.
+
+In non-production `AUTH_MODE=synthetic`, `GET /api/v1/auth/demo-accounts` lists configured active project members and `POST /api/v1/auth/demo-session` accepts `{ "accountId": "demo-requester" }` for quick login. Both return `Cache-Control: no-store`; account lists contain no credentials. Both endpoints are disabled for OIDC/production. Legacy `DEV_*_TOKEN` names remain account identifiers and grant the same User permissions. Apply Data Platform migration `0023_unified_user_role.sql` before running the updated stack.

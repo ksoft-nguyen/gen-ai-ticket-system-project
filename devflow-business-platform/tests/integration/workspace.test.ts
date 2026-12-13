@@ -138,7 +138,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
     );
     expect(patched.version).toBe(2);
   });
-  it("runs a pinned workflow with independent decisions, rework and immutable history", async () => {
+  it("runs a pinned workflow with explicit user decisions, rework and immutable history", async () => {
     const t = await call(
       "createTicket",
       { projectId: project },
@@ -154,9 +154,10 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
     const i = await call("start", { ticketId: t.id }, {}, actors.requester);
     await service!.processPending(tenant, project, "synthetic");
     let r = await pending(i.id);
-    await expect(decide(r, "APPROVE", actors.requester)).rejects.toMatchObject({
-      status: 403,
-    });
+    expect(
+      (await call("review", { reviewId: r.id }, {}, actors.requester))
+        .capabilities,
+    ).toMatchObject({ canReview: true });
     const initial = await store!.find("artifacts", {
       attempt_id: r.attempt_id,
     });
@@ -164,7 +165,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
     await decide(
       r,
       "REQUEST_REWORK",
-      actors.reviewer,
+      actors.requester,
       "Verify endpoint ownership and cite evidence",
     );
     await service!.processPending(tenant, project, "synthetic");
@@ -172,7 +173,10 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
     expect(
       await store!.find("artifacts", { attempt_id: initial[0]!.attempt_id }),
     ).toEqual(initial);
-    const race = await Promise.allSettled([decide(r), decide(r)]);
+    const race = await Promise.allSettled([
+      decide(r, "APPROVE", actors.requester),
+      decide(r, "APPROVE", actors.requester),
+    ]);
     expect(race.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     for (let n = 0; n < 8; n++) {
       await service!.processPending(tenant, project, "synthetic");
@@ -353,7 +357,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
       ),
     ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
   }, 30000);
-  it("clones drafts, validates graph semantics and prevents author publication", async () => {
+  it("clones drafts, validates graph semantics and allows author-reviewed publication", async () => {
     const template = (
       await store!.find("template_versions", {
         project_id: project,
@@ -375,10 +379,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
       { version: "test-" + randomUUID() },
     );
     const review = await call("reviewTemplate", { versionId: clone.id });
-    await expect(decide(review, "APPROVE", actors.admin)).rejects.toMatchObject(
-      { code: "SELF_APPROVAL" },
-    );
-    await decide(review);
+    await decide(review, "APPROVE", actors.admin);
     expect(
       (await store!.find("template_versions", { id: clone.id }))[0]!.status,
     ).toBe("PUBLISHED");
@@ -389,7 +390,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
       userId: "demo-requester",
       tenantId: tenant,
       projectIds: [project],
-      role: "REQUESTER" as const,
+      role: "USER" as const,
     };
     const ticket = await legacy.create(
       actor,

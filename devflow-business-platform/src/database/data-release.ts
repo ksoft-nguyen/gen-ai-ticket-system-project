@@ -11,11 +11,11 @@ export async function verifyDataRelease(db: DataSource): Promise<void> {
 }
 export async function verifyWorkspaceCapability(db: DataSource): Promise<void> {
   const rows = await db.query<Array<{ name: string }>>(
-    "SELECT name FROM db_migration.schema_capabilities WHERE name = $1",
-    ["v12-workspace"],
+    "SELECT name FROM db_migration.schema_capabilities WHERE name = ANY($1)",
+    [["v12-workspace", "unified-user-role-v1"]],
   );
-  if (!rows.length)
+  if (rows.length !== 2)
     throw Error(
-      "Install the pinned v12 workspace migrations before starting the v12 API or worker",
+      "Install the workspace and unified User role migrations before starting the API or worker",
     );
 }

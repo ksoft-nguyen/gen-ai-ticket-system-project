@@ -118,7 +118,7 @@ export const sessionSchema = z.object({
   userId: z.string(),
   tenantId: z.string(),
   projectIds: z.array(z.string()),
-  role: z.enum(["REQUESTER", "REVIEWER"]),
+  role: z.literal("USER"),
 });
 
 export const ticketSummarySchema = ticketSchema

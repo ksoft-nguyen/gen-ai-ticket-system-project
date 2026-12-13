@@ -11,6 +11,18 @@ from psycopg.types.json import Jsonb
 
 with psycopg.connect(os.environ["DATA_DATABASE_URL"]) as connection:
     apply_workspace(connection, "ci")
+    assert connection.execute("SELECT DISTINCT role FROM business.memberships").fetchall() == [
+        ("USER",)
+    ]
+    try:
+        with connection.transaction():
+            connection.execute(
+                "UPDATE business.memberships SET role='ADMIN' WHERE \"userId\"='demo-requester'"
+            )
+    except psycopg.errors.CheckViolation:
+        pass
+    else:
+        raise AssertionError("Legacy membership role was accepted")
     # Reconstruct one untouched v1 intake and an immutable summary publication.
     connection.execute(
         "UPDATE business.tickets SET component=NULL,affected_users=NULL,first_observed_at=NULL,version=1 WHERE id='v12:REQ-1042'"

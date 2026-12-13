@@ -4,7 +4,7 @@ import { BPMN_EXECUTION_PROFILE } from "../contracts/bpmn.js";
 import { workspaceStepResultSchema } from "../contracts/workspace.js";
 import { createHash, randomUUID } from "node:crypto";
 import { artifactHash } from "../workflow/workflow.service.js";
-import { DomainError } from "../common.js";
+import { DomainError, visibleToUser } from "../common.js";
 import {
   object,
   rows,
@@ -48,7 +48,6 @@ function reviewSummary(review: Row): Row {
   return summary;
 }
 const uid = () => randomUUID();
-const roles = ["TECH_LEAD", "ADMIN"];
 const writeOps = new Set([
   "reviseAttemptPlan",
   "createTicket",
@@ -219,39 +218,35 @@ export class WorkspaceService {
       })
     )[0];
     if (!member) fail("NOT_FOUND", "Resource unavailable", 404);
-    const role = member.role === "REVIEWER" ? "TECH_LEAD" : text(member.role);
-    return { project, role };
-  }
-  private permit(role: string, allowed: string[]) {
-    if (!allowed.includes(role))
-      fail("FORBIDDEN", "Operation is outside configured authority", 403);
+    return { project, role: "USER" };
   }
   private async visibleTicket(
     db: WorkspaceStore,
     actor: WorkspaceActor,
     t: Row,
-    role: string,
   ): Promise<boolean> {
     if (t.tenant_id !== actor.tenantId) return false;
-    if (roles.includes(role)) return true;
-    if (t.requester_id === actor.userId) return true;
-    if (role === "SUPPORT_ENGINEER" && t.assignee_team_id)
-      return !!(
-        await db.find("team_members", {
-          team_id: t.assignee_team_id,
+    const project = (
+      await db.find("projects", { id: t.project_id, tenant_id: actor.tenantId })
+    )[0];
+    return (
+      !!project &&
+      !!(
+        await db.find("memberships", {
+          project_id: t.project_id,
           user_id: actor.userId,
+          status: "ACTIVE",
         })
-      )[0];
-    return false;
+      )[0]
+    );
   }
   private async ticket(
     db: WorkspaceStore,
     actor: WorkspaceActor,
     id: string,
-    role: string,
   ): Promise<Row> {
     const t = await this.one(db, "tickets", { id });
-    if (!(await this.visibleTicket(db, actor, t, role)))
+    if (!(await this.visibleTicket(db, actor, t)))
       fail("NOT_FOUND", "Ticket unavailable", 404);
     return t;
   }
@@ -334,7 +329,7 @@ export class WorkspaceService {
         if (p.tenant_id === actor.tenantId)
           projects.push({
             ...p,
-            role: m.role === "REVIEWER" ? "TECH_LEAD" : m.role,
+            role: "USER",
           });
       }
       if (op === "me")
@@ -355,8 +350,7 @@ export class WorkspaceService {
           ...vs.filter(
             (v) =>
               v.status === "PUBLISHED" ||
-              (query.includeDrafts === "true" &&
-                roles.includes(text(p.role))) ||
+              query.includeDrafts === "true" ||
               v.owner_id === actor.userId,
           ),
         );
@@ -572,7 +566,6 @@ export class WorkspaceService {
     snapshot: Row,
     requester: string,
   ): Promise<Row> {
-    this.permit(c.role, ["SUPPORT_ENGINEER", ...roles]);
     const prior = await c.db.find("reviews", {
       [target]: row.id,
       status: "PENDING",
@@ -585,12 +578,13 @@ export class WorkspaceService {
       target_snapshot: snapshot,
       checklist_version_id: "quality-v2",
       requester_id: requester,
+      expected_role: "USER",
     });
     await this.audit(c, "Review requested", target, row.id);
     return r;
   }
   private async execute(op: string, c: Context): Promise<unknown> {
-    const { db, actor, projectId, role, params: p, b, query: q } = c;
+    const { db, actor, projectId, params: p, b, query: q } = c;
     const resource = async (table: string, id: unknown) => {
       const row = await this.one(db, table, { id });
       if (row.project_id !== undefined && row.project_id !== projectId)
@@ -598,7 +592,7 @@ export class WorkspaceService {
       return row;
     };
     const ticket = async () => {
-      const t = await this.ticket(db, actor, text(p.ticketId), role);
+      const t = await this.ticket(db, actor, text(p.ticketId));
       if (t.project_id !== projectId)
         fail("NOT_FOUND", "Ticket unavailable in selected project", 404);
       return t;
@@ -620,18 +614,15 @@ export class WorkspaceService {
           evidence: await db.find("evidence", { ticket_id: t.id }),
           activity: await db.find("activity", { ticket_id: t.id }),
           links: await db.find("links", { ticket_id: t.id }),
-          jira_connectors: ["SUPPORT_ENGINEER", ...roles].includes(role)
-            ? (await scoped("connectors"))
-                .filter((connector) => connector.provider === "JIRA")
-                .map((connector) => ({
-                  id: connector.id,
-                  name:
-                    "Jira / " + text(object(connector.config).jiraProjectKey),
-                  mode: connector.mode,
-                }))
-            : [],
+          jira_connectors: (await scoped("connectors"))
+            .filter((connector) => connector.provider === "JIRA")
+            .map((connector) => ({
+              id: connector.id,
+              name: "Jira / " + text(object(connector.config).jiraProjectKey),
+              mode: connector.mode,
+            })),
           workflow: i ? await this.instanceView(c, i) : null,
-          capabilities: this.capabilities(role, t, actor),
+          capabilities: this.capabilities(),
         };
       }
       case "teams":
@@ -647,17 +638,15 @@ export class WorkspaceService {
       case "tickets": {
         const visible: Row[] = [];
         for (const t of await scoped("tickets"))
-          if (await this.visibleTicket(db, actor, t, role)) visible.push(t);
+          if (await this.visibleTicket(db, actor, t)) visible.push(t);
         return this.page(visible, q);
       }
       case "dashboard": {
         const ts: Row[] = [];
         for (const t of await scoped("tickets"))
-          if (await this.visibleTicket(db, actor, t, role)) ts.push(t);
+          if (await this.visibleTicket(db, actor, t)) ts.push(t);
         const reviews = (await scoped("reviews")).filter(
-          (r) =>
-            r.status === "PENDING" &&
-            (roles.includes(role) || r.requester_id === actor.userId),
+          (r) => r.status === "PENDING",
         );
         return {
           totalTickets: ts.length,
@@ -696,13 +685,12 @@ export class WorkspaceService {
         });
         await this.activity(c, t.id, "Ticket created");
         await this.audit(c, "Ticket created", "ticket", t.id);
-        return { ...t, capabilities: this.capabilities(role, t, actor) };
+        return { ...t, capabilities: this.capabilities() };
       }
       case "patchTicket": {
         const t = await ticket();
         this.precondition(c, t);
         if (b.assignee_team_id) {
-          this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
           await resource("teams", b.assignee_team_id);
         }
         if (
@@ -765,21 +753,14 @@ export class WorkspaceService {
       case "evidenceUploadIntent": {
         const t = await ticket();
         const ev = await resource("evidence", p.evidenceId);
-        if (
-          ev.ticket_id !== t.id ||
-          !ev.storage_key ||
-          (ev.uploaded_by !== actor.userId && role !== "ADMIN")
-        )
+        if (ev.ticket_id !== t.id || !ev.storage_key)
           fail("NOT_FOUND", "Upload unavailable", 404);
         return ev;
       }
       case "completeEvidence": {
         const t = await ticket();
         const ev = await resource("evidence", p.evidenceId);
-        if (
-          ev.ticket_id !== t.id ||
-          (ev.uploaded_by !== actor.userId && role !== "ADMIN")
-        )
+        if (ev.ticket_id !== t.id)
           fail("NOT_FOUND", "Evidence unavailable", 404);
         const inspection = object(c.headers.inspection);
         if (
@@ -814,7 +795,7 @@ export class WorkspaceService {
       }
       case "linkTicket": {
         const t = await ticket(),
-          other = await this.ticket(db, actor, text(b.related_ticket_id), role);
+          other = await this.ticket(db, actor, text(b.related_ticket_id));
         if (other.project_id !== projectId || other.id === t.id)
           fail(
             "INVALID_LINK",
@@ -838,7 +819,6 @@ export class WorkspaceService {
       }
       case "start": {
         const t = await ticket();
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles, "REQUESTER"]);
         if ((await db.find("instances", { ticket_id: t.id })).length)
           fail("WORKFLOW_EXISTS", "A workflow already exists for this ticket");
         const binding = await this.one(db, "bindings", {
@@ -897,7 +877,7 @@ export class WorkspaceService {
         const visible: Row[] = [];
         for (const i of await scoped("instances")) {
           const t = await this.one(db, "tickets", { id: i.ticket_id });
-          if (await this.visibleTicket(db, actor, t, role)) visible.push(i);
+          if (await this.visibleTicket(db, actor, t)) visible.push(i);
         }
         return this.page(visible, q);
       }
@@ -905,7 +885,7 @@ export class WorkspaceService {
         return this.instanceView(c, await resource("instances", p.instanceId));
       case "history": {
         const i = await resource("instances", p.instanceId);
-        await this.ticket(db, actor, text(i.ticket_id), role);
+        await this.ticket(db, actor, text(i.ticket_id));
         return this.page(
           await db.find("activity", { ticket_id: i.ticket_id }),
           q,
@@ -914,7 +894,7 @@ export class WorkspaceService {
       case "attempts": {
         const step = await resource("steps", p.stepId),
           i = await resource("instances", step.instance_id);
-        await this.ticket(db, actor, text(i.ticket_id), role);
+        await this.ticket(db, actor, text(i.ticket_id));
         return this.page(
           await Promise.all(
             (await db.find("attempts", { step_id: step.id })).map(async (a) =>
@@ -941,7 +921,7 @@ export class WorkspaceService {
       case "artifact": {
         const a = await resource("attempts", p.attemptId),
           i = await resource("instances", a.workflow_id);
-        await this.ticket(db, actor, text(i.ticket_id), role);
+        await this.ticket(db, actor, text(i.ticket_id));
         const visible = await this.attemptEvidenceVisible(c, a);
         if (!visible && op === "artifact")
           fail(
@@ -977,15 +957,11 @@ export class WorkspaceService {
         };
       }
       case "reviews": {
-        let rr = await scoped("reviews");
-        if (!roles.includes(role))
-          rr = rr.filter((r) => r.requester_id === actor.userId);
+        const rr = await scoped("reviews");
         return this.page(rr.map(reviewSummary), q);
       }
       case "review": {
         const r = await resource("reviews", p.reviewId);
-        if (!roles.includes(role) && r.requester_id !== actor.userId)
-          fail("NOT_FOUND", "Review unavailable", 404);
         return {
           ...r,
           ...(r.attempt_id &&
@@ -1011,21 +987,17 @@ export class WorkspaceService {
                 c,
                 await resource("attempts", r.attempt_id),
               )),
-            canReview:
-              roles.includes(role) &&
-              r.requester_id !== actor.userId &&
-              r.status === "PENDING",
+            canReview: r.status === "PENDING",
           },
         };
       }
       case "decision":
         return this.decide(c, await resource("reviews", p.reviewId));
       case "retry": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const a = await resource("attempts", p.attemptId),
           i = await resource("instances", a.workflow_id),
           step = await resource("steps", a.step_id),
-          t = await this.ticket(db, actor, text(i.ticket_id), role);
+          t = await this.ticket(db, actor, text(i.ticket_id));
         if (
           a.state !== "FAILED" ||
           step.current_attempt_id !== a.id ||
@@ -1035,7 +1007,6 @@ export class WorkspaceService {
         return this.queueAttempt(c, i, step, t, text(b.reason));
       }
       case "createTemplate": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const template = await db.insert("templates", {
           ...this.base(c),
           name: b.name,
@@ -1076,14 +1047,7 @@ export class WorkspaceService {
       }
       case "templateVersions":
         return this.page(
-          (
-            await db.find("template_versions", { template_id: p.templateId })
-          ).filter(
-            (v) =>
-              v.status === "PUBLISHED" ||
-              roles.includes(role) ||
-              v.owner_id === actor.userId,
-          ),
+          await db.find("template_versions", { template_id: p.templateId }),
           q,
         );
       case "templateVersion":
@@ -1091,12 +1055,6 @@ export class WorkspaceService {
       case "validateBpmn":
       case "exportTemplate": {
         const v = await resource("template_versions", p.versionId);
-        if (
-          v.status !== "PUBLISHED" &&
-          !roles.includes(role) &&
-          v.owner_id !== actor.userId
-        )
-          fail("NOT_FOUND", "Draft unavailable", 404);
         if (op === "validateBpmn") {
           return definitionReport({ bpmnXml: text(b.xml) }, false);
         }
@@ -1109,9 +1067,7 @@ export class WorkspaceService {
             profile: BPMN_EXECUTION_PROFILE,
             status: v.status,
             capabilities: {
-              canEditDraft:
-                v.status === "DRAFT" &&
-                (roles.includes(role) || v.owner_id === actor.userId),
+              canEditDraft: v.status === "DRAFT",
             },
           };
         return {
@@ -1119,21 +1075,12 @@ export class WorkspaceService {
           nodes: await db.find("nodes", { template_version_id: v.id }),
           edges: await db.find("edges", { template_version_id: v.id }),
           capabilities: {
-            canEditDraft:
-              v.status === "DRAFT" &&
-              (roles.includes(role) || v.owner_id === actor.userId),
+            canEditDraft: v.status === "DRAFT",
           },
         };
       }
       case "cloneTemplate": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const source = await resource("template_versions", p.versionId);
-        if (
-          source.status !== "PUBLISHED" &&
-          !roles.includes(role) &&
-          source.owner_id !== actor.userId
-        )
-          fail("NOT_FOUND", "Draft unavailable", 404);
         const v = await db.insert("template_versions", {
           id: uid(),
           tenant_id: actor.tenantId,
@@ -1155,14 +1102,7 @@ export class WorkspaceService {
       }
       case "saveDefinition":
       case "saveBpmn": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const v = await resource("template_versions", p.versionId);
-        if (v.owner_id !== actor.userId && !roles.includes(role))
-          fail(
-            "FORBIDDEN",
-            "Only the author or configured editor can edit",
-            403,
-          );
         this.precondition(c, { version: v.revision });
         if (v.status !== "DRAFT")
           fail(
@@ -1208,22 +1148,10 @@ export class WorkspaceService {
       }
       case "validateTemplate": {
         const v = await resource("template_versions", p.versionId);
-        if (
-          v.status !== "PUBLISHED" &&
-          !roles.includes(role) &&
-          v.owner_id !== actor.userId
-        )
-          fail("NOT_FOUND", "Draft unavailable", 404);
         return definitionReport(object(v.definition));
       }
       case "reviewTemplate": {
         const v = await resource("template_versions", p.versionId);
-        if (
-          v.status !== "PUBLISHED" &&
-          !roles.includes(role) &&
-          v.owner_id !== actor.userId
-        )
-          fail("NOT_FOUND", "Draft unavailable", 404);
         if (v.status !== "DRAFT")
           fail("INVALID_TEMPLATE_STATE", "Only a draft may be submitted");
         const errors = (await definitionReport(object(v.definition))).errors;
@@ -1245,7 +1173,6 @@ export class WorkspaceService {
       case "bindings":
         return this.page(await scoped("bindings"), q);
       case "createBinding": {
-        this.permit(role, ["ADMIN"]);
         const v = await resource("template_versions", b.template_version_id);
         if (v.status !== "PUBLISHED")
           fail("UNPUBLISHED", "Binding requires a published version");
@@ -1308,7 +1235,6 @@ export class WorkspaceService {
       case "sources":
         return this.page(await scoped("sources"), q);
       case "createSource": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         if (b.connector_id) await resource("connectors", b.connector_id);
         const source = await db.insert("sources", {
           ...this.base(c),
@@ -1329,7 +1255,6 @@ export class WorkspaceService {
         };
       }
       case "sourceVersion": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const source = await resource("sources", p.sourceId);
         const v = await db.insert("source_versions", {
           ...this.base(c),
@@ -1345,7 +1270,6 @@ export class WorkspaceService {
         return v;
       }
       case "ingest": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const v = await resource("source_versions", p.versionId);
         if (v.status !== "DRAFT" || !v.processing_authorized)
           fail("INVALID_SOURCE", "Authorized draft required");
@@ -1367,8 +1291,6 @@ export class WorkspaceService {
       }
       case "job": {
         const job = await resource("jobs", p.jobId);
-        if (job.requested_by !== actor.userId && !roles.includes(role))
-          fail("NOT_FOUND", "Job unavailable", 404);
         if (
           job.expires_at &&
           new Date(text(job.expires_at)).getTime() < Date.now()
@@ -1401,7 +1323,6 @@ export class WorkspaceService {
         );
       }
       case "revokeSource": {
-        this.permit(role, roles);
         const v = await resource("source_versions", p.versionId);
         await db.update("source_versions", { id: v.id }, { status: "REVOKED" });
         const docs = await db.find("document_versions", {
@@ -1436,10 +1357,8 @@ export class WorkspaceService {
         return { status: "REVOKED" };
       }
       case "drafts":
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         return this.page(await scoped("drafts"), q);
       case "createDraft": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const t = await ticket(),
           connector = await resource("connectors", b.connector_id);
         if (connector.provider !== "JIRA")
@@ -1470,9 +1389,8 @@ export class WorkspaceService {
         return { ...d, current_revision: rev };
       }
       case "draft": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const d = await resource("drafts", p.draftId);
-        await this.ticket(db, actor, text(d.ticket_id), role);
+        await this.ticket(db, actor, text(d.ticket_id));
         const revisions = await db.find("revisions", { draft_id: d.id });
         return {
           ...d,
@@ -1494,7 +1412,6 @@ export class WorkspaceService {
         };
       }
       case "reviseDraft": {
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         const d = await resource("drafts", p.draftId);
         this.precondition(c, d);
         if (["EXECUTING", "EXECUTED"].includes(text(d.status)))
@@ -1538,23 +1455,18 @@ export class WorkspaceService {
         return r;
       }
       case "action":
-        this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
         return resource("actions", p.actionId);
       case "reconcile":
-        this.permit(role, ["ADMIN"]);
         return fail(
           "PROVIDER_NOT_CONFIGURED",
           "Remote reconciliation requires a configured live Jira adapter; execution remains gated",
           503,
         );
       case "audit":
-        this.permit(role, roles);
         return this.page(await scoped("audit"), q);
       case "auditExport":
-        this.permit(role, roles);
         return this.job(c, "AUDIT_EXPORT", {});
       case "memberships":
-        this.permit(role, roles);
         return this.page(
           (await db.find("memberships", { project_id: projectId })).map(
             (m) => ({ ...m, id: m.user_id }),
@@ -1562,16 +1474,12 @@ export class WorkspaceService {
           q,
         );
       case "membership": {
-        this.permit(role, ["ADMIN"]);
         const user = await this.one(db, "users", {
           id: p.userId,
           tenant_id: actor.tenantId,
         });
-        if (user.id === actor.userId && b.role !== "ADMIN")
-          fail(
-            "SELF_DEMOTION",
-            "Another administrator must change your authority",
-          );
+        if (user.id === actor.userId && b.status !== "ACTIVE")
+          fail("SELF_DISABLE", "Keep your own project membership active");
         const m = (
           await db.find("memberships", {
             project_id: projectId,
@@ -1598,7 +1506,6 @@ export class WorkspaceService {
         return { ...b, user_id: p.userId, project_id: projectId };
       }
       case "createTeam": {
-        this.permit(role, ["ADMIN"]);
         const team = await db.insert("teams", {
           ...this.base(c),
           name: b.name,
@@ -1608,7 +1515,6 @@ export class WorkspaceService {
       }
       case "teamMember":
       case "removeTeamMember": {
-        this.permit(role, ["ADMIN"]);
         await resource("teams", p.teamId);
         await this.one(db, "memberships", {
           project_id: projectId,
@@ -1639,7 +1545,6 @@ export class WorkspaceService {
         return { ok: true };
       }
       case "project": {
-        this.permit(role, ["ADMIN"]);
         this.precondition(c, c.project);
         const changed = (
           await db.update(
@@ -1652,7 +1557,6 @@ export class WorkspaceService {
         return changed;
       }
       case "connectors":
-        this.permit(role, ["ADMIN"]);
         return this.page(
           (await scoped("connectors")).map(({ secret_reference, ...rest }) => ({
             ...rest,
@@ -1661,7 +1565,6 @@ export class WorkspaceService {
           q,
         );
       case "createConnector": {
-        this.permit(role, ["ADMIN"]);
         const connector = await db.insert("connectors", {
           ...this.base(c),
           ...b,
@@ -1673,7 +1576,6 @@ export class WorkspaceService {
         return { ...result, credentialConfigured: !!secret_reference };
       }
       case "testConnector": {
-        this.permit(role, ["ADMIN"]);
         await resource("connectors", p.connectorId);
         return {
           connected: false,
@@ -1685,12 +1587,12 @@ export class WorkspaceService {
         return fail("UNIMPLEMENTED_OPERATION", "Unknown operation", 404);
     }
   }
-  private capabilities(role: string, t: Row, actor: WorkspaceActor): Row {
+  private capabilities(): Row {
     return {
-      canReview: roles.includes(role) && t.requester_id !== actor.userId,
+      canReview: true,
       canStartWorkflow: true,
-      canEditDraft: roles.includes(role) || t.requester_id === actor.userId,
-      canAuthorizeExternalAction: roles.includes(role),
+      canEditDraft: true,
+      canAuthorizeExternalAction: true,
     };
   }
   private async graphRows(c: Context, v: Row, definition: Row): Promise<void> {
@@ -1733,10 +1635,7 @@ export class WorkspaceService {
       })
     ).filter((ch) => {
       const v = object(ch.visibility_scope);
-      return (
-        (!Array.isArray(v.user_ids) || v.user_ids.includes(c.actor.userId)) &&
-        (!Array.isArray(v.roles) || v.roles.includes(c.role))
-      );
+      return visibleToUser(v, c.actor.userId);
     });
     if (
       refs.some(
@@ -1758,16 +1657,13 @@ export class WorkspaceService {
           project_id: c.projectId,
         })
       )[0];
-      if (
-        !related ||
-        !(await this.visibleTicket(c.db, c.actor, related, c.role))
-      )
+      if (!related || !(await this.visibleTicket(c.db, c.actor, related)))
         return false;
     }
     return true;
   }
   private async instanceView(c: Context, i: Row): Promise<Row> {
-    const t = await this.ticket(c.db, c.actor, text(i.ticket_id), c.role);
+    const t = await this.ticket(c.db, c.actor, text(i.ticket_id));
     const steps = await c.db.find("steps", { instance_id: i.id });
     const populated: Row[] = [];
     for (const step of steps)
@@ -1802,7 +1698,7 @@ export class WorkspaceService {
       steps: populated.sort(
         (a, b) => Number(a.sequence_index) - Number(b.sequence_index),
       ),
-      capabilities: this.capabilities(c.role, t, c.actor),
+      capabilities: this.capabilities(),
     };
   }
   private async queueAttempt(
@@ -1950,12 +1846,7 @@ export class WorkspaceService {
     const ranked = chunks
       .filter((ch) => {
         const visibility = object(ch.visibility_scope);
-        return (
-          (!Array.isArray(visibility.user_ids) ||
-            visibility.user_ids.includes(c.actor.userId)) &&
-          (!Array.isArray(visibility.roles) ||
-            visibility.roles.includes(c.role))
-        );
+        return visibleToUser(visibility, c.actor.userId);
       })
       .map((ch) => ({
         ch,
@@ -2078,13 +1969,13 @@ export class WorkspaceService {
     });
   }
   private async actionPlan(c: Context): Promise<Row> {
-    const { db, actor, role, projectId, params, b } = c;
+    const { db, actor, projectId, params, b } = c;
     const attempt = await this.one(db, "attempts", { id: params.attemptId });
     const instance = await this.one(db, "instances", {
       id: attempt.workflow_id,
       project_id: projectId,
     });
-    await this.ticket(db, actor, text(instance.ticket_id), role);
+    await this.ticket(db, actor, text(instance.ticket_id));
     if (!(await this.attemptEvidenceVisible(c, attempt)))
       fail("SOURCE_UNAVAILABLE", "Plan evidence is no longer authorized", 404);
     const step = await this.one(db, "steps", { id: attempt.step_id });
@@ -2099,24 +1990,16 @@ export class WorkspaceService {
     const reviews = await db.find("reviews", { attempt_id: attempt.id });
     const pending = reviews.find((review) => review.status === "PENDING");
     const editable =
-      ["SUPPORT_ENGINEER", ...roles].includes(role) &&
       attempt.state === "WAITING_REVIEW" &&
       step.current_attempt_id === attempt.id &&
       instance.current_step_id === step.id &&
       instance.status === "WAITING_REVIEW" &&
       !!pending;
     if (c.params.editPlan === true) {
-      this.permit(role, ["SUPPORT_ENGINEER", ...roles]);
       if (!editable)
         fail(
           "PLAN_LOCKED",
           "Only the current plan awaiting review can be edited",
-        );
-      if (pending!.expected_user_id === actor.userId)
-        fail(
-          "PLAN_REVIEWER_CONFLICT",
-          "Ask another engineer to author changes for your assigned review",
-          409,
         );
       const version = Number(current?.revision ?? 0);
       this.precondition(c, { version });
@@ -2184,9 +2067,9 @@ export class WorkspaceService {
         },
         checklist_version_id: pending!.checklist_version_id,
         status: "PENDING",
-        expected_role: pending!.expected_role,
-        expected_user_id: pending!.expected_user_id ?? null,
-        expected_team_id: pending!.expected_team_id ?? null,
+        expected_role: "USER",
+        expected_user_id: null,
+        expected_team_id: null,
         requester_id: actor.userId,
         expires_at: pending!.expires_at ?? null,
       });
@@ -2235,23 +2118,7 @@ export class WorkspaceService {
   }
   private async decide(c: Context, r: Row): Promise<Row> {
     const { db, b, actor } = c;
-    this.permit(c.role, roles);
-    if (r.requester_id === actor.userId)
-      fail("SELF_APPROVAL", "An independent approver is required", 403);
-    if (r.expected_user_id && r.expected_user_id !== actor.userId)
-      fail("WRONG_APPROVER", "A different reviewer is assigned", 403);
-    if (
-      r.expected_team_id &&
-      !(
-        await db.find("team_members", {
-          team_id: r.expected_team_id,
-          user_id: actor.userId,
-        })
-      )[0]
-    )
-      fail("WRONG_APPROVER", "Reviewer team membership required", 403);
-    if (r.expected_role === "ADMIN" && c.role !== "ADMIN")
-      fail("WRONG_APPROVER", "Administrator review is required", 403);
+
     if (
       r.status !== "PENDING" ||
       Number(r.version) !== b.expected_request_version ||
@@ -2657,7 +2524,7 @@ export class WorkspaceService {
     if (user.status !== "ACTIVE")
       fail("SCOPE_DENIED", "Inactive requester", 403);
     const { role, project } = await this.scope(this.store, actor, projectId);
-    await this.ticket(this.store, actor, text(t.id), role);
+    await this.ticket(this.store, actor, text(t.id));
     const step = await this.one(this.store, "steps", { id: a.step_id });
     const input = object(a.input_snapshot),
       ticket = object(input.ticket);
@@ -2763,7 +2630,7 @@ export class WorkspaceService {
     })) {
       if (
         candidate.id === t.id ||
-        !(await this.visibleTicket(this.store, actor, candidate, role))
+        !(await this.visibleTicket(this.store, actor, candidate))
       )
         continue;
       const score = [...words].filter((word) =>
@@ -2922,7 +2789,7 @@ export class WorkspaceService {
           actor,
           projectId,
           project: {},
-          role: "TECH_LEAD",
+          role: "USER",
           params: {},
           b: {},
           query: {},
@@ -3040,7 +2907,7 @@ export class WorkspaceService {
         actor: { userId: "v12-worker", tenantId },
         projectId,
         project: await this.one(db, "projects", { id: projectId }),
-        role: "TECH_LEAD",
+        role: "USER",
         params: {},
         b: {},
         query: {},
@@ -3275,7 +3142,7 @@ export class WorkspaceService {
             actor: { userId: "v12-worker", tenantId },
             projectId,
             project: {},
-            role: "TECH_LEAD",
+            role: "USER",
             params: {},
             b: {},
             query: {},
@@ -3314,7 +3181,7 @@ export class WorkspaceService {
           actor: { userId: "v12-worker", tenantId },
           projectId,
           project: {},
-          role: "TECH_LEAD",
+          role: "USER",
           params: {},
           b: {},
           query: {},
@@ -3459,7 +3326,6 @@ export class WorkspaceService {
         )[0];
         if (
           !member ||
-          !["REVIEWER", ...roles].includes(text(member.role)) ||
           draft.current_revision_id !== rev.id ||
           review.target_hash !== digest(rev.exact_payload) ||
           review.status !== "APPROVED"
@@ -3500,7 +3366,7 @@ export class WorkspaceService {
           actor: { userId: "v12-worker", tenantId },
           projectId,
           project: {},
-          role: "TECH_LEAD",
+          role: "USER",
           params: {},
           b: {},
           query: {},

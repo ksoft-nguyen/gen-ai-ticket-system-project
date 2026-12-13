@@ -2165,8 +2165,9 @@
         "type": "object",
         "properties": {
           "role": {
+            "default": "USER",
             "type": "string",
-            "enum": ["REQUESTER", "SUPPORT_ENGINEER", "TECH_LEAD", "ADMIN"]
+            "const": "USER"
           },
           "status": {
             "type": "string",

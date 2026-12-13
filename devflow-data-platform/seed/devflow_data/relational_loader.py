@@ -106,6 +106,10 @@ def operate(command: str, target: str, name: str) -> dict[str, Any]:
         for table, keys, record in reversed(records) if command == "reset" else records:
             record_key = canonical([record[key] for key in keys])
             fingerprint = digest(canonical(record).encode())
+            # Released fixture bytes and ledger hashes stay immutable. Translate
+            # their historical role into the current persistence model.
+            if table == "business.memberships":
+                record = {**record, "role": "USER"}
             where = sql.SQL(" AND ").join(
                 sql.SQL("{}=%s").format(sql.Identifier(key)) for key in keys
             )

@@ -64,16 +64,16 @@ and source revision. Neo4j execution, vendor checkpoints and cloud promotion rem
 Changesets `0012`â€“`0019` implement the target model in
 `../plans/DevFlow_AI_v12_ERD_Data_Model_API_Plan.md`: rich ticket intake/evidence,
 project teams, versioned definitions and bindings, runtime steps/attempts/artifacts,
-typed independent review, governed source/document versions, Jira payload revisions,
+typed human review, governed source/document versions, Jira payload revisions,
 action/job ledgers and append-only audit. Existing text IDs, legacy payloads and
 artifact hashes are retained. Prior SQL changesets are unchanged; the released root
 changelog prefix is checked separately so new includes can be appended safely.
 
 The baseline `data-v0.1.0` compatibility marker is retained for the sibling AI service.
 The new API and worker additionally require `db_migration.schema_capabilities` to
-contain `v12-workspace`. Promote the baseline release only as a coordinated deployment
+contain `v12-workspace` and `unified-user-role-v1`. Promote the baseline release only as a coordinated deployment
 across all consumers. `schemas/relational/current-inventory.json` is generated from
-an actually migrated PostgreSQL database; Prisma mappings are derived from it.
+an actually migrated PostgreSQL database; TypeORM mappings are checked against it.
 
 After migrating, import the explicit, checksum-pinned wireframe dataset with the
 restricted seed principal:
@@ -102,3 +102,5 @@ The frontend uses these project IDs through the Business API. Configure the APIâ
 ## AI MVP v12
 
 See [AI MVP canonical data and contracts](docs/ai-mvp.md) for migration 0020, the expanded synthetic corpus, the frozen evaluation split and pending database verification.
+
+Migration `0023_unified_user_role.sql` converts active and disabled memberships to the single `USER` role and changes the review default for new requests. Existing identities, approvals, source versions and audit records are retained. Historical fixture role names are translated by the seed loader without modifying released dataset bytes or ledger fingerprints.

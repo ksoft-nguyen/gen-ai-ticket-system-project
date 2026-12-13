@@ -429,7 +429,7 @@ export const workspaceRoutes: WorkspaceRoute[] = [
     "projects/:projectId/memberships/:userId",
     z
       .object({
-        role: z.enum(["REQUESTER", "SUPPORT_ENGINEER", "TECH_LEAD", "ADMIN"]),
+        role: z.literal("USER").default("USER"),
         status: z.enum(["ACTIVE", "DISABLED"]),
       })
       .strict(),

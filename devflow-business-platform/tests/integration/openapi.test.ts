@@ -50,6 +50,8 @@ beforeAll(async () => {
       {
         provide: CONFIG,
         useValue: {
+          AUTH_MODE: "synthetic",
+          NODE_ENV: "test",
           DEV_REQUESTER_TOKEN: requesterToken,
           DEV_REVIEWER_TOKEN: "synthetic-swagger-reviewer",
           INTERNAL_SERVICE_TOKEN: internalToken,
@@ -96,7 +98,7 @@ describe("Swagger HTTP documentation", () => {
         document.paths[url][RequestMethod[method].toLowerCase()];
       expect(operation.summary).toBeTruthy();
       expect(operation.responses).toBeTruthy();
-      if (url.includes("/health/")) {
+      if (url.includes("/health/") || url.includes("/auth/demo-")) {
         expect(operation.security).toBeUndefined();
       } else {
         const scheme = url.startsWith("/internal/")
@@ -133,7 +135,7 @@ describe("Swagger HTTP documentation", () => {
       headers: { Authorization: `Bearer ${requesterToken}` },
     });
     expect(session.status).toBe(200);
-    expect((await session.json()).role).toBe("REQUESTER");
+    expect((await session.json()).role).toBe("USER");
     for (const [token, status] of [
       [requesterToken, 401],
       [internalToken, 400],

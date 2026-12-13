@@ -238,11 +238,13 @@ function decision(result: Row, kind = "APPROVE") {
 }
 
 describe("AI workspace authority and recovery", () => {
-  it("builds actor-scoped context without exposing related private or cross-project tickets", async () => {
+  it("includes related project tickets while excluding cross-project tickets", async () => {
     const { service } = fixture();
     const task = await service.aiContext("tenant", "project", "attempt");
     expect(task.tenant_id).toBe("tenant");
-    expect(task.similar_tickets).toEqual([]);
+    expect((task.similar_tickets as Row[]).map((t) => t.ticket_id)).toEqual([
+      "private-same-project",
+    ]);
     expect(
       (task.evidence as Row[]).find((e) => e.kind === "knowledge"),
     ).toMatchObject({
@@ -322,12 +324,12 @@ describe("AI workspace authority and recovery", () => {
     expect(task.previous_analysis).toBeNull();
     expect(JSON.stringify(task)).not.toContain("withdrawn runbook");
   });
-  it("pins rework knowledge to requester permissions even when a reviewer can read more", async () => {
+  it("pins rework knowledge to explicit user visibility even with shared roles", async () => {
     const { service, store, result } = fixture();
     const restricted = {
       ...store.tables.retrievable![0],
       id: "restricted",
-      visibility_scope: { roles: ["TECH_LEAD"] },
+      visibility_scope: { user_ids: ["reviewer"] },
     };
     store.tables.retrievable!.push(restricted);
     store.tables.chunks!.push(restricted);

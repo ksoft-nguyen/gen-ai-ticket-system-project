@@ -1,3 +1,4 @@
+import { visibleToUser } from "../common.js";
 import { randomUUID } from "node:crypto";
 import { DomainError } from "../common.js";
 import { WorkspaceService, digest, normalize } from "./workspace.service.js";
@@ -190,25 +191,11 @@ export class CopilotService {
         }),
       );
       const chunk = rows(doc.chunks).find((ch) => ch.id === ref.chunk_id);
-      const membership = (
-        await db.find("memberships", {
-          project_id: c.project_id,
-          user_id: actor.userId,
-          status: "ACTIVE",
-        })
-      )[0];
-      const role =
-        membership?.role === "REVIEWER" ? "TECH_LEAD" : membership?.role;
       for (const visibility of [
         object(object(doc.document).visibility_scope),
         object(object(doc.version).visibility_scope),
       ]) {
-        if (
-          (Array.isArray(visibility.user_ids) &&
-            !visibility.user_ids.includes(actor.userId)) ||
-          (Array.isArray(visibility.roles) && !visibility.roles.includes(role))
-        )
-          throw Error("scope");
+        if (!visibleToUser(visibility, actor.userId)) throw Error("scope");
       }
       if (
         !chunk ||

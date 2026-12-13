@@ -11,7 +11,7 @@ export interface Actor {
   userId: string;
   tenantId: string;
   projectIds: readonly string[];
-  role: "REQUESTER" | "REVIEWER";
+  role: "USER";
   projectRoles?: Record<string, string>;
 }
 
@@ -24,23 +24,23 @@ export function assertScope(
     throw new DomainError("NOT_FOUND", "Resource not found", 404);
   }
 }
-export function assertReviewer(
-  actor: Actor,
-  requesterId: string,
-  projectId?: string,
-): void {
-  const role =
-    projectId && actor.projectRoles
-      ? actor.projectRoles[projectId]
-      : actor.role;
-  if (
-    !["REVIEWER", "TECH_LEAD", "ADMIN"].includes(role ?? "") ||
-    actor.userId === requesterId
-  ) {
-    throw new DomainError(
-      "REVIEW_FORBIDDEN",
-      "An independent reviewer is required",
-      403,
-    );
-  }
+// Legacy visibility lists remain readable without rewriting immutable source versions.
+// Project membership is checked by the caller; explicit user restrictions still apply.
+export function visibleToUser(
+  scope: Record<string, unknown>,
+  userId: string,
+): boolean {
+  const humanRoles = [
+    "USER",
+    "REQUESTER",
+    "REVIEWER",
+    "SUPPORT_ENGINEER",
+    "TECH_LEAD",
+    "ADMIN",
+  ];
+  return (
+    (!Array.isArray(scope.user_ids) || scope.user_ids.includes(userId)) &&
+    (!Array.isArray(scope.roles) ||
+      scope.roles.some((role) => humanRoles.includes(String(role))))
+  );
 }

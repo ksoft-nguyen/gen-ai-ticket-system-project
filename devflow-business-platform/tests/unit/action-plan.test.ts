@@ -161,7 +161,7 @@ function fixture() {
   return { store, service, read, save, decide };
 }
 describe("Versioned human action plans", () => {
-  it("derives a proposal and persists a new independently reviewed revision without altering AI results", async () => {
+  it("derives a proposal and persists a new reviewed revision without altering AI results", async () => {
     const { store, read, save, decide } = fixture(),
       original = structuredClone(store.tables.attempts![0]!.result);
     expect(await read()).toMatchObject({
@@ -185,13 +185,10 @@ describe("Versioned human action plans", () => {
       output: "Original output",
       plan: content,
     });
-    await expect(decide(pending, "editor")).rejects.toMatchObject({
-      code: "SELF_APPROVAL",
-    });
     await expect(decide(store.tables.reviews![0]!)).rejects.toMatchObject({
       code: "STALE_REVIEW_TARGET",
     });
-    await decide(pending);
+    await decide(pending, "editor");
     expect((await read()).editable).toBe(false);
     expect(store.tables.instances![0]!.status).toBe("COMPLETED");
     await expect(save(1)).rejects.toMatchObject({ code: "PLAN_LOCKED" });
@@ -217,13 +214,13 @@ describe("Versioned human action plans", () => {
     ).toHaveLength(1);
     expect(store.tables.plan_revisions).toHaveLength(2);
   });
-  it("requires project membership, engineering authority and current evidence visibility", async () => {
+  it("allows every project member to edit while requiring current evidence visibility", async () => {
     const { store, read, save } = fixture();
     await expect(read("foreign")).rejects.toMatchObject({ status: 404 });
-    await expect(
-      save(0, randomUUID(), content, "requester"),
-    ).rejects.toMatchObject({ status: 403 });
-    expect((await read("requester")).editable).toBe(false);
+    expect((await read("requester")).editable).toBe(true);
+    expect(await save(0, randomUUID(), content, "requester")).toMatchObject({
+      version: 1,
+    });
     store.tables.attempts![0]!.input_snapshot = {
       knowledge: [{ id: "withdrawn", chunk_sha256: "hash" }],
     };
@@ -242,7 +239,7 @@ describe("Versioned human action plans", () => {
     });
     expect(store.tables.plan_revisions).toHaveLength(1);
   });
-  it("rejects tampered plan hashes and respects a named independent approver", async () => {
+  it("rejects tampered hashes and lets the assigned user revise the plan", async () => {
     const { store, save, decide } = fixture();
     await save();
     const pending = store.tables.reviews!.find(
@@ -258,6 +255,6 @@ describe("Versioned human action plans", () => {
     )!.expected_user_id = "editor";
     await expect(
       save(1, randomUUID(), content + "\nMore checks."),
-    ).rejects.toMatchObject({ code: "PLAN_REVIEWER_CONFLICT" });
+    ).resolves.toMatchObject({ version: 2 });
   });
 });

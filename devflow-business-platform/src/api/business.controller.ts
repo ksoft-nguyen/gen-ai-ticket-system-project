@@ -1,6 +1,9 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import {
   Controller,
+  Header,
+  NotFoundException,
+  HttpCode,
   Get,
   Post,
   Body,
@@ -38,7 +41,7 @@ import {
   verifyDataRelease,
   verifyWorkspaceCapability,
 } from "../database/data-release.js";
-import { verifiedIdentity } from "./identity.js";
+import { verifiedIdentity, syntheticAccounts } from "./identity.js";
 import {
   aiResultSchema,
   ticketInputSchema,
@@ -69,25 +72,20 @@ export class BusinessController {
     const token = req.headers.authorization?.replace(/^Bearer /, "") ?? "";
     let userId: string | null = null;
     let tenantId = "demo-tenant";
-    if (this.cfg.AUTH_MODE === "oidc") {
-      try {
-        const identity = await verifiedIdentity(token, this.cfg);
-        tenantId = identity.tenantId;
+    try {
+      const identity = await verifiedIdentity(token, this.cfg);
+      tenantId = identity.tenantId;
+      if (identity.userId) userId = identity.userId;
+      else {
         const users = await new TypeOrmWorkspaceStore(this.db).find("users", {
           identity_subject: identity.subject,
           tenant_id: tenantId,
           status: "ACTIVE",
         });
         userId = users[0] ? String(users[0].id) : null;
-      } catch {
-        throw new UnauthorizedException();
       }
-    } else {
-      userId = equal(token, this.cfg.DEV_REQUESTER_TOKEN)
-        ? "demo-requester"
-        : equal(token, this.cfg.DEV_REVIEWER_TOKEN)
-          ? "demo-reviewer"
-          : null;
+    } catch {
+      throw new UnauthorizedException();
     }
     if (!userId) throw new UnauthorizedException();
     const members = await this.db
@@ -98,19 +96,27 @@ export class BusinessController {
         "project",
         "project.id = membership.project_id",
       )
+      .innerJoin(
+        resourceEntity("users").options.name,
+        "account",
+        "account.id = membership.user_id AND account.tenant_id = project.tenant_id AND account.status = :status",
+        { status: "ACTIVE" },
+      )
       .where("membership.user_id = :userId", { userId })
       .andWhere("project.tenant_id = :tenantId", { tenantId })
       .andWhere("membership.status = :status", { status: "ACTIVE" })
       .select("membership.project_id", "projectId")
       .addSelect("membership.role", "role")
       .getRawMany<{ projectId: string; role: string }>();
+    if (!members.length)
+      throw new UnauthorizedException("Active project membership required");
     return {
       userId,
       tenantId,
       projectIds: members.map((m) => m.projectId),
-      role: userId === "demo-reviewer" ? "REVIEWER" : "REQUESTER",
+      role: "USER",
       projectRoles: Object.fromEntries(
-        members.map((m) => [m.projectId, m.role]),
+        members.map((m) => [m.projectId, "USER"]),
       ),
     };
   }
@@ -145,6 +151,87 @@ export class BusinessController {
     } catch {
       throw new ServiceUnavailableException("Database unavailable");
     }
+  }
+  private async availableAccounts() {
+    if (
+      this.cfg.AUTH_MODE !== "synthetic" ||
+      this.cfg.NODE_ENV === "production"
+    )
+      throw new NotFoundException();
+    const store = new TypeOrmWorkspaceStore(this.db);
+    const accounts = [];
+    for (const account of syntheticAccounts(this.cfg)) {
+      const user = (
+        await store.find("users", {
+          id: account.id,
+          tenant_id: "demo-tenant",
+          status: "ACTIVE",
+        })
+      )[0];
+      if (!user) continue;
+      const memberships = await store.find("memberships", {
+        user_id: account.id,
+        status: "ACTIVE",
+      });
+      const projects = await Promise.all(
+        memberships.map((m) =>
+          store.find("projects", {
+            id: m.project_id,
+            tenant_id: "demo-tenant",
+          }),
+        ),
+      );
+      if (projects.some((project) => project.length > 0))
+        accounts.push({
+          id: account.id,
+          displayName: String(user.display_name),
+          role: "USER" as const,
+        });
+    }
+    return accounts;
+  }
+  @ApiTags("Session")
+  @ApiOperation({
+    summary: "List available local demo accounts (synthetic environments only)",
+  })
+  @ApiOkResponse({
+    description: "Available account names; credentials are never included",
+  })
+  @Header("Cache-Control", "no-store")
+  @Get("api/v1/auth/demo-accounts")
+  async demoAccounts() {
+    return { accounts: await this.availableAccounts() };
+  }
+  @ApiTags("Session")
+  @ApiOperation({
+    summary: "Sign in with a local demo account (synthetic environments only)",
+  })
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["accountId"],
+      additionalProperties: false,
+      properties: { accountId: { type: "string" } },
+    },
+  })
+  @ApiOkResponse({ description: "Local synthetic user session credential" })
+  @Header("Cache-Control", "no-store")
+  @HttpCode(200)
+  @Post("api/v1/auth/demo-session")
+  async demoSession(@Body() body: unknown) {
+    const accounts = await this.availableAccounts();
+    if (
+      !body ||
+      typeof body !== "object" ||
+      !("accountId" in body) ||
+      Object.keys(body).length !== 1 ||
+      !accounts.some((account) => account.id === body.accountId)
+    )
+      throw new UnauthorizedException("Account unavailable");
+    const account = syntheticAccounts(this.cfg).find(
+      (account) => account.id === body.accountId,
+    )!;
+    return { accessToken: account.token };
   }
   @ApiTags("Session")
   @ApiOperation({
@@ -256,7 +343,9 @@ export class BusinessController {
   @ApiBadRequestResponse(apiError("Invalid review input"))
   @ApiUnauthorizedResponse(apiError("User bearer token required"))
   @ApiForbiddenResponse(
-    apiError("Reviewer authorization required; self-approval is denied"),
+    apiError(
+      "Active project membership required; users may review their own requests",
+    ),
   )
   @ApiNotFoundResponse(apiError("Ticket unavailable"))
   @ApiConflictResponse(

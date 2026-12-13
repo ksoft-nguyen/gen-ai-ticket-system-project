@@ -116,7 +116,7 @@ describe.runIf(!!url)("TypeORM PostgreSQL storage contract", () => {
       userId: "demo-requester",
       tenantId: "demo-tenant",
       projectIds: ["project-pay"],
-      role: "REQUESTER" as const,
+      role: "USER" as const,
     };
     const ticket = await service.create(
       actor,

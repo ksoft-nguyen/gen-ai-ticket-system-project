@@ -8,7 +8,6 @@ import {
   type Ticket,
 } from "../../dist/workflow/workflow.js";
 import { transition } from "../../dist/workflow/workflow.js";
-import { assertReviewer } from "../../dist/common.js";
 import type { Actor } from "../../dist/common.js";
 import type { AiResult, Command } from "../../dist/contracts/legacy.js";
 class MemoryStore implements WorkflowStore {
@@ -43,9 +42,9 @@ const requester: Actor = {
   userId: "requester",
   tenantId: "demo-tenant",
   projectIds: ["demo-sdlc"],
-  role: "REQUESTER",
+  role: "USER",
 };
-const reviewer: Actor = { ...requester, userId: "reviewer", role: "REVIEWER" };
+const reviewer: Actor = { ...requester, userId: "reviewer", role: "USER" };
 const input = {
   projectId: "demo-sdlc",
   type: "SOFTWARE_SUPPORT" as const,
@@ -96,10 +95,17 @@ async function setup() {
 describe("deterministic workflow and approval boundaries", () => {
   it("rejects illegal terminal transition", () =>
     expect(() => transition("CLOSED", "TRIAGE")).toThrow());
-  it("denies self approval", () =>
-    expect(() =>
-      assertReviewer({ ...reviewer, userId: "requester" }, "requester"),
-    ).toThrow());
+  it("allows a requester to manually approve their current output", async () => {
+    const s = await setup();
+    const ticket = await s.service.decide(
+      requester,
+      s.ticket.id,
+      s.attempt.reviewId!,
+      s.decision,
+    );
+    expect(ticket.attempts[0]?.decision?.actorId).toBe(requester.userId);
+    expect(ticket.attempts[0]?.state).toBe("APPROVED");
+  });
   it("atomically asks store for ticket and event", async () => {
     const s = await setup();
     expect(s.store.events[0]?.step_attempt_id).toBe(s.attempt.id);
@@ -128,10 +134,15 @@ describe("deterministic workflow and approval boundaries", () => {
       }),
     ).rejects.toThrow();
   });
-  it("denies requesters", async () => {
+  it("denies approvals outside an active project", async () => {
     const s = await setup();
     await expect(
-      s.service.decide(requester, s.ticket.id, s.attempt.reviewId!, s.decision),
+      s.service.decide(
+        { ...requester, projectIds: [] },
+        s.ticket.id,
+        s.attempt.reviewId!,
+        s.decision,
+      ),
     ).rejects.toThrow();
   });
   it("preserves old results on rework and rejects stale review", async () => {

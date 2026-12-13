@@ -350,15 +350,15 @@ describe("BPMN template commands", () => {
       ).rejects.toMatchObject({ code: "IMMUTABLE_DEFINITION" });
     },
   );
-  it("enforces author/editor access", async () => {
+  it("allows any active project user to edit draft BPMN", async () => {
     const { call } = fixture();
     await expect(
       call("saveBpmn", { xml: await xml() }, {}, "reader"),
-    ).rejects.toMatchObject({ status: 403 });
+    ).resolves.toMatchObject({ revision: 2 });
   });
-  it("does not expose or submit another support engineer's private draft", async () => {
+  it("denies modeling and publication after membership is disabled", async () => {
     const { store, call } = fixture();
-    store.tables.memberships![1]!.role = "SUPPORT_ENGINEER";
+    store.tables.memberships![1]!.status = "DISABLED";
     for (const operation of [
       "templateBpmn",
       "validateTemplate",

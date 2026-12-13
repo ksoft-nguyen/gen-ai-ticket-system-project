@@ -1,10 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import {
-  DomainError,
-  type Actor,
-  assertScope,
-  assertReviewer,
-} from "../common.js";
+import { DomainError, type Actor, assertScope } from "../common.js";
 import {
   transition,
   type TicketInput,
@@ -89,23 +84,16 @@ export class WorkflowService {
     const ticket = await this.store.get(id);
     if (!ticket) throw new DomainError("NOT_FOUND", "Resource not found", 404);
     assertScope(actor, ticket.tenantId, ticket.projectId);
-    const role = actor.projectRoles?.[ticket.projectId] ?? actor.role;
-    if (
-      !["REVIEWER", "TECH_LEAD", "ADMIN"].includes(role) &&
-      ticket.requesterId !== actor.userId
-    )
-      throw new DomainError("NOT_FOUND", "Resource not found", 404);
     return ticket;
   }
   async list(actor: Actor): Promise<TicketSummary[]> {
     const tickets = await this.store.list(actor.tenantId, actor.projectIds);
     return tickets.filter(
       (t) =>
-        ["REVIEWER", "TECH_LEAD", "ADMIN"].includes(
-          actor.projectRoles?.[t.projectId] ?? actor.role,
-        ) || t.requesterId === actor.userId,
+        actor.tenantId === t.tenantId && actor.projectIds.includes(t.projectId),
     );
   }
+
   async context(command: Command): Promise<Ticket> {
     const ticket = await this.store.get(command.payload.ticket_id);
     if (
@@ -165,7 +153,6 @@ export class WorkflowService {
     input: ReviewInput,
   ): Promise<Ticket> {
     const ticket = await this.get(actor, ticketId);
-    assertReviewer(actor, ticket.requesterId, ticket.projectId);
     const attempt = ticket.attempts.find(
       (a) => a.id === ticket.currentAttemptId,
     );

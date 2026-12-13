@@ -75,17 +75,17 @@ def apply_workspace(connection: psycopg.Connection[Any], environment: str) -> di
                 'INSERT INTO business.projects(id,"tenantId",name,key) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING',
                 (project, tenant, name, key),
             )
-            for uid, role in [
-                ("demo-requester", "REQUESTER"),
-                ("demo-reviewer", "TECH_LEAD"),
-                ("demo-admin", "ADMIN"),
-                ("demo-support", "SUPPORT_ENGINEER"),
-                ("demo-qa", "TECH_LEAD"),
-                ("demo-engineer", "SUPPORT_ENGINEER"),
+            for uid in [
+                "demo-requester",
+                "demo-reviewer",
+                "demo-admin",
+                "demo-support",
+                "demo-qa",
+                "demo-engineer",
             ]:
                 connection.execute(
                     'INSERT INTO business.memberships("projectId","userId",role) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING',
-                    (project, uid, role),
+                    (project, uid, "USER"),
                 )
             connection.execute(
                 "INSERT INTO business.ticket_counters(project_id,value) VALUES (%s,3000) ON CONFLICT DO NOTHING",

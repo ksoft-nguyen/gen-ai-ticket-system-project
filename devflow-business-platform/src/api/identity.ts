@@ -26,6 +26,25 @@ const cache = new Map<
   string,
   { expires: number; keys: z.infer<typeof jwkSchema>["keys"] }
 >();
+export function syntheticAccounts(cfg: {
+  DEV_REQUESTER_TOKEN: string;
+  DEV_REVIEWER_TOKEN: string;
+  DEV_ADMIN_TOKEN?: string | undefined;
+  DEV_SUPPORT_TOKEN?: string | undefined;
+  DEV_QA_TOKEN?: string | undefined;
+  DEV_ENGINEER_TOKEN?: string | undefined;
+}) {
+  return [
+    { id: "demo-requester", token: cfg.DEV_REQUESTER_TOKEN },
+    { id: "demo-reviewer", token: cfg.DEV_REVIEWER_TOKEN },
+    { id: "demo-admin", token: cfg.DEV_ADMIN_TOKEN },
+    { id: "demo-support", token: cfg.DEV_SUPPORT_TOKEN },
+    { id: "demo-qa", token: cfg.DEV_QA_TOKEN },
+    { id: "demo-engineer", token: cfg.DEV_ENGINEER_TOKEN },
+  ].filter(
+    (account): account is { id: string; token: string } => !!account.token,
+  );
+}
 export async function verifiedIdentity(
   token: string,
   cfg: {
@@ -42,18 +61,8 @@ export async function verifiedIdentity(
   },
 ): Promise<{ userId?: string; subject?: string; tenantId: string }> {
   if (cfg.AUTH_MODE === "synthetic") {
-    if (cfg.DEV_QA_TOKEN && equal(token, cfg.DEV_QA_TOKEN))
-      return { userId: "demo-qa", tenantId: "demo-tenant" };
-    if (cfg.DEV_ENGINEER_TOKEN && equal(token, cfg.DEV_ENGINEER_TOKEN))
-      return { userId: "demo-engineer", tenantId: "demo-tenant" };
-    if (cfg.DEV_ADMIN_TOKEN && equal(token, cfg.DEV_ADMIN_TOKEN))
-      return { userId: "demo-admin", tenantId: "demo-tenant" };
-    if (cfg.DEV_SUPPORT_TOKEN && equal(token, cfg.DEV_SUPPORT_TOKEN))
-      return { userId: "demo-support", tenantId: "demo-tenant" };
-    if (equal(token, cfg.DEV_REQUESTER_TOKEN))
-      return { userId: "demo-requester", tenantId: "demo-tenant" };
-    if (equal(token, cfg.DEV_REVIEWER_TOKEN))
-      return { userId: "demo-reviewer", tenantId: "demo-tenant" };
+    const account = syntheticAccounts(cfg).find((a) => equal(token, a.token));
+    if (account) return { userId: account.id, tenantId: "demo-tenant" };
     throw Error("Invalid credential");
   }
   if (!cfg.OIDC_ISSUER || !cfg.OIDC_AUDIENCE || !cfg.OIDC_JWKS_URL)

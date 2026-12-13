@@ -92,7 +92,7 @@ export function createOpenApiDocument(app: INestApplication) {
         type: "http",
         scheme: "bearer",
         description:
-          "DEV_REQUESTER_TOKEN or DEV_REVIEWER_TOKEN; enter the token only.",
+          "A configured user session credential; every project member has User permissions. Enter the token only.",
       },
       "userBearer",
     )

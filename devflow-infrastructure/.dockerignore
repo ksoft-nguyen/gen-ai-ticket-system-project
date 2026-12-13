@@ -12,3 +12,11 @@ dist
 *.tfstate*
 coverage
 .tools
+.local
+**/.local
+.ruff_cache
+**/.ruff_cache
+.pytest_cache
+**/.pytest_cache
+.mypy_cache
+**/.mypy_cache

@@ -727,3 +727,66 @@
 .cp-message-items {
   display: flow-root;
 }
+
+/* Keep the chat surfaces and controls on the shared DevFlow blue/neutral system. */
+.api-workspace.copilot-workspace .copilot-shell {
+  border-color: #e2e8f0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.api-workspace.copilot-workspace .cp-side,
+.api-workspace.copilot-workspace .cp-rail {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+.api-workspace.copilot-workspace .cp-agent-icon {
+  background: #2563eb;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.api-workspace.copilot-workspace .cp-avatar {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+.api-workspace.copilot-workspace .cp-message.user .cp-avatar {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+.api-workspace.copilot-workspace .cp-thread:hover,
+.api-workspace.copilot-workspace .cp-thread.active,
+.api-workspace.copilot-workspace .cp-prompt:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+.api-workspace.copilot-workspace .cp-thread-search {
+  min-height: 40px;
+  border-color: #d0d5dd;
+  border-radius: 8px;
+}
+.api-workspace.copilot-workspace .cp-thread.active {
+  box-shadow: inset 3px 0 0 #2563eb;
+}
+.api-workspace.copilot-workspace .cp-prompt,
+.api-workspace.copilot-workspace .cp-source,
+.api-workspace.copilot-workspace .cp-context-card {
+  border-color: #e2e8f0;
+  border-radius: 8px;
+}
+.api-workspace.copilot-workspace .cp-send {
+  background: #2563eb;
+  border-color: #2563eb;
+  border-radius: 8px;
+}
+.api-workspace.copilot-workspace .cp-send:hover {
+  background: #1d4ed8;
+}
+.api-workspace.copilot-workspace .cp-composer-inner:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.api-workspace.copilot-workspace .cp-empty-icon {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #dbeafe;
+  border-radius: 16px;
+}

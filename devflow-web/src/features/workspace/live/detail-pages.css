@@ -560,6 +560,27 @@
   }
 }
 
+/* Keep ticket and runtime detail accents in the shared blue/neutral palette. */
+.api-workspace .detail-tabs button.active,
+.api-workspace .runtime-tabs button.active {
+  color: #1d4ed8;
+  border-bottom-color: #2563eb;
+}
+.api-workspace .ticket-detail-page .detail-status .pill,
+.api-workspace .runtime-layout .status-pill {
+  border-radius: 6px;
+}
+.api-workspace .ticket-detail-page .detail-meta-strip,
+.api-workspace .runtime-layout .detail-meta-strip,
+.api-workspace .runtime-layout .runtime-panel {
+  border-color: #e2e8f0;
+  box-shadow: none;
+}
+.api-workspace .ticket-detail-page .sectiontitle h2,
+.api-workspace .runtime-layout .sectiontitle h2 {
+  color: #172033;
+}
+
 .api-workspace .runtime-layout .review-document > .sectiontitle {
   padding: 0 0 14px;
   margin: 0 0 14px;

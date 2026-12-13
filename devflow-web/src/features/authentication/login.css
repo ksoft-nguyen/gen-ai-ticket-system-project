@@ -1087,3 +1087,36 @@
   cursor: default;
   opacity: 0.6;
 }
+.auth-page {
+  --blue: #2563eb;
+  --blue-deep: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --line: #e2e8f0;
+  --ink: #172033;
+  --muted: #667085;
+}
+.auth-page .brandmark {
+  background: #2563eb;
+  box-shadow: none;
+}
+.auth-page .brand-name span,
+.auth-page .brand .brand-name span,
+.auth-page .text-button {
+  color: #2563eb;
+}
+.auth-page .primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.auth-page .primary:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  box-shadow: none;
+}
+.auth-page .field input:focus,
+.auth-page .account-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}

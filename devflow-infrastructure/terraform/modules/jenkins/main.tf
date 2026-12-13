@@ -101,9 +101,10 @@ resource "aws_security_group" "this" {
   description = "Private SSM-only Jenkins host; no inbound listeners"
   vpc_id      = data.aws_subnet.this.vpc_id
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS to private AWS endpoints and approved package/SCM services"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
   tags = merge(var.tags, { Name = "${var.name}-jenkins" })

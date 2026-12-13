@@ -1,0 +1,19 @@
+{{- range $name, $workload := .Values.workloads }}
+{{- $autoscaling := default dict $workload.autoscaling }}
+{{- $minReplicas := int (default 1 $autoscaling.minReplicas) }}
+{{- if and $workload.enabled $autoscaling.enabled (ge $minReplicas 2) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "devflow.labels" $ | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+{{- end }}
+{{- end }}

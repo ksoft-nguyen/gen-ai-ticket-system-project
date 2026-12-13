@@ -21,6 +21,11 @@ if [[ "$AWS_ACCOUNT_ID" != "$EXPECTED_ACCOUNT_ID" || "$AWS_REGION" != "$EXPECTED
   echo "The active AWS account or region does not match the Terraform state." >&2
   exit 1
 fi
+POSTGRES_EXPORTER_IMAGE="${POSTGRES_EXPORTER_IMAGE:-${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-postgres-exporter@sha256:REPLACE_WITH_VERIFIED_DIGEST}"
+if [[ "$POSTGRES_EXPORTER_IMAGE" != "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-postgres-exporter@sha256:"* || ! "$POSTGRES_EXPORTER_IMAGE" =~ @sha256:[a-f0-9]{64}$ ]]; then
+  echo "Set POSTGRES_EXPORTER_IMAGE to the reviewed immutable digest mirrored in the DevFlow ECR repository." >&2
+  exit 1
+fi
 KMS_KEY_ID="$(terraform -chdir="$TF_DIR" output -raw storage_kms_key_id)"
 EFS_FILE_SYSTEM_ID="$(terraform -chdir="$TF_DIR" output -raw efs_file_system_id)"
 APP_VPC_CIDR="$(terraform -chdir="$TF_DIR" output -raw application_vpc_cidr)"
@@ -37,7 +42,7 @@ if [[ -z "$MQ_PROMETHEUS_HOST" || "$MQ_PROMETHEUS_HOST" == "null" ]]; then
   echo "Set MQ_PROMETHEUS_HOST to the private Amazon MQ broker hostname." >&2
   exit 1
 fi
-export AWS_REGION ENVIRONMENT AWS_ACCOUNT_ID KMS_KEY_ID EFS_FILE_SYSTEM_ID
+export AWS_REGION ENVIRONMENT AWS_ACCOUNT_ID KMS_KEY_ID EFS_FILE_SYSTEM_ID POSTGRES_EXPORTER_IMAGE
 export APP_VPC_CIDR DATA_VPC_CIDR LOKI_BUCKET TEMPO_BUCKET MQ_PROMETHEUS_HOST
 
 TEMP_DIR="$(mktemp -d)"
@@ -104,7 +109,14 @@ helm upgrade --install devflow-monitoring prometheus-community/kube-prometheus-s
   --values "$TEMP_DIR/kube-prometheus-stack-values.yaml" \
   --wait --timeout 15m
 kubectl wait --for=condition=Established crd/prometheusrules.monitoring.coreos.com --timeout=2m
+kubectl wait --for=condition=Established crd/servicemonitors.monitoring.coreos.com --timeout=2m
 kubectl apply -f "$ROOT_DIR/observability/kubernetes/prometheus-rules.yaml"
+
+envsubst '${POSTGRES_EXPORTER_IMAGE}' \
+  < "$ROOT_DIR/observability/kubernetes/postgres-exporter.yaml.tmpl" \
+  > "$TEMP_DIR/postgres-exporter.yaml"
+kubectl apply -f "$TEMP_DIR/postgres-exporter.yaml"
+kubectl -n observability rollout status deployment/postgres-exporter --timeout=5m
 
 helm upgrade --install otel-gateway open-telemetry/opentelemetry-collector \
   --namespace observability \

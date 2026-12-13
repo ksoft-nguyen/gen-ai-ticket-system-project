@@ -11,6 +11,7 @@ locals {
     "jira-worker",
     "data-tools",
     "liquibase",
+    "postgres-exporter",
     "chroma",
     "neo4j",
   ])

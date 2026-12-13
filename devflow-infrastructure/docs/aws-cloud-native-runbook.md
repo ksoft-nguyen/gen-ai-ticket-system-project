@@ -172,7 +172,7 @@ operations. No SSH or public Jenkins listener is opened.
 The Terraform-created RDS master secret is for Data Platform bootstrap only. Use the
 Data Platform migration/bootstrap principal to create distinct runtime database users
 and connection URLs. Store runtime JSON in AWS Secrets Manager at the paths below; the
-External Secrets Operator syncs those values into the `devflow` namespace. Populate
+External Secrets Operator syncs each value into its workload namespace. Populate
 secrets through the approved secret-management workflow, never inline in shell history or
 committed files.
 
@@ -188,6 +188,7 @@ committed files.
 | `devflow/dev/migration-db` | `jdbc-url`, `username`, `password` for the restricted Liquibase principal |
 | `devflow/dev/observability/grafana` | `admin-user`, `admin-password` |
 | `devflow/dev/observability/alertmanager` | `webhook-url` for the approved alert destination |
+| `devflow/dev/observability/postgres-exporter` | `uri`, `username`, `password` for a read-only PostgreSQL monitoring role; URI uses the private RDS endpoint with TLS required |
 
 Terraform creates `devflow/dev/rabbitmq/connection` from the broker input. Construct each
 application `RABBITMQ_URL` from the private broker endpoint with AMQPS on port 5671; do not
@@ -195,7 +196,8 @@ reuse the RDS master account for application traffic. Configure the correspondin
 URLs with separate Data Platform-owned runtime roles and TLS options.
 
 Build/publish application images through the reviewed pipeline, mirror external Chroma,
-Neo4j, Metrics Server, OTel, Loki, Tempo and Prometheus images into the private registry
+Neo4j, PostgreSQL Exporter `0.21.1`, Metrics Server, OTel, Loki, Tempo and Prometheus images
+into the private registry
 when the release policy requires it, and use immutable digests. Update all
 `REPLACE_WITH_VERIFIED_DIGEST` entries in `helm/devflow-platform/values-aws.yaml` with
 verified ECR digests. The deployment script intentionally refuses unresolved placeholders.
@@ -216,17 +218,23 @@ credential endpoint needed by policy-restricted workloads.
 
 ## 5. Install self-hosted observability
 
-Create the Grafana and Alertmanager secrets above and wait for the broker secret from
-Terraform. Then run:
+Create the Grafana, Alertmanager and PostgreSQL exporter secrets above and wait for the
+broker secret from Terraform. Set the exporter URI to
+`<private-rds-host>:5432/devflow?sslmode=require`. Grant the exporter user only the PostgreSQL
+monitoring views needed by `postgres_exporter`; never use the RDS master or application user.
+Mirror `quay.io/prometheuscommunity/postgres-exporter:v0.21.1` into the ECR repository created
+by Terraform, then set `POSTGRES_EXPORTER_IMAGE` to that repository's immutable digest. Then run:
 
 ```bash
 ../../../scripts/install-aws-observability.sh
 kubectl -n observability get pods,svc,pvc
 ```
 
-The stack is private ClusterIP only. Prometheus and Grafana use encrypted EBS (`gp3-encrypted`),
-Tempo uses EFS-backed WAL and S3 trace storage, and Loki uses S3 object storage. The OTel
-gateway receives OTLP on 4317/4318, applies basic sensitive-field redaction and exports
+The stack is private ClusterIP only. Prometheus, Grafana and Alertmanager use encrypted EBS
+(`gp3-encrypted`); the PostgreSQL exporter is stateless. Tempo uses EFS-backed WAL and S3 trace
+storage, and Loki uses S3 object storage. The PostgreSQL exporter is scraped through a private
+`ServiceMonitor`; its credentials are mounted from the Secrets Manager synced secret. The OTel
+gateway receives OTLP on 4317/4318, applies sensitive-field redaction and exports
 telemetry to Loki, Tempo and Prometheus. Amazon MQ's supported RabbitMQ Prometheus endpoints
 are scraped over authenticated HTTPS on ports 16001–16003. The release pins live in
 `observability/helm/chart-versions.env`.
@@ -326,7 +334,7 @@ images first, and follow the data owner's forward-fix or restore process for sch
 
 - Evidence is durable on EFS in this profile; the application has not yet moved to its S3 evidence adapter or malware scanning workflow.
 - The AI DEV profile uses mock inference. A real model, OIDC identity provider, live Jira connector, and production policies require separate approval and secret/configuration work.
-- Prometheus scrapes node, Kubernetes, and broker metrics. PostgreSQL exporter, blackbox probes, application SDK instrumentation, dashboards, Alertmanager delivery test, and full Grafana SSO are not provisioned by this infrastructure change.
+- Prometheus scrapes node, Kubernetes, PostgreSQL exporter, and broker metrics. Blackbox probes, application SDK instrumentation, dashboards, Alertmanager delivery test, and full Grafana SSO are not provisioned by this infrastructure change. Helm supplies the OTLP endpoint and service-name environment contract; the Business Platform and AI Core repositories still need SDK/bootstrap changes before application traces and metrics appear.
 - Jenkins EC2 is provisioned with SSM, Docker, Java, Helm and kubectl. Jenkins controller SSO, agents, SCM credentials, SAST/SBOM/signing, and full release promotion still require secure Jenkins configuration.
-- Chroma and Neo4j are single-replica DEV StatefulSets. Their encrypted EBS PVCs are retained, but cross-AZ HA and automated restore/reindex workflows are not implemented.
+- Chroma and Neo4j are single-replica DEV StatefulSets. Their encrypted EBS PVCs are retained, but cross-AZ HA and automated restore/reindex workflows are not implemented. Chroma client-level authentication is not supported by the current AI Core client; access is limited by private ClusterIP services and default-deny NetworkPolicies. Add client authentication and TLS before staging/production.
 - Do not expose Grafana, Prometheus, Alertmanager, Loki, Tempo, Chroma, Neo4j, PostgreSQL, RabbitMQ or Kubernetes dashboards publicly.

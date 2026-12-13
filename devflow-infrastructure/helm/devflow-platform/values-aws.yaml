@@ -35,6 +35,12 @@ workloads:
       COPILOT_EXECUTION_MODE: mock
       EVIDENCE_DIRECTORY: /var/lib/devflow/evidence
       COPILOT_AI_URL: "https://${AI_ORIGIN_HOST}/internal/v1/ai/copilot/turns"
+      OTEL_SERVICE_NAME: business-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability.svc.cluster.local:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=dev,service.namespace=devflow
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.10"
   workspace-worker:
     enabled: true
     image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-workspace-worker@sha256:REPLACE_WITH_VERIFIED_DIGEST"
@@ -50,6 +56,12 @@ workloads:
       COPILOT_ENABLED: "true"
       COPILOT_EXECUTION_MODE: mock
       COPILOT_AI_URL: "https://${AI_ORIGIN_HOST}/internal/v1/ai/copilot/turns"
+      OTEL_SERVICE_NAME: workspace-worker
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability.svc.cluster.local:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=dev,service.namespace=devflow
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.10"
   workflow-worker:
     enabled: true
     image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-workflow-worker@sha256:REPLACE_WITH_VERIFIED_DIGEST"
@@ -58,7 +70,16 @@ workloads:
     exposeService: false
     livenessPath: /health/live
     readinessPath: /health/ready
-    env: {NODE_ENV: production, AUTH_MODE: oidc, PORT: "4000"}
+    env:
+      NODE_ENV: production
+      AUTH_MODE: oidc
+      PORT: "4000"
+      OTEL_SERVICE_NAME: workflow-worker
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability.svc.cluster.local:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=dev,service.namespace=devflow
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.10"
   ai-api:
     enabled: true
     image: "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/devflow-ai-api@sha256:REPLACE_WITH_VERIFIED_DIGEST"
@@ -85,6 +106,12 @@ workloads:
       DEVFLOW_AI_NEO4J_USER: neo4j
       DEVFLOW_AI_NEO4J_DATABASE: neo4j
       DEVFLOW_AI_BUSINESS_API_URL: http://business-api:4000
+      OTEL_SERVICE_NAME: ai-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability.svc.cluster.local:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=dev,service.namespace=devflow
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.10"
     additionalSecretNames: [devflow-neo4j]
   ai-sdlc-worker:
     enabled: true
@@ -104,6 +131,12 @@ workloads:
       DEVFLOW_AI_ARTIFACT_BUCKET: "devflow-dev-${AWS_ACCOUNT_ID}-${AWS_REGION}-artifacts"
       AWS_REGION: "${AWS_REGION}"
       AWS_DEFAULT_REGION: "${AWS_REGION}"
+      OTEL_SERVICE_NAME: ai-sdlc-worker
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability.svc.cluster.local:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=dev,service.namespace=devflow
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.10"
       DEVFLOW_AI_NEO4J_URI: bolt://neo4j:7687
       DEVFLOW_AI_NEO4J_USER: neo4j
       DEVFLOW_AI_NEO4J_DATABASE: neo4j
@@ -123,6 +156,12 @@ workloads:
       DEVFLOW_AI_SDLC_PROVIDER: mock
       DEVFLOW_AI_CHROMA_HOST: chroma
       DEVFLOW_AI_CHROMA_PORT: "8000"
+      OTEL_SERVICE_NAME: ingestion-worker
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability.svc.cluster.local:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment=dev,service.namespace=devflow
+      OTEL_TRACES_SAMPLER: parentbased_traceidratio
+      OTEL_TRACES_SAMPLER_ARG: "0.10"
   jira-worker:
     enabled: false
 networkPolicy:

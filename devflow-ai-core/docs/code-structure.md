@@ -22,7 +22,8 @@ this package. `requirements.txt` remains the sole dependency authority.
 | Online lexical/vector retrieval                | `app/retrieval/postgres_retriever.py`                  |
 | Offline published-chunk indexing               | `app/pipelines/knowledge_index_pipeline.py`            |
 | Grounded answer generation                     | `app/generation/grounded_answer.py`                    |
-| Process entrypoints                            | `app/workers/`, `python -m app.cli`                    |
+| Runtime process entrypoints                    | `app/main.py`, `app/workers/`                          |
+| Developer evaluations and schema checks        | `tests/evaluation/`                                   |
 
 The previous `devflow_ai/` package and root `config/` directory were moved without
 compatibility wrappers. Imports, package resources, plugin manifests, Docker
@@ -73,7 +74,7 @@ Verification covers the existing regression suite and actual LangChain SDK
 requests through controlled HTTP transports: schema/token bounds, usage, retries,
 safe error classification, refusal/truncation, redirects, embedding shape, Copilot
 reasoning and exact-quote validation. Public API and exported SDLC schemas are
-compared against their previous/canonical versions. Mock CLI evaluations and all
+compared against their previous/canonical versions. Offline evaluation modules and all
 four non-root Docker targets exercise the new package paths. These checks do not
 measure paid-model semantic quality.
 
@@ -83,15 +84,17 @@ installation file. `pytest.ini` preserves async test settings; architecture and
 naming rules now run in `tests/security/test_architecture.py`. Ruff and strict mypy
 options are explicit in the README and CI commands. Docker and CI pin Python
 without a separate version file. GitHub Actions and Infrastructure's AI Jenkins
-pipeline use the same pip-based workflow and current application CLI.
+pipeline use the same pip-based workflow. Developer commands run as
+`python -m tests.evaluation.<module>` and are excluded from runtime images.
 
-Latest local checks pass **181 tests**, including the repository architecture
-check, and strict mypy across **103 application modules**. Runtime files and
-OpenAPI schemas are compared to the cleanup baseline. The CLI evaluations,
+The test suite includes the repository architecture check; strict mypy covers
+the application and `tests/evaluation`. Runtime files and
+OpenAPI schemas are compared to the cleanup baseline. The offline evaluations,
 Docker targets and live mock smoke checks remain part of verification. Evidence
 is saved in ignored `.local/evidence/root-cleanup/verification.json`.
 
 The [file naming guide](file-naming.md) lists every rename and the current tree.
-Nine redundant files were consolidated; application Python modules decreased from
-112 to 103. Public feature imports now use package exports rather than `api.py`
+Nine redundant files were consolidated in the earlier naming cleanup. Moving developer
+commands to tests and removing the dispatcher leaves 97 application Python modules.
+Public feature imports now use package exports rather than `api.py`
 wrappers. All settings, including Copilot admission prices, live in `config/settings.py`.

@@ -50,8 +50,8 @@ pnpm check
 # devflow-ai-core
 .venv/bin/pytest -q
 .venv/bin/ruff check --isolated --target-version py313 --line-length 100 --select E,F,I,UP,B,ASYNC app tests
-.venv/bin/mypy --strict --python-version 3.13 app
-.venv/bin/python -m app.cli evaluate-copilot
+.venv/bin/mypy --strict --python-version 3.13 app tests/evaluation
+.venv/bin/python -m tests.evaluation.copilot_evaluation
 # devflow-data-platform
 seed/.venv/bin/pytest -q
 DEVFLOW_TEST_TOOLS_IMAGE=devflow/data-tools:local bash scripts/test-migrations.sh

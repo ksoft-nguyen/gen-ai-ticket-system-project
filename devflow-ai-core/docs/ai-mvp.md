@@ -11,12 +11,12 @@ The `app.sdlc` package implements the eight P0 functions as independently callab
 The canonical SQL, wire schema copies, corpus and frozen forty-case split belong to Data Platform. The contract export is an explicit build-time operation:
 
 ```bash
-python -m app.cli contracts --directory ../devflow-data-platform/schemas/contracts/ai-mvp-v1 --check
+python -m tests.evaluation.schema_export --directory ../devflow-data-platform/schemas/contracts/ai-mvp-v1 --check
 python -m ruff check --isolated --target-version py313 --line-length 100 --select E,F,I,UP,B,ASYNC app tests
 python -m ruff format --isolated --target-version py313 --line-length 100 --check app tests
-python -m mypy --strict --python-version 3.13 app
+python -m mypy --strict --python-version 3.13 app tests/evaluation
 python -m pytest -q
-python -m app.cli evaluate-sdlc --data-root ../devflow-data-platform --output .local/evidence/mvp-ai-v1.mock.json
+python -m tests.evaluation.workflow_evaluation --data-root ../devflow-data-platform --output .local/evidence/mvp-ai-v1.mock.json
 ```
 
 The evaluator verifies all pins and split separation. It compares one ticket-only pass with one pass using an approved fixture lexical top-five corpus, reports classification/field/document contract counts and local latency/tokens, and calculates an **offline lexical reference** retrieval count. It is not the PostgreSQL hybrid benchmark, a workflow success score or human semantic review. Tuning cases are excluded from independent functional counts. Eleven backend/security/recovery cases remain `NOT_MEASURED` by this model runner. `releaseReady` remains false. `--real-model` explicitly opts into billable provider calls using `DEVFLOW_AI_PROVIDER_KEY`; no real-provider calls were made in this implementation session.

@@ -144,7 +144,7 @@ def validate_source(source: str, relative_path: str | Path) -> list[str]:
     errors: list[str] = []
     module = _package_parts(relative_path)
     feature = module[1] if len(module) > 1 and module[0] == "app" else None
-    is_composition = feature in {"api", "config", "dependencies", "main", "workers", "cli"}
+    is_composition = feature in {"api", "config", "dependencies", "main", "workers"}
     own_module = ".".join(module)
     is_legacy = feature == "legacy"
     is_generic = feature in FEATURES and feature != "plugins" and not is_legacy
@@ -179,7 +179,6 @@ def validate_source(source: str, relative_path: str | Path) -> list[str]:
                     "app.dependencies",
                     "app.main",
                     "app.schemas",
-                    "app.cli",
                 )
             ):
                 errors.append(f"application must use abstract ports, forbidden import: {name}")

@@ -15,7 +15,7 @@ Standard Python entrypoints keep their conventional names: `main.py`, `settings.
 | `*_client.py`                     | Calls to another service                    | `sdlc/business_api_client.py`                |
 | `*_graph.py`                      | LangGraph orchestration                     | `plugins/employee_copilot/copilot_graph.py`  |
 | `*_worker.py`                     | Long-running process                        | `workers/ingestion_worker.py`                |
-| `*_evaluation.py`                 | Evaluation command                          | `cli/copilot_evaluation.py`                  |
+| `*_evaluation.py`                 | Developer evaluation module                 | `tests/evaluation/copilot_evaluation.py`     |
 | `*_policy.yaml`                   | Runtime policy                              | `config/retrieval_policy.yaml`               |
 | `<purpose>_v1.yaml`               | Versioned model prompt                      | `prompts/templates/employee_copilot_v1.yaml` |
 
@@ -48,8 +48,9 @@ from **112 to 103**:
 - Demo retrieval construction moved into in_memory_retriever.py.
 
 No compatibility wrapper modules were left behind. `requirements.txt` and HTTP/event
-contracts are unchanged. Prompt IDs, prompt contents, artifact output names and CLI
-subcommand names are preserved. Worker module commands now use explicit names:
+contracts are unchanged. Developer checks now run directly as modules under
+`tests/evaluation/`; their argument flags remain available. Removing the runtime
+dispatcher leaves 97 application Python modules. Worker commands use explicit names:
 
 ```bash
 python -m app.workers.workflow_worker
@@ -72,10 +73,10 @@ python -m app.workers.triage_worker
 | `app/artifacts/domain.py`                        | `app/artifacts/artifact_contracts.py`                |
 | `app/artifacts/local_fs.py`                      | `app/artifacts/local_artifact_store.py`              |
 | `app/artifacts/review.py`                        | `app/artifacts/review_package_service.py`            |
-| `app/cli/contracts.py`                           | `app/cli/schema_export.py`                           |
-| `app/cli/copilot.py`                             | `app/cli/copilot_evaluation.py`                      |
-| `app/cli/retrieval.py`                           | `app/cli/retrieval_evaluation.py`                    |
-| `app/cli/sdlc.py`                                | `app/cli/workflow_evaluation.py`                     |
+| Earlier schema export command                    | `tests/evaluation/schema_export.py`                  |
+| Earlier Copilot evaluation command               | `tests/evaluation/copilot_evaluation.py`              |
+| Earlier retrieval evaluation command             | `tests/evaluation/retrieval_evaluation.py`            |
+| Earlier SDLC evaluation command                  | `tests/evaluation/workflow_evaluation.py`             |
 | `app/config/base.yaml`                           | `app/config/runtime_defaults.yaml`                   |
 | `app/config/policies.py`                         | `app/config/runtime_policies.py`                     |
 | `app/config/providers.yaml`                      | `app/config/model_catalog.yaml`                      |
@@ -173,13 +174,6 @@ app/
 │   ├── artifact_contracts.py
 │   ├── local_artifact_store.py
 │   └── review_package_service.py
-├── cli/
-│   ├── __init__.py
-│   ├── __main__.py
-│   ├── copilot_evaluation.py
-│   ├── retrieval_evaluation.py
-│   ├── schema_export.py
-│   └── workflow_evaluation.py
 ├── config/
 │   ├── __init__.py
 │   ├── model_catalog.yaml

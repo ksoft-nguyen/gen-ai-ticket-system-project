@@ -22,7 +22,7 @@ jobs:
           python -m ruff format --isolated --target-version py313 --line-length 100
           --check app tests
       - name: Strict typing
-        run: python -m mypy --strict --python-version 3.13 app
+        run: python -m mypy --strict --python-version 3.13 app tests/evaluation
       - name: Tests and architecture boundaries
         run: python -m pytest -q
       - name: Audit pinned requirements

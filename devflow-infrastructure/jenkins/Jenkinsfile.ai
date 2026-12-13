@@ -29,13 +29,13 @@ pipeline {
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m ruff check --isolated --target-version py313 --line-length 100 --select E,F,I,UP,B,ASYNC app tests
 .venv/bin/python -m ruff format --isolated --target-version py313 --line-length 100 --check app tests
-.venv/bin/python -m mypy --strict --python-version 3.13 app
+.venv/bin/python -m mypy --strict --python-version 3.13 app tests/evaluation
 mkdir -p .local/evidence
 .venv/bin/python -m pytest --junitxml=.local/evidence/pytest.xml
-.venv/bin/python -m app.cli contracts --directory canonical-data/schemas/contracts/ai-mvp-v1 --check''' }
+.venv/bin/python -m tests.evaluation.schema_export --directory canonical-data/schemas/contracts/ai-mvp-v1 --check''' }
     }
     stage('Pinned baseline and improved mock contract smoke') {
-      steps { sh '.venv/bin/python -m app.cli evaluate-sdlc --data-root canonical-data --output .local/evidence/mvp-ai-v1.mock.json' }
+      steps { sh '.venv/bin/python -m tests.evaluation.workflow_evaluation --data-root canonical-data --output .local/evidence/mvp-ai-v1.mock.json' }
     }
     stage('Package runtime images') {
       steps { sh '''docker build --target api -t devflow/ai-api:$BUILD_NUMBER .

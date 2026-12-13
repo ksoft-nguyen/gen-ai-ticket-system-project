@@ -52,7 +52,6 @@ app/
   plugins/         Employee Copilot and generic analysis
   sdlc/            Reviewed workflow execution, checkpoints and artifacts
   workers/         Broker consumers and ingestion process
-  cli/             Evaluation, schema and ingestion commands
   artifacts/       Immutable stores and review package rendering
   safety/          Input guards, redaction and safe Markdown
   ...              Shared contracts, evaluation, observability and resilience
@@ -61,6 +60,8 @@ app/
 Offline indexing and online query execution remain separate. Canonical documents,
 evaluation fixtures and migrations stay in Data Platform. Generated reports and
 local artifacts go under ignored `.local/`, separately from application source.
+Developer evaluation and schema-check commands live in `tests/evaluation/`, outside
+the runtime package and Docker images. There is no `app/cli` dispatcher.
 
 ## LangChain provider
 
@@ -120,23 +121,23 @@ python -m app.workers.workflow_worker
 python -m app.workers.ingestion_worker
 python -m app.workers.triage_worker
 
-python -m app.cli --help
-python -m app.cli evaluate
-python -m app.cli evaluate-copilot --data-root ../devflow-data-platform
-python -m app.cli evaluate-sdlc --data-root ../devflow-data-platform --output .local/evaluation/sdlc.mock.json
-python -m app.cli contracts --directory ../devflow-data-platform/schemas/contracts/ai-mvp-v1 --check
-python -m app.cli ingest-demo
+python -m tests.evaluation.retrieval_evaluation
+python -m tests.evaluation.copilot_evaluation --data-root ../devflow-data-platform
+python -m tests.evaluation.workflow_evaluation --data-root ../devflow-data-platform --output .local/evaluation/sdlc.mock.json
+python -m tests.evaluation.schema_export --directory ../devflow-data-platform/schemas/contracts/ai-mvp-v1 --check
 
 python -m pytest -q
 python -m ruff check --isolated --target-version py313 --line-length 100 --select E,F,I,UP,B,ASYNC app tests
 python -m ruff format --isolated --target-version py313 --line-length 100 --check app tests
-python -m mypy --strict --python-version 3.13 app
+python -m mypy --strict --python-version 3.13 app tests/evaluation
 python -m pip_audit -r requirements.txt
 ```
 
 `pytest.ini` keeps async test discovery consistent, so `python -m pytest -q` works
 without extra flags. Architecture and naming checks run inside
 `tests/security/test_architecture.py`, including checks against the actual repository.
+Run evaluation modules from this directory with `python -m tests.evaluation.<module>`.
+The ingestion demo remains covered by `tests/retrieval/test_authorized_bm25.py`.
 Ruff and mypy options are explicit in the commands above and CI. There is no
 Makefile, project metadata file or separate scripts directory to maintain.
 Python is pinned directly in Docker and CI. Provider tests exercise the actual

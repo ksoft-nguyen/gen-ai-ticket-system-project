@@ -1,4 +1,4 @@
-"""Run `python -m app.cli evaluate`; all default fixtures are invented and tiny."""
+"""Evaluate tiny synthetic retrieval fixtures or verify a pinned external dataset."""
 
 import argparse
 import asyncio

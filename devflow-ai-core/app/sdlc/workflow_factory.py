@@ -2,6 +2,7 @@
 
 from app.config.settings import MvpSettings
 from app.embeddings.embedding_provider import Embedder
+from app.retrieval.chroma_vector_store import ChromaVectorStore
 from app.retrieval.postgres_retriever import PostgresRetriever
 from app.sdlc.business_api_client import AuthorizedClient
 from app.sdlc.model_gateway import LangChainModelGateway, MockModelGateway
@@ -30,6 +31,7 @@ def build_sdlc(*, database_url: str, business_url: str, token: str, cfg: MvpSett
         base_url=cfg.provider_url,
         mock=cfg.sdlc_provider == "mock",
     )
+    vector_store = ChromaVectorStore(cfg.chroma_host, cfg.chroma_port)
     close_callbacks = [embedder.aclose]
     if isinstance(gateway, LangChainModelGateway):
         close_callbacks.append(gateway.aclose)
@@ -58,7 +60,7 @@ def build_sdlc(*, database_url: str, business_url: str, token: str, cfg: MvpSett
             gateway=gateway,
             artifacts=store,
             client=AuthorizedClient(business_url, token),
-            retriever=PostgresRetriever(database_url, embedder),
+            retriever=PostgresRetriever(database_url, embedder, vector_store),
         )
     return SdlcRunner(
         close_callbacks=tuple(close_callbacks),
@@ -67,5 +69,5 @@ def build_sdlc(*, database_url: str, business_url: str, token: str, cfg: MvpSett
         gateway=gateway,
         artifacts=artifacts,
         client=AuthorizedClient(business_url, token),
-        retriever=PostgresRetriever(database_url, embedder),
+        retriever=PostgresRetriever(database_url, embedder, vector_store),
     )

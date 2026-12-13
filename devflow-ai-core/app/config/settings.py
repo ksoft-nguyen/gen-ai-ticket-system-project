@@ -26,6 +26,34 @@ class Settings(BaseSettings):
         exclude=True,
         validation_alias=AliasChoices("DEVFLOW_AI_DATABASE_URL", "AI_DATABASE_URL"),
     )
+    neo4j_uri: str | None = Field(
+        default=None,
+        repr=False,
+        exclude=True,
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_URI", "NEO4J_URI"),
+    )
+    neo4j_user: str = Field(
+        default="neo4j",
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_USER", "NEO4J_USER"),
+    )
+    neo4j_password: SecretStr | None = Field(
+        default=None,
+        repr=False,
+        exclude=True,
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_PASSWORD", "NEO4J_PASSWORD"),
+    )
+    neo4j_database: str = Field(
+        default="neo4j",
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_DATABASE", "NEO4J_DATABASE"),
+    )
+    graph_fixture_directory: Path = Field(
+        default=Path("/app/graph-fixtures"),
+        validation_alias="DEVFLOW_AI_GRAPH_FIXTURE_DIRECTORY",
+    )
+    graph_project_map: str = Field(
+        default="demo-sdlc:project-pay,demo-platform:project-city",
+        validation_alias="DEVFLOW_AI_GRAPH_PROJECT_MAP",
+    )
     rabbitmq_url: str | None = Field(
         default=None,
         repr=False,
@@ -60,6 +88,23 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def safe_config(self) -> "Settings":
+        if self.neo4j_uri:
+            graph = urlsplit(self.neo4j_uri)
+            if (
+                graph.username
+                or graph.password
+                or graph.query
+                or graph.fragment
+                or not graph.hostname
+            ):
+                raise ValueError("invalid_graph_store_target")
+            allowed_schemes = (
+                {"neo4j+s", "bolt+s"}
+                if self.environment == "production"
+                else {"neo4j", "neo4j+s", "bolt", "bolt+s"}
+            )
+            if graph.scheme not in allowed_schemes:
+                raise ValueError("invalid_graph_store_scheme")
         parsed = urlsplit(self.business_api_url)
         if (
             parsed.username
@@ -105,6 +150,31 @@ class MvpSettings(BaseSettings):
     provider_timeout_seconds: float = Field(default=45, gt=0, le=120)
     provider_max_retries: int = Field(default=2, ge=0, le=2)
     embedding_model: str = "text-embedding-3-small"
+    chroma_host: str = Field(
+        default="chroma",
+        validation_alias=AliasChoices("DEVFLOW_AI_CHROMA_HOST", "CHROMA_HOST"),
+    )
+    chroma_port: int = Field(
+        default=8000,
+        ge=1,
+        le=65535,
+        validation_alias=AliasChoices("DEVFLOW_AI_CHROMA_PORT", "CHROMA_PORT"),
+    )
+    neo4j_uri: str = Field(
+        default="bolt://neo4j:7687",
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_URI", "NEO4J_URI"),
+    )
+    neo4j_user: str = Field(
+        default="neo4j",
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_USER", "NEO4J_USER"),
+    )
+    neo4j_password: SecretStr | None = Field(
+        default=None,
+        repr=False,
+        exclude=True,
+        validation_alias=AliasChoices("DEVFLOW_AI_NEO4J_PASSWORD", "NEO4J_PASSWORD"),
+    )
+    neo4j_database: str = "neo4j"
     allowed_projects: str = "project-pay,project-city"
     tenant_id: str = "demo-tenant"
     artifact_backend: Literal["local", "s3"] = "local"
@@ -115,6 +185,21 @@ class MvpSettings(BaseSettings):
 
     @model_validator(mode="after")
     def approved_targets(self) -> "MvpSettings":
+        graph = urlsplit(self.neo4j_uri)
+        if graph.username or graph.password or graph.query or graph.fragment or not graph.hostname:
+            raise ValueError("invalid_graph_store_target")
+        if self.environment == "production" and graph.scheme not in {
+            "neo4j+s",
+            "bolt+s",
+        }:
+            raise ValueError("production_requires_tls_graph_store")
+        if self.environment != "production" and graph.scheme not in {
+            "neo4j",
+            "neo4j+s",
+            "bolt",
+            "bolt+s",
+        }:
+            raise ValueError("invalid_graph_store_scheme")
         for target in [self.provider_url, self.s3_endpoint]:
             if not target:
                 continue

@@ -6,6 +6,7 @@ import signal
 from app.config.settings import MvpSettings
 from app.embeddings.embedding_provider import Embedder
 from app.pipelines.knowledge_index_pipeline import index_published
+from app.retrieval.chroma_vector_store import ChromaVectorStore
 from app.workers.health_server import start_health_server
 
 
@@ -23,6 +24,7 @@ async def main() -> None:
         mock=cfg.sdlc_provider == "mock",
     )
     stop = asyncio.Event()
+    vectors = ChromaVectorStore(cfg.chroma_host, cfg.chroma_port)
     for sig in [signal.SIGINT, signal.SIGTERM]:
         asyncio.get_running_loop().add_signal_handler(sig, stop.set)
     ready_state = True
@@ -35,7 +37,13 @@ async def main() -> None:
     try:
         while not stop.is_set():
             try:
-                await index_published(url, cfg.tenant_id, cfg.allowed_projects.split(","), embedder)
+                await index_published(
+                    url,
+                    cfg.tenant_id,
+                    cfg.allowed_projects.split(","),
+                    embedder,
+                    vectors,
+                )
                 ready_state = True
             except Exception:
                 ready_state = False

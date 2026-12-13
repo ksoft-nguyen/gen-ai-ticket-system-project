@@ -1,4 +1,4 @@
-"""SQL-scoped lexical/exact-vector fusion; indexes are replaceable projections."""
+"""PostgreSQL-authorized lexical retrieval fused with scoped Chroma vector results."""
 
 from typing import Any
 
@@ -6,16 +6,26 @@ import psycopg
 from psycopg.rows import dict_row
 
 from app.embeddings.embedding_provider import Embedder
+from app.retrieval.chroma_vector_store import ChromaVectorStore
 from app.safety import redact
 from app.schemas.workflow_schemas import AiFailure, Evidence, Task
 
 
 class PostgresRetriever:
-    def __init__(self, url: str, embedder: Embedder | None = None):
-        self.url, self.embedder = url, embedder
+    def __init__(
+        self,
+        url: str,
+        embedder: Embedder | None = None,
+        vectors: ChromaVectorStore | None = None,
+    ):
+        self.url, self.embedder, self.vectors = url, embedder, vectors
 
     async def related(self, task: Task) -> list[dict[str, object]]:
         return await rank_related(task, self.embedder)
+
+    async def ready(self) -> None:
+        if self.vectors:
+            await self.vectors.heartbeat()
 
     async def retrieve(self, task: Task, query: str) -> tuple[list[Evidence], str]:
         allowed = [e.evidence_id for e in task.evidence if e.kind == "knowledge"]
@@ -37,34 +47,36 @@ ORDER BY score DESC, id LIMIT 20
             ).fetchall()
             vector_rows: list[dict[str, Any]] = []
             mode = "lexical"
-            if self.embedder:
+            if self.embedder and self.vectors:
                 try:
                     embedding = (await self.embedder.embed([query]))[0]
-                    vector_rows = await (
-                        await c.execute(
-                            (
+                    vector_hits = await self.vectors.query(
+                        embedding,
+                        tenant_id=task.tenant_id,
+                        project_id=task.project_id,
+                        limit=20,
+                    )
+                    vector_ids = [identity for identity, _ in vector_hits if identity in allowed]
+                    if vector_ids:
+                        vector_rows = await (
+                            await c.execute(
                                 """
-SELECT s.*, 1-(e.embedding OPERATOR(extensions.<=>) %s::extensions.vector) AS score FROM
-knowledge.ai_search_chunks s JOIN knowledge.chunk_embeddings e ON e.chunk_id=s.id WHERE
-s.tenant_id=%s AND s.project_id=%s AND s.id=ANY(%s) AND e.embedding_model=%s AND
-e.vector_version='ai-mvp-v1' ORDER BY e.embedding OPERATOR(extensions.<=>)
-%s::extensions.vector, s.id LIMIT 20
-"""
-                            ),
-                            (
-                                str(embedding),
-                                task.tenant_id,
-                                task.project_id,
-                                allowed,
-                                self.embedder.model,
-                                str(embedding),
-                            ),
-                        )
-                    ).fetchall()
-                    if vector_rows:
+SELECT * FROM knowledge.ai_search_chunks
+WHERE tenant_id=%s AND project_id=%s AND id=ANY(%s)
+""",
+                                (task.tenant_id, task.project_id, vector_ids),
+                            )
+                        ).fetchall()
+                        by_id = {row["id"]: row for row in vector_rows}
+                        vector_rows = [
+                            by_id[identity] for identity in vector_ids if identity in by_id
+                        ]
+                    if vector_hits:
                         mode = "hybrid-rrf"
                 except AiFailure:
                     mode = "lexical-fallback: embedding unavailable"
+                except Exception:
+                    mode = "lexical-fallback: vector store unavailable"
             scores: dict[str, float] = {}
             candidates: dict[str, dict[str, Any]] = {}
             for ranking in [lexical, vector_rows]:
@@ -109,6 +121,11 @@ async def rank_related(task: Task, embedder: Embedder | None) -> list[dict[str, 
         except AiFailure:
             methods.append("vector-unavailable")
     return [
-        dict(c, relation="POSSIBLE_RELATED", retrieval_methods=methods, review_required=True)
+        dict(
+            c,
+            relation="POSSIBLE_RELATED",
+            retrieval_methods=methods,
+            review_required=True,
+        )
         for c in sorted(candidates, key=lambda c: -ranks[str(c["ticket_id"])])[:5]
     ]

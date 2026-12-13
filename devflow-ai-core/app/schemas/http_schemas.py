@@ -49,6 +49,17 @@ class RetrievalResponse(HttpResponse):
     hits: list[SearchHit]
 
 
+class GraphPath(HttpResponse):
+    path_ids: list[str]
+    relation_types: list[str]
+    provenance: list[str]
+    verified: bool
+
+
+class GraphNeighborsResponse(HttpResponse):
+    paths: list[GraphPath]
+
+
 class IncidentRunResponse(HttpResponse):
     attempt_id: str
     status: Literal["OUTPUT_READY"]

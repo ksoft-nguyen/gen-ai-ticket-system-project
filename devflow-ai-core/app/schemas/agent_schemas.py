@@ -121,6 +121,12 @@ class RetrievalInput(StrictContract):
     max_results: int = Field(default=5, ge=1, le=20)
 
 
+class GraphNeighborsInput(StrictContract):
+    scope_ref: ID
+    entity_ids: list[ID] = Field(min_length=1, max_length=10)
+    depth: int = Field(default=1, ge=1, le=3)
+
+
 class PluginIdentity(StrictContract):
     id: ID
     version: str = Field(pattern=r"^\d+\.\d+\.\d+$")

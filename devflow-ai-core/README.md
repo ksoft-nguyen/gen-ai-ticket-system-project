@@ -45,8 +45,9 @@ app/
   prompts/         Versioned chat templates and Markdown artifact templates
   embeddings/      LangChain embeddings and synthetic offline vectors
   ingestion/       Authorized loading, chunking and ingestion use cases
-  retrieval/       Scoped lexical/vector retrieval and RRF fusion
-  pipelines/       Offline published-chunk indexing pipeline
+  retrieval/       PostgreSQL-authorized lexical + Chroma vector search, RRF fusion
+  graph_knowledge/ Scoped Neo4j graph traversal and graph contracts
+  pipelines/       Offline published-chunk projection into Chroma
   generation/      Grounded answers and citation validation
   agents/          Bounded generic agent graph and use cases
   plugins/         Employee Copilot and generic analysis
@@ -87,6 +88,29 @@ credentials. Live Copilot requires explicitly reviewed input/output prices befor
 budget admission. See `.env.example` and the
 [Copilot runbook](../devflow-infrastructure/docs/employee-copilot-v14-runbook.md).
 The standalone generic demo's `DEVFLOW_AI_PROVIDER=mock` is a separate setting.
+
+## Vector and graph retrieval
+
+The integrated SDLC retriever uses PostgreSQL for its governed published-chunk view and
+lexical search, Chroma for persisted cosine-vector candidates, and reciprocal-rank fusion
+to combine both lists. The index worker embeds published chunks and upserts them into the
+`published_knowledge_chunks` Chroma collection. At query time it filters by tenant and
+project, intersects Chroma IDs with the task's approved evidence IDs, and reloads final
+text and citation metadata from PostgreSQL. If Chroma is unavailable, retrieval reports a
+lexical fallback; it never treats Chroma metadata as authorization. Existing pgvector
+migrations remain for schema compatibility, but the AI Core retrieval/index path no longer
+reads or writes `knowledge.chunk_embeddings`.
+
+Neo4j stores the curated engineering graph used for dependency and ownership questions.
+The authenticated `POST /internal/v1/graph/neighbors` route supports one to three hops and
+only traverses verified relationships within the request's trusted tenant/project scope.
+In local profiles the Data Platform's synthetic graph fixture is loaded idempotently at API
+startup (`demo-sdlc` maps to `project-pay`; `demo-platform` maps to `project-city`). For
+example, querying `service-01-demo` with depth 2 returns its owning team along with the
+`DEPENDS_ON`/`OWNED_BY` relationship path and fixture provenance. Unverified relationships
+are not traversed. Both stores are persistent local services in Docker Compose and the
+Helm/K3s profile; configure `DEVFLOW_AI_CHROMA_HOST/PORT` and `DEVFLOW_AI_NEO4J_URI`,
+`DEVFLOW_AI_NEO4J_USER`, and `DEVFLOW_AI_NEO4J_PASSWORD` for other environments.
 
 The provider uses async calls, strict JSON schemas, bounded output tokens,
 timeouts and SDK retries. It rejects malformed, refused, truncated and unapproved

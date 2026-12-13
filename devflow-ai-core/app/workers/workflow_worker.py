@@ -101,7 +101,12 @@ async def main() -> None:
                             await runner.client.failed(task, "RETRY_EXHAUSTED")
                     except Exception:
                         print(
-                            json.dumps({"service": "ai-worker", "code": "RECONCILIATION_REQUIRED"}),
+                            json.dumps(
+                                {
+                                    "service": "ai-worker",
+                                    "code": "RECONCILIATION_REQUIRED",
+                                }
+                            ),
                             flush=True,
                         )
                 print(
@@ -117,6 +122,8 @@ async def main() -> None:
         if connection.is_closed or not connection.connected.is_set():
             raise RuntimeError("Broker unavailable")
         await runner.store.ready()
+        if runner.retriever and hasattr(runner.retriever, "ready"):
+            await runner.retriever.ready()
 
     health = await start_health_server(ready)
     tag = await queue.consume(handle)

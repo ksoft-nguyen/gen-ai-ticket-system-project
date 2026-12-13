@@ -18,12 +18,14 @@ from app.agents.analysis_runner import IdempotencyConflict, RunStopped
 from app.api.request_limits import BodyLimitMiddleware
 from app.config.settings import Settings
 from app.dependencies import Container, build_container, load_settings
+from app.graph_knowledge.neo4j_graph_store import Neo4jGraphStore
 from app.legacy.triage_run_repository import RunRepository
 from app.retrieval import RetrievalQuery
 from app.schemas.agent_schemas import (
     ArtifactManifest,
     GenericAnalysisInput,
     GenericRunResponse,
+    GraphNeighborsInput,
     RetrievalInput,
 )
 from app.schemas.http_schemas import (
@@ -31,6 +33,7 @@ from app.schemas.http_schemas import (
     CancellationResponse,
     CapabilitiesResponse,
     EmptyArtifactsResponse,
+    GraphNeighborsResponse,
     IncidentRunResponse,
     LivenessResponse,
     ReadinessResponse,
@@ -41,7 +44,10 @@ from app.shared import ActorScope
 AUTH_RESPONSES: dict[int | str, dict[str, Any]] = {
     401: {"model": ApiError, "description": "Internal service bearer token required"},
     403: {"model": ApiError, "description": "Scope or source access denied"},
-    503: {"model": ApiError, "description": "Service configuration or persistence unavailable"},
+    503: {
+        "model": ApiError,
+        "description": "Service configuration or persistence unavailable",
+    },
 }
 
 
@@ -49,12 +55,30 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     cfg = settings or load_settings()
     dependencies = container or build_container(cfg)
     runs = RunRepository(cfg.ai_database_url) if cfg.ai_database_url else None
+    graph_store = (
+        Neo4jGraphStore(
+            cfg.neo4j_uri,
+            cfg.neo4j_user,
+            cfg.neo4j_password.get_secret_value(),
+            cfg.neo4j_database,
+        )
+        if cfg.neo4j_uri and cfg.neo4j_password
+        else None
+    )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         try:
+            if graph_store:
+                await graph_store.ready()
+                project_map = dict(
+                    item.split(":", 1) for item in cfg.graph_project_map.split(",") if ":" in item
+                )
+                await graph_store.load_fixtures(cfg.graph_fixture_directory, project_map)
             yield
         finally:
+            if graph_store:
+                await graph_store.close()
             for close in reversed(application.state.close_callbacks):
                 await close()
 
@@ -73,8 +97,14 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         generate_unique_id_function=lambda route: generate_unique_id(route).replace("_", "-"),
         openapi_tags=[
             {"name": "Health", "description": "Public liveness and readiness checks"},
-            {"name": "Capabilities", "description": "Available mock execution capabilities"},
-            {"name": "Runs", "description": "Generic analysis, artifacts and cancellation"},
+            {
+                "name": "Capabilities",
+                "description": "Available mock execution capabilities",
+            },
+            {
+                "name": "Runs",
+                "description": "Generic analysis, artifacts and cancellation",
+            },
             {"name": "Retrieval", "description": "Authorized evidence retrieval"},
             {"name": "Incidents", "description": "Persisted incident triage status"},
         ],
@@ -88,6 +118,7 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     )
     app.add_middleware(BodyLimitMiddleware, limit=cfg.max_input_bytes + 8192)
     app.state.container = dependencies
+    app.state.graph_store = graph_store
     app.state.close_callbacks = []
     inflight = 0
 
@@ -114,7 +145,9 @@ def create_app(settings: Settings | None = None, container: Container | None = N
             credentials.credentials.encode(), token.encode()
         ):
             raise HTTPException(
-                401, "Service authentication required", headers={"WWW-Authenticate": "Bearer"}
+                401,
+                "Service authentication required",
+                headers={"WWW-Authenticate": "Bearer"},
             )
         return dependencies.scope
 
@@ -159,6 +192,8 @@ def create_app(settings: Settings | None = None, container: Container | None = N
                 await runs.ready()
             if getattr(app.state, "sdlc_runner", None):
                 await app.state.sdlc_runner.store.ready()
+            if graph_store:
+                await graph_store.ready()
         except Exception as exc:
             raise HTTPException(503, "AI persistence unavailable") from exc
         return {"status": "ready"}
@@ -194,8 +229,14 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         ),
         responses={
             **AUTH_RESPONSES,
-            408: {"model": ApiError, "description": "Execution admission deadline exceeded"},
-            409: {"model": ApiError, "description": "Run or attempt has a different request"},
+            408: {
+                "model": ApiError,
+                "description": "Execution admission deadline exceeded",
+            },
+            409: {
+                "model": ApiError,
+                "description": "Run or attempt has a different request",
+            },
             413: {"model": ApiError, "description": "Request size limit exceeded"},
             429: {"model": ApiError, "description": "Local execution capacity reached"},
         },
@@ -262,13 +303,17 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         response_model=GenericRunResponse,
         tags=["Runs"],
         summary="Get a generic run in the authorized scope",
-        responses={**AUTH_RESPONSES, 404: {"model": ApiError, "description": "Run not found"}},
+        responses={
+            **AUTH_RESPONSES,
+            404: {"model": ApiError, "description": "Run not found"},
+        },
     )
     async def generic_run(
         run_id: str,
         scope: AuthScope,
         scope_ref: str = Query(
-            default="", description="Authorized scope reference (local: synthetic-scope)"
+            default="",
+            description="Authorized scope reference (local: synthetic-scope)",
         ),
     ) -> GenericRunResponse:
         assert_scope(scope_ref, scope)
@@ -287,13 +332,17 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         tags=["Runs"],
         summary="Get the immutable artifact manifest for a run",
         response_model=ArtifactManifest | EmptyArtifactsResponse,
-        responses={**AUTH_RESPONSES, 404: {"model": ApiError, "description": "Run not found"}},
+        responses={
+            **AUTH_RESPONSES,
+            404: {"model": ApiError, "description": "Run not found"},
+        },
     )
     async def artifacts(
         run_id: str,
         scope: AuthScope,
         scope_ref: str = Query(
-            default="", description="Authorized scope reference (local: synthetic-scope)"
+            default="",
+            description="Authorized scope reference (local: synthetic-scope)",
         ),
     ) -> dict[str, object]:
         result = await generic_run(run_id, scope, scope_ref)
@@ -315,7 +364,8 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         run_id: str,
         scope: AuthScope,
         scope_ref: str = Query(
-            default="", description="Authorized scope reference (local: synthetic-scope)"
+            default="",
+            description="Authorized scope reference (local: synthetic-scope)",
         ),
     ) -> dict[str, str]:
         assert_scope(scope_ref, scope)
@@ -340,13 +390,35 @@ def create_app(settings: Settings | None = None, container: Container | None = N
             raise HTTPException(403, "Source unavailable") from None
         return {"hits": [asdict(hit) for hit in hits]}
 
+    @app.post(
+        "/internal/v1/graph/neighbors",
+        tags=["Retrieval"],
+        summary="Traverse approved engineering relationships in Neo4j",
+        response_model=GraphNeighborsResponse,
+        responses=AUTH_RESPONSES,
+    )
+    async def graph_neighbors(body: GraphNeighborsInput, scope: AuthScope) -> dict[str, object]:
+        assert_scope(body.scope_ref, scope)
+        if graph_store is None:
+            raise HTTPException(503, "Graph retrieval is not configured")
+        try:
+            paths = await graph_store.neighbors(tuple(body.entity_ids), scope, body.depth)
+        except ValueError:
+            raise HTTPException(422, "Invalid graph traversal") from None
+        except Exception:
+            raise HTTPException(503, "Graph retrieval unavailable") from None
+        return {"paths": paths}
+
     @app.get(
         "/internal/v1/runs/{attempt_id}",
         tags=["Incidents"],
         summary="Get persisted incident triage status",
         description="Requires incident persistence. Business API owns document authorization.",
         response_model=IncidentRunResponse,
-        responses={**AUTH_RESPONSES, 404: {"model": ApiError, "description": "Run not found"}},
+        responses={
+            **AUTH_RESPONSES,
+            404: {"model": ApiError, "description": "Run not found"},
+        },
     )
     async def run(attempt_id: str, scope: AuthScope) -> dict[str, str]:
         if runs is None:

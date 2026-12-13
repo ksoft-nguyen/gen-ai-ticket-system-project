@@ -10,6 +10,7 @@ boolean-py==5.0
 boto3==1.44.18
 botocore==1.44.18
 cachecontrol==0.15.0
+chromadb-client==1.5.9
 certifi==2026.11.20
 charset-normalizer==3.5.3
 click==8.5.1
@@ -50,6 +51,7 @@ markupsafe==3.0.4
 mdurl==0.1.2
 msgpack==1.2.4
 multidict==7.2.1
+neo4j==6.4.1
 mypy-extensions==1.2.0
 mypy==1.20.2
 openai==2.54.0

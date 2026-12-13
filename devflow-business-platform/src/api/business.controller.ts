@@ -41,7 +41,12 @@ import {
   verifyDataRelease,
   verifyWorkspaceCapability,
 } from "../database/data-release.js";
-import { verifiedIdentity, syntheticAccounts } from "./identity.js";
+import {
+  verifiedIdentity,
+  syntheticAccounts,
+  DEMO_PASSWORD,
+  passwordLoginSchema,
+} from "./identity.js";
 import {
   aiResultSchema,
   ticketInputSchema,
@@ -184,6 +189,8 @@ export class BusinessController {
       if (projects.some((project) => project.length > 0))
         accounts.push({
           id: account.id,
+          username: account.username,
+          email: account.email,
           displayName: String(user.display_name),
           role: "USER" as const,
         });
@@ -195,42 +202,49 @@ export class BusinessController {
     summary: "List available local demo accounts (synthetic environments only)",
   })
   @ApiOkResponse({
-    description: "Available account names; credentials are never included",
+    description:
+      "Local demo accounts and public prefill credentials; no bearer tokens",
+    schema: schemaRef("DemoAccounts"),
   })
   @Header("Cache-Control", "no-store")
   @Get("api/v1/auth/demo-accounts")
   async demoAccounts() {
-    return { accounts: await this.availableAccounts() };
+    const accounts = await this.availableAccounts();
+    return {
+      accounts,
+      demoCredentials: accounts[0]
+        ? { identifier: accounts[0].email, password: DEMO_PASSWORD }
+        : null,
+    };
   }
   @ApiTags("Session")
   @ApiOperation({
-    summary: "Sign in with a local demo account (synthetic environments only)",
+    summary:
+      "Sign in with username or email and password (synthetic environments only)",
   })
-  @ApiBody({
-    schema: {
-      type: "object",
-      required: ["accountId"],
-      additionalProperties: false,
-      properties: { accountId: { type: "string" } },
-    },
+  @ApiBody({ schema: schemaRef("PasswordLogin") })
+  @ApiOkResponse({
+    description: "Local synthetic user session credential",
+    schema: schemaRef("CredentialSession"),
   })
-  @ApiOkResponse({ description: "Local synthetic user session credential" })
+  @ApiUnauthorizedResponse(apiError("Invalid username/email or password"))
   @Header("Cache-Control", "no-store")
   @HttpCode(200)
-  @Post("api/v1/auth/demo-session")
-  async demoSession(@Body() body: unknown) {
+  @Post("api/v1/auth/login")
+  async passwordLogin(@Body() body: unknown) {
     const accounts = await this.availableAccounts();
-    if (
-      !body ||
-      typeof body !== "object" ||
-      !("accountId" in body) ||
-      Object.keys(body).length !== 1 ||
-      !accounts.some((account) => account.id === body.accountId)
-    )
-      throw new UnauthorizedException("Account unavailable");
+    const parsed = passwordLoginSchema.safeParse(body);
+    if (!parsed.success)
+      throw new UnauthorizedException("Invalid username/email or password");
+    const identifier = parsed.data.identifier.toLowerCase();
     const account = syntheticAccounts(this.cfg).find(
-      (account) => account.id === body.accountId,
-    )!;
+      (account) =>
+        [account.username, account.email, account.id].includes(identifier) &&
+        accounts.some((active) => active.id === account.id),
+    );
+    const passwordMatches = equal(parsed.data.password, DEMO_PASSWORD);
+    if (!account || !passwordMatches)
+      throw new UnauthorizedException("Invalid username/email or password");
     return { accessToken: account.token };
   }
   @ApiTags("Session")

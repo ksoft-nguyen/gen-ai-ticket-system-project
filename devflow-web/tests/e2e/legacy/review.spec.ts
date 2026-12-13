@@ -8,10 +8,10 @@ test("persisted seed supports real ticket, artifact review, ingestion and simula
     "Requires a migrated, seeded API and synthetic workspace worker.",
   );
   test.setTimeout(180000);
-  async function login(token: string) {
+  async function login(username: string) {
     await page.goto("/login");
-    await page.getByRole("button", { name: "Use session token" }).click();
-    await page.getByLabel("Session token", { exact: true }).fill(token);
+    await page.getByLabel("Username or email", { exact: true }).fill(username);
+    await page.getByLabel("Password", { exact: true }).fill("DevFlowDemo!2026");
     await page
       .getByRole("button", { name: "Sign in to workspace", exact: true })
       .click();
@@ -28,7 +28,7 @@ test("persisted seed supports real ticket, artifact review, ingestion and simula
       .getByRole("link", { name: label, exact: true })
       .click();
   }
-  await login("synthetic-requester-token");
+  await login("demo");
   await page
     .getByLabel("Project workspace")
     .selectOption({ label: "Payments Engineering" });
@@ -80,7 +80,7 @@ test("persisted seed supports real ticket, artifact review, ingestion and simula
   await expect(page).toHaveURL(/\/approvals\//);
   const attemptReviewPath = new URL(page.url()).pathname;
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await login("synthetic-admin-token");
+  await login("casey");
   await nav("Approvals");
   await page
     .locator('a[href="' + attemptReviewPath + '"]')
@@ -138,7 +138,7 @@ test("persisted seed supports real ticket, artifact review, ingestion and simula
   // Draft author is the administrator. An independent tech lead makes the external-action decision.
   const reviewPath = new URL(page.url()).pathname;
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await login("synthetic-reviewer-token");
+  await login("taylor");
   await nav("Approvals");
   await page
     .locator('a[href="' + reviewPath + '"]')

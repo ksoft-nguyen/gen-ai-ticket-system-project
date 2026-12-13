@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEMO_PASSWORD } from "../../dist/api/identity.js";
 import { BusinessController } from "../../dist/api/business.controller.js";
 import { TypeOrmWorkspaceStore } from "../../dist/database/workspace-store.js";
 import { workspaceRoutes } from "../../dist/contracts/workspace.js";
@@ -22,7 +23,7 @@ function controller(overrides: Partial<Config> = {}) {
 }
 afterEach(() => vi.restoreAllMocks());
 describe("Unified local account access", () => {
-  it("lists only configured, active project members without credentials", async () => {
+  it("prefills a public demo account and requires a valid username/email and password", async () => {
     vi.spyOn(TypeOrmWorkspaceStore.prototype, "find").mockImplementation(
       async (table, where = {}) => {
         if (table === "users")
@@ -44,18 +45,45 @@ describe("Unified local account access", () => {
     const api = controller();
     expect(await api.demoAccounts()).toEqual({
       accounts: [
-        { id: "demo-requester", displayName: "Alex Morgan", role: "USER" },
+        {
+          id: "demo-requester",
+          username: "demo",
+          email: "demo@devflow.test",
+          displayName: "Alex Morgan",
+          role: "USER",
+        },
       ],
+      demoCredentials: {
+        identifier: "demo@devflow.test",
+        password: DEMO_PASSWORD,
+      },
     });
-    expect(await api.demoSession({ accountId: "demo-requester" })).toEqual({
-      accessToken: cfg.DEV_REQUESTER_TOKEN,
-    });
-    for (const body of [
-      { accountId: "demo-reviewer" },
-      { accountId: "ai-service" },
-      { accountId: "demo-requester", role: "ADMIN" },
+    for (const identifier of [
+      "demo",
+      "demo@devflow.test",
+      " DEMO@DEVFLOW.TEST ",
+      "demo-requester",
     ])
-      await expect(api.demoSession(body)).rejects.toMatchObject({
+      expect(
+        await api.passwordLogin({ identifier, password: DEMO_PASSWORD }),
+      ).toEqual({ accessToken: cfg.DEV_REQUESTER_TOKEN });
+    expect(JSON.stringify(await api.demoAccounts())).not.toContain(
+      cfg.DEV_REQUESTER_TOKEN,
+    );
+    expect(JSON.stringify(await api.demoAccounts())).not.toContain(
+      cfg.INTERNAL_SERVICE_TOKEN,
+    );
+    for (const body of [
+      { accountId: "demo-requester" },
+      { identifier: "demo", password: "incorrect-password" },
+      { identifier: "demo", password: "" },
+      { identifier: "demo", password: DEMO_PASSWORD + " " },
+      { identifier: "taylor", password: DEMO_PASSWORD },
+      { identifier: "ai-service", password: DEMO_PASSWORD },
+      { identifier: "unknown@devflow.test", password: DEMO_PASSWORD },
+      { identifier: "demo", password: DEMO_PASSWORD, role: "ADMIN" },
+    ])
+      await expect(api.passwordLogin(body)).rejects.toMatchObject({
         status: 401,
       });
   });
@@ -70,11 +98,25 @@ describe("Unified local account access", () => {
         status: 404,
       });
       await expect(
-        controller(overrides).demoSession({ accountId: "demo-requester" }),
+        controller(overrides).passwordLogin({
+          identifier: "demo",
+          password: DEMO_PASSWORD,
+        }),
       ).rejects.toMatchObject({ status: 404 });
       expect(find).not.toHaveBeenCalled();
     },
   );
+  it("does not prefill or authenticate inactive or unconfigured accounts", async () => {
+    vi.spyOn(TypeOrmWorkspaceStore.prototype, "find").mockResolvedValue([]);
+    const api = controller();
+    expect(await api.demoAccounts()).toEqual({
+      accounts: [],
+      demoCredentials: null,
+    });
+    await expect(
+      api.passwordLogin({ identifier: "demo", password: DEMO_PASSWORD }),
+    ).rejects.toMatchObject({ status: 401 });
+  });
   it("defaults membership commands to User and rejects role escalation payloads", () => {
     const schema = workspaceRoutes.find(
       (r) => r.operation === "membership",

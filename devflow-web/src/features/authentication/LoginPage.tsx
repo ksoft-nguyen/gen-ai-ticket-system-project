@@ -5,7 +5,7 @@ import { api, ApiError } from "../../shared/api/api-client";
 import { LoginPreview, LoginSymbols } from "./LoginPreview";
 import "./login.css";
 
-type Account = { id: string; displayName: string; role: "USER" };
+type Credentials = { identifier: string; password: string };
 
 export function LoginPage() {
   const auth = useAuth();
@@ -19,8 +19,10 @@ export function LoginPage() {
     !from.startsWith("/login")
       ? from
       : "/";
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [accountId, setAccountId] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [demo, setDemo] = useState<Credentials | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(true);
   const [manual, setManual] = useState(false);
   const [token, setToken] = useState("");
@@ -29,20 +31,20 @@ export function LoginPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api<{ accounts: Account[] }>("/auth/demo-accounts", {
+    api<{ demoCredentials: Credentials | null }>("/auth/demo-accounts", {
       signal: controller.signal,
     })
-      .then(({ accounts: available }) => {
-        setAccounts(available);
-        setAccountId(available[0]?.id ?? "");
-        setManual(!available.length);
+      .then(({ demoCredentials }) => {
+        setDemo(demoCredentials);
+        setIdentifier(demoCredentials?.identifier ?? "");
+        setPassword(demoCredentials?.password ?? "");
       })
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
-        setManual(true);
-        if (!(e instanceof ApiError && e.status === 404))
+        if (e instanceof ApiError && e.status === 404) setManual(true);
+        else
           setError(
-            "Accounts could not be loaded. Use a workspace session token or reload.",
+            "Demo account could not be loaded. Enter your username/email and password, or reload.",
           );
       })
       .finally(() => {
@@ -61,9 +63,9 @@ export function LoginPage() {
       const credential = manual
         ? token.trim()
         : (
-            await api<{ accessToken: string }>("/auth/demo-session", {
+            await api<{ accessToken: string }>("/auth/login", {
               method: "POST",
-              body: JSON.stringify({ accountId }),
+              body: JSON.stringify({ identifier, password }),
             })
           ).accessToken;
       await auth.login(credential);
@@ -97,9 +99,7 @@ export function LoginPage() {
             Request, review, and approve in one workspace.
           </p>
           <form onSubmit={submit} aria-busy={pending || loading}>
-            {loading ? (
-              <p role="status">Loading available accounts…</p>
-            ) : manual ? (
+            {manual ? (
               <div className="fgroup">
                 <label className="flabel" htmlFor="session-token">
                   Session token
@@ -117,29 +117,72 @@ export function LoginPage() {
                 />
               </div>
             ) : (
-              <div className="fgroup">
-                <label className="flabel" htmlFor="account">
-                  Available account
-                </label>
-                <select
-                  className="account-input"
-                  id="account"
-                  value={accountId}
-                  onChange={(e) => setAccountId(e.target.value)}
-                  disabled={pending}
-                  required
-                >
-                  {accounts.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.displayName} · User
-                    </option>
-                  ))}
-                </select>
-                <p className="account-caption">
-                  All accounts can submit requests and approve reviews.
-                </p>
-              </div>
+              <>
+                <div className="fgroup">
+                  <label className="flabel" htmlFor="username">
+                    Username or email
+                  </label>
+                  <div className="field">
+                    <svg className="input-icon" aria-hidden="true">
+                      <use href="#ic-mail" />
+                    </svg>
+                    <input
+                      id="username"
+                      name="username"
+                      type="text"
+                      autoComplete="username"
+                      spellCheck={false}
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      placeholder="Enter your username or email"
+                      required
+                      disabled={pending || loading}
+                    />
+                  </div>
+                </div>
+                <div className="fgroup">
+                  <label className="flabel" htmlFor="password">
+                    Password
+                  </label>
+                  <div className="field has-toggle">
+                    <svg className="input-icon" aria-hidden="true">
+                      <use href="#ic-lock" />
+                    </svg>
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      disabled={pending || loading}
+                    />
+                    <button
+                      className="eye"
+                      type="button"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword(!showPassword)}
+                      disabled={pending || loading}
+                    >
+                      <svg aria-hidden="true">
+                        <use href={showPassword ? "#ic-eyeoff" : "#ic-eye"} />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                {demo && (
+                  <p className="account-caption">
+                    Demo credentials are prefilled. You can sign in directly.
+                  </p>
+                )}
+              </>
             )}
+            {loading && <p role="status">Loading demo account…</p>}
             {error && (
               <p className="login-error" role="alert">
                 {error}
@@ -149,14 +192,32 @@ export function LoginPage() {
               type="submit"
               className="primary"
               disabled={
-                pending || loading || !(manual ? token.trim() : accountId)
+                pending ||
+                loading ||
+                !(manual ? token.trim() : identifier.trim() && password)
               }
             >
               {pending ? "Signing in…" : "Sign in to workspace"}{" "}
               <span aria-hidden="true">→</span>
             </button>
           </form>
-          {!loading && accounts.length > 0 && (
+          {!loading &&
+            demo &&
+            (identifier !== demo.identifier || password !== demo.password) && (
+              <button
+                className="text-button account-toggle"
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  setIdentifier(demo.identifier);
+                  setPassword(demo.password);
+                  setError("");
+                }}
+              >
+                Reset demo account
+              </button>
+            )}
+          {!loading && !demo && (
             <button
               className="text-button account-toggle"
               type="button"
@@ -166,7 +227,7 @@ export function LoginPage() {
                 setError("");
               }}
             >
-              {manual ? "Use available account" : "Use session token"}
+              {manual ? "Use username and password" : "Use session token"}
             </button>
           )}
         </div>

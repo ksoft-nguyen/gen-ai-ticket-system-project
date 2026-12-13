@@ -5,6 +5,7 @@ import {
   type SchemaObject,
 } from "@nestjs/swagger";
 import { z } from "zod";
+import { passwordLoginSchema } from "./identity.js";
 import {
   aiResultSchema,
   commandSchema,
@@ -22,6 +23,20 @@ const models = {
   Ticket: ticketSchema,
   TicketSummary: ticketSummarySchema,
   Session: sessionSchema,
+  PasswordLogin: passwordLoginSchema,
+  CredentialSession: z.object({ accessToken: z.string() }),
+  DemoAccounts: z.object({
+    accounts: z.array(
+      z.object({
+        id: z.string(),
+        username: z.string(),
+        email: z.string(),
+        displayName: z.string(),
+        role: z.literal("USER"),
+      }),
+    ),
+    demoCredentials: passwordLoginSchema.nullable(),
+  }),
   Command: commandSchema,
   AiResult: aiResultSchema,
   TicketContext: z.object({

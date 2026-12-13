@@ -136,10 +136,20 @@ export async function workspaceFixture(
     if (path === "/auth/demo-accounts")
       value = {
         accounts: [
-          { id: "demo-admin", displayName: "Alex Morgan", role: "USER" },
+          {
+            id: "demo-admin",
+            username: "casey",
+            email: "casey@devflow.test",
+            displayName: "Alex Morgan",
+            role: "USER",
+          },
         ],
+        demoCredentials: {
+          identifier: "casey@devflow.test",
+          password: "DevFlowDemo!2026",
+        },
       };
-    else if (path === "/auth/demo-session")
+    else if (path === "/auth/login")
       value = { accessToken: "synthetic-admin-token" };
     else if (path === "/me")
       value = {

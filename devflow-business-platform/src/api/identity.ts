@@ -26,6 +26,15 @@ const cache = new Map<
   string,
   { expires: number; keys: z.infer<typeof jwkSchema>["keys"] }
 >();
+// Intentionally public credentials for the non-production synthetic demo only.
+// These are separate from the configured bearer/service credentials.
+export const DEMO_PASSWORD = "DevFlowDemo!2026";
+export const passwordLoginSchema = z
+  .object({
+    identifier: z.string().trim().min(1).max(254),
+    password: z.string().min(1).max(128),
+  })
+  .strict();
 export function syntheticAccounts(cfg: {
   DEV_REQUESTER_TOKEN: string;
   DEV_REVIEWER_TOKEN: string;
@@ -35,15 +44,21 @@ export function syntheticAccounts(cfg: {
   DEV_ENGINEER_TOKEN?: string | undefined;
 }) {
   return [
-    { id: "demo-requester", token: cfg.DEV_REQUESTER_TOKEN },
-    { id: "demo-reviewer", token: cfg.DEV_REVIEWER_TOKEN },
-    { id: "demo-admin", token: cfg.DEV_ADMIN_TOKEN },
-    { id: "demo-support", token: cfg.DEV_SUPPORT_TOKEN },
-    { id: "demo-qa", token: cfg.DEV_QA_TOKEN },
-    { id: "demo-engineer", token: cfg.DEV_ENGINEER_TOKEN },
-  ].filter(
-    (account): account is { id: string; token: string } => !!account.token,
-  );
+    { id: "demo-requester", username: "demo", token: cfg.DEV_REQUESTER_TOKEN },
+    { id: "demo-reviewer", username: "taylor", token: cfg.DEV_REVIEWER_TOKEN },
+    { id: "demo-admin", username: "casey", token: cfg.DEV_ADMIN_TOKEN },
+    { id: "demo-support", username: "jamie", token: cfg.DEV_SUPPORT_TOKEN },
+    { id: "demo-qa", username: "robin", token: cfg.DEV_QA_TOKEN },
+    { id: "demo-engineer", username: "sam", token: cfg.DEV_ENGINEER_TOKEN },
+  ]
+    .filter(
+      (account): account is { id: string; username: string; token: string } =>
+        !!account.token,
+    )
+    .map((account) => ({
+      ...account,
+      email: `${account.username}@devflow.test`,
+    }));
 }
 export async function verifiedIdentity(
   token: string,

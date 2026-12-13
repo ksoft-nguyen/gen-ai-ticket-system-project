@@ -354,10 +354,6 @@ test("@ui-contract re-signing in after reload restores the same persisted Copilo
   await expect(page).toHaveURL(/copilot\/pay-history$/);
   await page.reload();
   await expect(page).toHaveURL(/login$/);
-  await page.getByRole("button", { name: "Use session token" }).click();
-  await page
-    .getByLabel("Session token", { exact: true })
-    .fill("synthetic-admin-token");
   await page
     .getByRole("button", { name: "Sign in to workspace", exact: true })
     .click();

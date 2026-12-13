@@ -15,10 +15,20 @@ export class WorkspacePage {
   ) {}
   async login() {
     await this.page.goto("/login");
-    await this.page.getByRole("button", { name: "Use session token" }).click();
-    await this.page
-      .getByLabel("Session token", { exact: true })
-      .fill(this.actor.token);
+    await expect(this.page.locator(".login-shell form")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+    const tokenField = this.page.getByLabel("Session token", { exact: true });
+    if (await tokenField.isVisible()) await tokenField.fill(this.actor.token);
+    else {
+      await this.page
+        .getByLabel("Username or email", { exact: true })
+        .fill(this.actor.userId);
+      await this.page
+        .getByLabel("Password", { exact: true })
+        .fill("DevFlowDemo!2026");
+    }
     await this.page
       .getByRole("button", { name: "Sign in to workspace", exact: true })
       .click();

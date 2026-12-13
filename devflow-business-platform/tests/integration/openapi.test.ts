@@ -98,7 +98,7 @@ describe("Swagger HTTP documentation", () => {
         document.paths[url][RequestMethod[method].toLowerCase()];
       expect(operation.summary).toBeTruthy();
       expect(operation.responses).toBeTruthy();
-      if (url.includes("/health/") || url.includes("/auth/demo-")) {
+      if (url.includes("/health/") || url.includes("/auth/")) {
         expect(operation.security).toBeUndefined();
       } else {
         const scheme = url.startsWith("/internal/")

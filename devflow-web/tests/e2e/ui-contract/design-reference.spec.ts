@@ -17,8 +17,18 @@ for (const viewport of [
       route.fulfill({
         json: {
           accounts: [
-            { id: "demo-requester", displayName: "Alex Morgan", role: "USER" },
+            {
+              id: "demo-requester",
+              username: "demo",
+              email: "demo@devflow.test",
+              displayName: "Alex Morgan",
+              role: "USER",
+            },
           ],
+          demoCredentials: {
+            identifier: "demo@devflow.test",
+            password: "DevFlowDemo!2026",
+          },
         },
       }),
     );
@@ -34,7 +44,11 @@ for (const viewport of [
       viewport.width > 480 ? 440 : viewport.width - 38,
       0,
     );
-    for (const selector of ["#account", ".login-shell form > .primary"])
+    for (const selector of [
+      "#username",
+      "#password",
+      ".login-shell form > .primary",
+    ])
       expect((await page.locator(selector).boundingBox())?.height).toBe(52);
     await expect(page.locator(".auth-page .right")).toBeVisible({
       visible: viewport.width > 970,
@@ -128,44 +142,101 @@ test("@ui-contract v12 workspace foundations and page compositions", async ({
   });
 });
 
-test("@ui-contract login preselects a real account and reports authentication failures", async ({
+test("@ui-contract username and password are prefilled, editable and validated by the server", async ({
   page,
 }) => {
   await page.route("**/api/v1/auth/demo-accounts", (route) =>
     route.fulfill({
       json: {
-        accounts: [
-          { id: "demo-requester", displayName: "Alex Morgan", role: "USER" },
-          { id: "demo-reviewer", displayName: "Taylor Chen", role: "USER" },
-        ],
+        demoCredentials: {
+          identifier: "demo@devflow.test",
+          password: "DevFlowDemo!2026",
+        },
       },
     }),
   );
-  let selected = "";
-  await page.route("**/api/v1/auth/demo-session", (route) => {
-    selected = route.request().postDataJSON().accountId;
-    return route.fulfill({ json: { accessToken: "synthetic-demo-token" } });
-  });
-  await page.route("**/api/v1/me", (route) =>
-    route.fulfill({
+  let submitted: unknown;
+  let sessionChecked = false;
+  await page.route("**/api/v1/auth/login", (route) => {
+    submitted = route.request().postDataJSON();
+    return route.fulfill({
       status: 401,
-      json: { error: { code: "UNAUTHORIZED", message: "Account unavailable" } },
-    }),
-  );
+      json: { message: "Invalid username/email or password" },
+    });
+  });
+  await page.route("**/api/v1/me", (route) => {
+    sessionChecked = true;
+    return route.fulfill({ json: {} });
+  });
   await page.goto("/login");
   await expect(
+    page.getByLabel("Username or email", { exact: true }),
+  ).toHaveValue("demo@devflow.test");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue(
+    "DevFlowDemo!2026",
+  );
+  await expect(
     page.getByLabel("Available account", { exact: true }),
-  ).toHaveValue("demo-requester");
-  await expect(page.getByLabel("Work email", { exact: true })).toHaveCount(0);
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Use session token", exact: true }),
+  ).toHaveCount(0);
   await page
-    .getByLabel("Available account", { exact: true })
-    .selectOption("demo-reviewer");
+    .getByRole("button", { name: "Show password", exact: true })
+    .click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
+    "type",
+    "text",
+  );
+  await page
+    .getByRole("button", { name: "Hide password", exact: true })
+    .click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
+  await page
+    .getByLabel("Username or email", { exact: true })
+    .fill("taylor@devflow.test");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await page
     .getByRole("button", { name: "Sign in to workspace", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toContainText("Account unavailable");
-  expect(selected).toBe("demo-reviewer");
+  await expect(page.getByRole("alert")).toContainText(
+    "Invalid username/email or password",
+  );
+  expect(submitted).toEqual({
+    identifier: "taylor@devflow.test",
+    password: "wrong-password",
+  });
+  expect(sessionChecked).toBe(false);
   await expect(page).toHaveURL(/login$/);
+  await page
+    .getByRole("button", { name: "Reset demo account", exact: true })
+    .click();
+  await expect(
+    page.getByLabel("Username or email", { exact: true }),
+  ).toHaveValue("demo@devflow.test");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue(
+    "DevFlowDemo!2026",
+  );
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("@ui-contract prefilled credentials sign in without an account picker", async ({
+  page,
+}) => {
+  const calls = await workspaceFixture(page);
+  const login = calls.find(
+    (call) => call.path === "/auth/login" && call.method === "POST",
+  );
+  expect(login?.body).toEqual({
+    identifier: "casey@devflow.test",
+    password: "DevFlowDemo!2026",
+  });
+  await expect(
+    page.getByLabel("Current project role", { exact: true }),
+  ).toHaveText("User");
 });
 
 test("@ui-contract token login remains available when demo accounts are disabled", async ({

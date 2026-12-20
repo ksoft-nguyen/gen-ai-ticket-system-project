@@ -291,74 +291,20 @@ That targeted command does not reset the workspace or Copilot fixtures. See the
 
 ## AWS target architecture and deployment strategy
 
-The following is the recommended AWS target for a staged DevFlow deployment. It adapts the
-provided cloud architecture to this repository's infrastructure profile: the application and
-data services use separate VPCs connected with private routes, while the workload services run
-on private EKS nodes. The Terraform and Helm assets are in
-[devflow-infrastructure](devflow-infrastructure/README.md#aws-cloud-deployment); this diagram
-describes the intended topology and does not mean that AWS resources are currently running.
+The attached image is the recommended AWS target for a staged DevFlow deployment. Its major
+layers are DNS and edge protection, CloudFront and S3 for the React frontend, an ALB and EKS
+for APIs and workers, private data services, and a CI/CD and observability layer.
 
-```mermaid
-flowchart LR
-  USERS["Employees and engineers"] --> DNS["Amazon Route 53"]
-  DNS --> CF["Amazon CloudFront"]
-  EDGESEC["AWS WAF and Shield Standard"] -. edge protection .-> CF
+![DevFlow AI recommended AWS target architecture](devflow-infrastructure/docs/aws-target-architecture.png)
 
-  subgraph APP["Application VPC across two Availability Zones"]
-    subgraph PUBLIC["Public subnets"]
-      ALB["Application Load Balancer"]
-      NAT["NAT gateways"]
-    end
-    subgraph PRIVATE["Private application subnets"]
-      subgraph EKS["Amazon EKS cluster"]
-        API["Business API"]
-        WFLOW["Workflow and workspace workers"]
-        AIAPI["AI Core API"]
-        AIWORKER["AI SDLC and ingestion workers"]
-        CHROMA["Chroma vector database"]
-        NEO4J["Neo4j knowledge graph"]
-        MIGRATE["One-shot Liquibase migration job"]
-      end
-      EFS[("Encrypted EFS for API evidence files")]
-      VPCE["Private S3 and ECR endpoints"]
-    end
-  end
-
-  subgraph DATA["Data and integration VPC private subnets"]
-    RDS[("Amazon RDS PostgreSQL")]
-    MQ[("Amazon MQ RabbitMQ")]
-  end
-
-  WEB[("Private S3 static web origin")]
-  ECR[("Amazon ECR")]
-  CF -->|static frontend through OAC| WEB
-  CF -->|API requests| ALB
-  EDGESEC -. regional API rules .-> ALB
-  ALB --> API
-  APP <-->|private routes and VPC peering| DATA
-  API --> RDS
-  WFLOW --> RDS
-  AIAPI --> RDS
-  WFLOW --> MQ
-  AIWORKER --> MQ
-  AIAPI --> CHROMA
-  AIWORKER --> CHROMA
-  AIAPI --> NEO4J
-  AIWORKER --> NEO4J
-  API --> EFS
-  EKS --> VPCE
-  VPCE --> ECR
-
-  SECRETS["AWS Secrets Manager and KMS"] -. Pod Identity and External Secrets .-> EKS
-  SOURCE["Git source control"] --> JENKINS["Private Jenkins EC2 managed with SSM"]
-  JENKINS --> ECR
-  JENKINS -. reviewed Helm release .-> EKS
-  API --> OTEL["OpenTelemetry collection"]
-  WFLOW --> OTEL
-  AIAPI --> OTEL
-  OTEL --> OBS["Private Prometheus Grafana Loki and Tempo"]
-  OTEL -. optional managed export .-> AWSOBS["Amazon CloudWatch and AWS X-Ray"]
-```
+This is a target design, not evidence that AWS resources are currently running. The repository's
+Terraform and Helm profile is documented in
+[devflow-infrastructure](devflow-infrastructure/README.md#aws-cloud-deployment). It currently
+uses separate application and data VPCs connected by private routes, a private self-hosted
+OpenTelemetry and Prometheus/Grafana/Loki/Tempo stack, and EFS for the API evidence directory.
+The image instead shows a single application VPC, CloudWatch/X-Ray, and S3 artifact storage;
+those choices require explicit alignment with the repository's current IaC and application
+storage adapter before deployment.
 
 ### Deployment strategy
 

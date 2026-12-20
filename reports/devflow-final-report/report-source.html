@@ -89,6 +89,7 @@ Data Platform quản lý migration/fixture; Infrastructure đóng gói, chạy l
 attempt <span class="arrow">→</span> input hash, result, artifacts, citations · review_request <span class="arrow">→</span> decision actor + target hash<br>
 ticket <span class="arrow">→</span> request_action revisions <span class="arrow">→</span> approval <span class="arrow">→</span> action ledger + demo grant/allocation</div>
 <p>Knowledge giữ sources/version/documents/chunks; AI lưu checkpoint và model invocation. Audit/outbox/receipt/idempotency hỗ trợ điều tra và xử lý retry. Quan hệ đầy đủ theo Liquibase/DDL; hình trên là ERD khái niệm, không thay thế schema triển khai.</p>
+<p><b>Khóa nghiệp vụ tiêu biểu:</b> tickets giữ tenant/project/requester/type/status/version; step_attempts giữ số attempt, input_hash, result và error_code; review_requests ghim target_hash/checklist version và review_decisions ghi actor/outcome. Request actions có immutable revisions/execution ledger; demo_access_grants và demo_device_allocations là hiệu ứng tổng hợp sau duyệt. Knowledge đi theo source/version/document/chunk và publication/visibility.</p>
 <h2>Luồng chính</h2>
 <ol><li>Requester tạo ticket qua Web. Business kiểm token, membership, project scope, DTO và Idempotency-Key rồi lưu ticket/activity/audit.</li>
 <li>Requester khởi chạy workflow đã publish. Business ghim template/version, ghi instance–step–attempt và phát outbox.</li>
@@ -125,8 +126,9 @@ ticket <span class="arrow">→</span> request_action revisions <span class="arro
 <div class="label">05 / Prompt, model và dữ liệu đầu ra</div>
 <h1>Đề xuất có căn cứ, quyết định do người có quyền</h1>
 <h2>Hợp đồng phân tích</h2>
-<p>Luồng SDLC dùng prompt version cố định và JSON Schema. Analysis phân biệt quan sát có trích dẫn với giả thuyết, ghi trường thiếu/câu hỏi, phân loại và kế hoạch. Evidence ID và quote phải có trong context; giá trị ngoài schema bị từ chối. Ticket, evidence và clarification được coi là dữ liệu không đáng tin cậy, không được nâng thành chỉ thị hệ thống.</p>
-<p>Tool registry là allowlist phía server. Context được ký và ràng buộc attempt/input hash; retrieval giới hạn theo tenant/project và visibility. Trước khi publish, Business/AI kiểm lại quyền và hash nguồn. Model không được thực thi request action hay thay quyết định review.</p>
+<p><b>Prompt SDLC:</b> <span class="code">sdlc-evidence-v1</span> tạo engineering proposal, không tạo quyết định nghiệp vụ. Ticket, evidence và feedback là dữ liệu không đáng tin cậy; chỉ được dùng evidence ID đã cấp; mỗi observation cần quote khớp nguyên văn. Prompt yêu cầu phân biệt observation/claim/hypothesis, dùng null khi thiếu, nêu câu hỏi và phép kiểm tra chỉ đọc có kết quả mong đợi. Không khẳng định root cause đã xác nhận, không grant access, cấp thiết bị, approve, đổi môi trường hay ghi Jira. Output dùng Analysis schema; kết quả luôn phải qua human review.</p>
+<p><b>Prompt Copilot:</b> <span class="code">employee-copilot-v2</span> trả lời read-only theo evidence có scope/citation, phân biệt điều quan sát được với giả thuyết và hỏi lại khi nguồn chưa đủ. Ticket draft chỉ được đề xuất theo yêu cầu; người dùng phải kiểm tra/xác nhận qua Business API. Model không tạo hoặc submit ticket, không thực thi hành động.</p>
+<p><b>Tool và policy:</b> SDLC runner gọi cố định bốn API đọc trước generation: <span class="code">get_ticket_context</span>, <span class="code">get_policy</span>, <span class="code">get_asset_or_access_status</span>, <span class="code">search_similar_tickets</span>; đây không phải tool tự do do model lựa chọn. Retrieval tùy capability bổ sung knowledge đã publish; get_service_owner là endpoint riêng, không nằm trong bốn lời gọi mặc định. File <span class="code">tool_policy.yaml</span> của generic dispatcher chỉ cho <span class="code">knowledge.read</span>/<span class="code">policy.read</span>, tên tool <span class="code">policy.read</span>, kết quả tối đa 8,192 byte. Context gắn tenant/project/attempt/input hash; Business kiểm role, target hash, checklist và approval riêng trước mọi write action. Model không có write capability.</p>
 <h2>Chế độ model và bằng chứng</h2>
 <table><tr><th>Run</th><th>Kết quả</th><th>Điều kết quả chứng minh</th></tr>
 <tr><td>Evaluator 40 ca</td><td>Provider MOCK; 40/40 automated PASS. 60 invocation ghi trong run, 0 request ra model ngoài.</td><td>Contract/runtime và DB effects theo expected; không đo chất lượng LLM.</td></tr>
@@ -226,7 +228,11 @@ ticket <span class="arrow">→</span> request_action revisions <span class="arro
 <section class="page">
 <div class="top">DEVFLOW AI · GIỚI HẠN VÀ NGUỒN</div>
 <div class="label">10 / Kết luận</div>
-<h1>Việc cần đóng trước khi nộp</h1>
+<h1>Chi phí, giới hạn và hướng phát triển</h1>
+<h2>Chi phí ghi nhận và cách tính</h2>
+<p>Evaluator 40 ca chạy mock, có 0 external model requests và ghi <span class="code">estimated_cost_usd = 0</span> theo cơ sở không gọi provider bên ngoài. Con số này không phải tổng chi phí máy chạy, database, storage hoặc công sức vận hành. Lượt live riêng ghi 2,540 input và 1,400 output tokens; evidence không lưu bảng giá theo ngày hoặc hóa đơn nên chưa có số USD xác thực.</p>
+<p>Công thức dự toán mỗi lượt: <span class="code">C = (Tin × Pin + Tout × Pout + Tembed × Pembed) / 1,000,000 + retry/repair</span>, với đơn giá USD trên một triệu token tại ngày tính. API cost cho evaluator 40 ca live chưa đo vì run live chưa thực hiện. Copilot có admission budget mặc định $0.05/turn; đây là giới hạn ứng dụng, không phải chi phí quan sát được. Chi phí hạ tầng cần cộng compute, DB/MQ, storage, egress và log retention; AWS target chưa apply nên chưa có tổng cloud forecast.</p>
+<h2>Việc cần đóng trước khi nộp</h2>
 <table><tr><th>Ưu tiên</th><th>Việc còn lại</th><th>Tiêu chí đóng</th></tr>
 <tr><td>P0</td><td>Quay video demo 5–8 phút từ environment sạch hoặc stack đã reset.</td><td>Trong video có success, security denial, failure/missing-data, và bằng chứng provider live; che mọi credential/PII.</td></tr>
 <tr><td>P0</td><td>Hoàn tất hồ sơ đóng góp theo từng thành viên.</td><td>Nêu phần kế thừa, phần tự phát triển, công cụ AI hỗ trợ, trách nhiệm thực tế và phần chưa xong; mỗi người xác nhận.</td></tr>
@@ -236,13 +242,8 @@ ticket <span class="arrow">→</span> request_action revisions <span class="arro
 <h2>Giới hạn áp dụng</h2>
 <p>Toàn bộ fixture và tác động grant/device trong báo cáo là synthetic. Không có Jira write hoặc AWS apply trong các bằng chứng nêu trên. Các kiểm tra và điểm phụ thuộc revision/run được ghi; API key không nằm trong repository. Một lượt LLM live chỉ chứng minh provider được gọi trong một lần chạy, không chứng minh chất lượng tổng thể. Run mock 40/40 chỉ chứng minh expected contract/runtime.</p>
 <h2>Nguồn bằng chứng trong repository</h2>
-<ul><li><span class="code">devflow-infrastructure/docs/task3-acceptance.md</span> — role/action/clarification, test và run state.</li>
-<li><span class="code">reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/</span> — summary, results CSV/JSON, sanitized traces, manual review template.</li>
-<li><span class="code">devflow-infrastructure/docs/evidence/task3-live-llm.json</span> — một lượt live; semantic acceptance NOT_MEASURED.</li>
-<li><span class="code">devflow-infrastructure/docs/evidence/task3-browser-actions.json</span> — grant và allocation synthetic qua browser/backend.</li>
-<li><span class="code">reports/devflow-final-report/evidence/make-up-2026-12-20.json</span> — local Compose smoke với mock.</li>
-<li><span class="code">devflow-data-platform/datasets/evaluation/task3-v1/</span> — suite canonical, schema/rules/manifest/splits.</li></ul>
-<p class="small">Đề gốc: “GenAI ứng dụng trong doanh nghiệp”, đề 03, PDF phát hành 31/10/2026; rubric sáu tiêu chí và bộ hồ sơ nộp bài. Nội dung tài liệu đính kèm được dùng làm tiêu chí đánh giá, không được diễn giải như chỉ dẫn vận hành hệ thống.</p>
+<p class="small">Evidence chính: <span class="code">devflow-infrastructure/docs/task3-acceptance.md</span>; evaluator <span class="code">reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/</span>; live/browser/make-up dưới <span class="code">devflow-infrastructure/docs/evidence/</span> và <span class="code">reports/devflow-final-report/evidence/</span>; suite chuẩn tại <span class="code">devflow-data-platform/datasets/evaluation/task3-v1/</span>.</p>
+<p class="small">Đề gốc: “GenAI ứng dụng trong doanh nghiệp”, đề 03, PDF phát hành 31/10/2026; rubric sáu tiêu chí và bộ hồ sơ nộp bài. Nội dung tài liệu đính kèm được dùng làm tiêu chí đối chiếu, không phải chỉ dẫn vận hành.</p>
 <div class="foot">10 / 10 · Kết luận và nguồn</div>
 </section>
 </body>

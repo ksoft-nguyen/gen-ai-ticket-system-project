@@ -1,25 +1,26 @@
 # DevFlow rubric reassessment
 
-**Estimated technical score: 86/100** (self-assessment against the six rubric weights in the course brief; not an official instructor score).
-
-The attached PDF's 57/100 score describes its earlier 20 December source snapshot. This reassessment uses the current repository and the newer implementation/evidence listed below. It does not claim release readiness or replace the instructor's evaluation.
+**Estimated technical score: 86/100.** This is a self-assessment against the six weights in the course brief, not an official instructor score or an acceptance certificate. The updated [10-page report](../DevFlow_Bao_cao_do_an.pdf) uses the current implementation and recorded evidence as of 20 December 2026.
 
 | Criterion | Max | Estimate | Evidence and remaining deduction |
 | --- | ---: | ---: | --- |
-| Problem and data | 10 | **9** | Scoped synthetic workspace data, versioned schemas and a frozen 40-case suite with expected states, sources, rules and splits. The corpus is synthetic and does not establish performance on a real enterprise distribution. |
-| Business functionality | 25 | **22** | Ticket/workflow/review and approved demo-action paths are implemented; actual browser proof records one grant and one device allocation. Requester clarification now moves a `NEED_INFO` ticket into a new immutable attempt. The protected control adapter still cannot provision the TKT-08 fixture, and clarification has not had a live DB/browser integration run in this environment. |
-| AI design and quality | 20 | **16** | A real provider call in the main workflow passed schema and grounding checks and persisted input, output and review artifacts. The 40-case mock result verifies contracts/runtime, not model quality; semantic acceptance remains `NOT_MEASURED`. |
-| Safety and reliability | 20 | **18** | Server-side scope checks, independent approval, payload-hash binding, idempotency, audit and synthetic DB effect checks are covered by the existing isolation and browser evidence. The current local Business run skipped database-dependent suites because no test database URL is configured. |
-| Testing and measurement | 15 | **13** | The frozen run passed 40/40 automated checks (10 tuning, 20 independent functional, 5 security, 5 recovery); workflow contract checks passed 20/20 against 16/20 for the baseline; p50/p95 and redacted per-case traces are recorded. Full-suite live-model tokens, cost and semantic marks are still unavailable. |
-| Handoff and demo | 10 | **8** | Repository READMEs, `.env.example` files, dependencies, startup/reset instructions, seed data and demo accounts are documented. A finished 5–8 minute demo video and explicit member contribution statements were not found. |
-| **Total** | **100** | **86** | Evidence-backed estimate; no score is added for cloud or framework count. |
+| Problem and data | 10 | **9** | Scoped synthetic workspace data, versioned schemas and a pinned 40-case suite with expected states, source/rules and splits. The corpus does not establish performance on a real enterprise distribution. |
+| Business functionality | 25 | **22** | Ticket/workflow/review and approved demo-action paths are implemented. Browser evidence records one synthetic access grant and one device allocation. Requester clarification supersedes the pending review and queues a new immutable attempt; focused unit tests cover the lifecycle. The controlled E2E adapter still cannot provision the private TKT-08 fixture, and no external provisioning is implemented. |
+| AI design and quality | 20 | **16** | One real provider call in the main workflow passed schema and grounding checks and persisted input, output and review artifacts. The 40-case run uses a mock provider; semantic acceptance remains `NOT_MEASURED`. |
+| Safety and reliability | 20 | **18** | Server-side role/scope checks, independent approval, payload-hash binding, idempotency, audit and synthetic database effects are covered by recorded tests and browser evidence. No cloud security validation or external provisioning proof exists. |
+| Testing and measurement | 15 | **13** | Frozen suite passed 40/40 automated checks: 10 tuning, 20 independent functional, 5 security and 5 recovery. On the same 20 independent cases, workflow contract pass was 20/20 versus baseline 16/20; traces are redacted and p50/p95 are recorded for the mock run. Full live-suite tokens/cost and independent semantic marks remain unavailable. |
+| Handoff and demo | 10 | **8** | Repository READMEs, environment examples, dependencies, startup/reset steps, seed data, demo accounts, architecture and UI evidence are present. A recorded 5–8 minute demo video and explicit member contribution statements are still missing. |
+| **Total** | **100** | **86** | Evidence-backed estimate; no points are added for framework count or cloud architecture alone. |
 
-## Verification performed for this reassessment
+## Recorded verification
 
-- Business Platform: build and lint passed; 96 runnable tests passed, 20 database-dependent tests were skipped, and the in-memory OpenAPI integration tests passed.
-- Web: lint, TypeScript check, production build, synchronized workspace-operation check and 20 tests passed.
-- The clarification/resume lifecycle has two focused Business unit tests covering `NEED_INFO`, reviewer blocking, requester-only submission, review supersession, idempotent replay and re-queuing a new attempt.
-- The recorded evaluator evidence remains the 40/40 mock run at [`task3-v1-run-2026-12-20-002`](task3-v1-run-2026-12-20-002/). It records `semantic_acceptance=NOT_MEASURED`, unknown token usage and `release_ready=false`.
-- A separate single-call live-model proof and browser action proof are in [Infrastructure evidence](../../../devflow-infrastructure/docs/evidence/).
+- Business Platform: 114 tests passed with no skips in the configured isolated run.
+- AI Core: 189 tests passed. Data Platform: 25 tests passed; Ruff and strict mypy passed. Web: 20 tests passed, with lint, TypeScript, production build and consistency checks passing. Kubernetes chart tests: 7 passed.
+- Task3 evaluator run `task3-e908645d22ad4fb8` passed 40/40 against real Business HTTP and disposable PostgreSQL with provider mode `MOCK_CONTRACT_AND_RUNTIME`. It recorded 0 external model requests, 60 provider invocations, p50 885.21 ms, p95 1,261.15 ms, unknown token usage and `release_ready=false`.
+- Separate live evidence records one call using `gpt-4.1-mini-2025-04-14`, with schema/grounding validation, WAITING_REVIEW, 2,540 input and 1,400 output tokens, and input/output/review artifacts. It is not a quality benchmark.
+- Separate browser evidence records a single synthetic grant and a single synthetic device allocation after approval. It does not show an external system being provisioned.
+- Local `make up` passed workflow smoke checks using the default mock provider; this is not the live-model evaluation.
 
-The full 40-case live-model evaluation remains unrun because neither `OPENAI_API_KEY` nor `DEVFLOW_AI_PROVIDER_KEY` is configured locally. The local Compose stack was subsequently rebuilt and verified through `make up` using the default mock provider; that smoke run does not replace the live-model evaluation. No credential was requested or copied into the repository. The 86-point estimate therefore remains conditional; the strongest remaining score gains are a completed live quality run with independent semantic review, a controlled clarification E2E scenario, and the missing video/contribution handoff evidence.
+## What the score does not claim
+
+The full 40-case live-model evaluation was approved but could not start because the required local private credential and disposable PostgreSQL service were unavailable. Semantic usefulness/evidence scoring remains `NOT_MEASURED`; mock contract passes do not measure model quality. The video and member contribution statements required by the brief are not present in the current working tree. The AWS architecture is a target design; no AWS apply was performed. These gaps remain visible even though the estimated technical score is 86/100.

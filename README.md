@@ -15,7 +15,7 @@ dependencies, databases, and generated build output.
 | [devflow-ai-core](devflow-ai-core/README.md) | Python agents, mock/live adapters and retrieval | Python and `requirements.txt` |
 | [devflow-data-platform](devflow-data-platform/README.md) | PostgreSQL schema, Liquibase, seed data and data contracts | Python and uv |
 | [devflow-infrastructure](devflow-infrastructure/README.md) | Docker Compose, local Kubernetes and deployment assets | Docker Compose; local runbook and reset steps |
-| [reports/devflow-final-report](reports/devflow-final-report/README.md) | Final report, current rubric reassessment and portable evidence | PDF and repository evidence |
+| [PDF report](reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf) · [rubric reassessment](reports/devflow-final-report/evidence/score-reassessment-2026-12-20.md) | Current 10-page report, scoring and portable evidence | PDF and repository evidence |
 
 Clone into a new directory:
 
@@ -279,7 +279,7 @@ to run the [evaluator](devflow-ai-core/tests/evaluation/task3_evaluation.py) or 
 records semantic `PASS`/`FAIL` separately from the automated result and remains `NOT_REVIEWED`
 until a reviewer completes it.
 
-For the rubric's 5–8 minute demo, see the [Vietnamese recording guide and transcript](reports/devflow-final-report/demo-script-vi.md). It covers the requester/reviewer success path, self-review denial, missing-input validation and an actual OpenAI-backed UI attempt.
+The [current report PDF](reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf) includes a 6:30 recording run sheet for the success path, self-review denial, missing-input path and live-model evidence. The recorded 5–8 minute video is still a submission item to complete.
 
 The Web repository also has a 100-ID Playwright case matrix. UI-mocked tests check browser
 controls and response handling; real-stack integration cases require the isolated environment

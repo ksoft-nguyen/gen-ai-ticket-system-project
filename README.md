@@ -289,8 +289,117 @@ That targeted command does not reset the workspace or Copilot fixtures. See the
 [Infrastructure data operations](devflow-infrastructure/README.md#data-operations) and
 [Data Platform seed tooling](devflow-data-platform/README.md#seed-tooling) for details.
 
-## Data and deployment boundaries
+## AWS target architecture and deployment strategy
 
-API and event contracts remain with their producers. Apps do not migrate schemas or seed
-canonical data. Local initialization does not create AWS resources, call a live LLM, or write
-to Jira. Live providers and cloud infrastructure require separate operator configuration.
+The following is the recommended AWS target for a staged DevFlow deployment. It adapts the
+provided cloud architecture to this repository's infrastructure profile: the application and
+data services use separate VPCs connected with private routes, while the workload services run
+on private EKS nodes. The Terraform and Helm assets are in
+[devflow-infrastructure](devflow-infrastructure/README.md#aws-cloud-deployment); this diagram
+describes the intended topology and does not mean that AWS resources are currently running.
+
+```mermaid
+flowchart LR
+  USERS["Employees and engineers"] --> DNS["Amazon Route 53"]
+  DNS --> CF["Amazon CloudFront"]
+  EDGESEC["AWS WAF and Shield Standard"] -. edge protection .-> CF
+
+  subgraph APP["Application VPC across two Availability Zones"]
+    subgraph PUBLIC["Public subnets"]
+      ALB["Application Load Balancer"]
+      NAT["NAT gateways"]
+    end
+    subgraph PRIVATE["Private application subnets"]
+      subgraph EKS["Amazon EKS cluster"]
+        API["Business API"]
+        WFLOW["Workflow and workspace workers"]
+        AIAPI["AI Core API"]
+        AIWORKER["AI SDLC and ingestion workers"]
+        CHROMA["Chroma vector database"]
+        NEO4J["Neo4j knowledge graph"]
+        MIGRATE["One-shot Liquibase migration job"]
+      end
+      EFS[("Encrypted EFS for API evidence files")]
+      VPCE["Private S3 and ECR endpoints"]
+    end
+  end
+
+  subgraph DATA["Data and integration VPC private subnets"]
+    RDS[("Amazon RDS PostgreSQL")]
+    MQ[("Amazon MQ RabbitMQ")]
+  end
+
+  WEB[("Private S3 static web origin")]
+  ECR[("Amazon ECR")]
+  CF -->|static frontend through OAC| WEB
+  CF -->|API requests| ALB
+  EDGESEC -. regional API rules .-> ALB
+  ALB --> API
+  APP <-->|private routes and VPC peering| DATA
+  API --> RDS
+  WFLOW --> RDS
+  AIAPI --> RDS
+  WFLOW --> MQ
+  AIWORKER --> MQ
+  AIAPI --> CHROMA
+  AIWORKER --> CHROMA
+  AIAPI --> NEO4J
+  AIWORKER --> NEO4J
+  API --> EFS
+  EKS --> VPCE
+  VPCE --> ECR
+
+  SECRETS["AWS Secrets Manager and KMS"] -. Pod Identity and External Secrets .-> EKS
+  SOURCE["Git source control"] --> JENKINS["Private Jenkins EC2 managed with SSM"]
+  JENKINS --> ECR
+  JENKINS -. reviewed Helm release .-> EKS
+  API --> OTEL["OpenTelemetry collection"]
+  WFLOW --> OTEL
+  AIAPI --> OTEL
+  OTEL --> OBS["Private Prometheus Grafana Loki and Tempo"]
+  OTEL -. optional managed export .-> AWSOBS["Amazon CloudWatch and AWS X-Ray"]
+```
+
+### Deployment strategy
+
+1. **Provision the foundation with Terraform.** Bootstrap encrypted remote state, then review
+   and apply a saved plan for VPCs, subnets and peering, EKS, RDS, Amazon MQ, ECR, S3, EFS,
+   edge routing, workload identity and encryption. Use two Availability Zones and environment
+   settings appropriate to the recovery and cost targets.
+2. **Build and publish immutable releases.** CI validates and packages each service image,
+   records its verified digest in private ECR, and keeps the source revision and data release
+   identifiable. Deploy only reviewed artifacts; do not build unpinned images inside the cluster.
+3. **Deploy through a private runner.** A trusted Jenkins host reaches the private EKS API
+   through the approved private path. Install pinned cluster add-ons, provide runtime secrets,
+   then deploy the application Helm profile with the matching image digests and configuration.
+4. **Migrate before starting application writers.** Run the one-shot Liquibase migration job
+   with a restricted migration identity and a reviewed data release. Application services use
+   separate least-privilege database accounts. Take and verify backups before schema or data
+   changes that need a recovery point.
+5. **Operate with controlled rollout and recovery.** Keep the API and worker workloads in
+   private subnets, scale stateless services with Kubernetes HPA, and use readiness checks and
+   rolling updates. Monitor database, queue, worker and API health; keep a tested rollback path
+   for application images and a documented restore procedure for persistent data.
+
+### Security and observability
+
+Route 53 and CloudFront serve the static web build from a private S3 origin and route API
+requests to the ALB. WAF policies protect the edge and API origin; Shield Standard provides
+AWS DDoS protection. ACM manages TLS certificates. EKS nodes and data services stay private,
+with security groups and network policies limiting service-to-service traffic. Workloads get
+AWS permissions through EKS Pod Identity, secrets are synchronized from Secrets Manager, and
+KMS encrypts supported data at rest. The EKS control plane should use private access or tightly
+restricted operator CIDRs.
+
+The repository's AWS profile currently documents a private OpenTelemetry, Prometheus, Grafana,
+Loki and Tempo stack. CloudWatch and X-Ray are AWS-managed alternatives for metrics, logs and
+distributed tracing; adopting them requires an explicit telemetry and retention configuration.
+The API evidence directory currently uses EFS. Moving those artifacts to S3 requires the
+Business Platform storage adapter to be implemented and configured.
+
+Local Compose and K3s remain development profiles. Local startup does not create AWS resources,
+call a live LLM, or write to Jira. For the Terraform stages, secret contract, Helm commands,
+network details and operational checks, follow the
+[AWS cloud deployment runbook](devflow-infrastructure/docs/aws-cloud-native-runbook.md).
+API and event contracts remain owned by their producers; applications do not migrate schemas
+or seed canonical data.

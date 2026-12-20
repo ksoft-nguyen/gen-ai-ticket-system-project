@@ -58,7 +58,7 @@ Each output directory contains:
 - `summary.json`: split totals, baseline/workflow comparison, p50/p95 latency, provider mode, usage/cost status, source fingerprints and hashes of the evidence files.
 - `manual-review.csv`: a blank, checksummed review template for functional proposals.
 
-The exporter redacts credentials, authorization/scope values, email addresses and database/message-broker URLs in JSON, CSV and JSONL. It also guards CSV formula injection. Results and traces contain synthetic fixture IDs and should still be reviewed before sharing outside the project.
+The exporter redacts credential-shaped values, email addresses, authorization headers, signed scope-reference fields, and database/message-broker URLs in JSON, CSV and JSONL. Synthetic test scope labels such as `repository/devflow` remain because they are fixture inputs, not credentials. CSV cells that could be interpreted as formulas are escaped. The saved cases and traces use synthetic fixture IDs; do not substitute customer or production data.
 
 ## Recorded mock run
 

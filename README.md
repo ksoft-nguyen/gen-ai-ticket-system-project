@@ -255,6 +255,30 @@ review rejection, immutable attempt history and approval. The verified run is re
 [make-up evidence](reports/devflow-final-report/evidence/make-up-2026-12-20.json). The default
 local AI provider is mock; this smoke does not establish live-model quality.
 
+### Task 3 evaluation bundle
+
+The frozen synthetic 40-case suite includes `id`, `case_type`, `input`, `expected`, `sources`,
+`rule_ids`, `split` and `pass_fail`, with each rule ID defined in the
+[grading rules](devflow-data-platform/datasets/evaluation/task3-v1/rules.md). The
+canonical [CSV](devflow-data-platform/datasets/evaluation/task3-v1/cases.csv) and
+[JSON](devflow-data-platform/datasets/evaluation/task3-v1/cases.json) are validated by the
+[schema](devflow-data-platform/datasets/evaluation/task3-v1/cases.schema.json). Its split is
+10 tuning cases, 20 independent functional cases, 5 independent security cases and 5
+independent recovery cases. Source cases keep `pass_fail=NOT_RUN`; the runnable evaluator
+writes `PASS` or `FAIL` for every case into separate results.
+
+The deterministic mock evaluator uses a disposable PostgreSQL database and the real Business
+HTTP path. The recorded run passed 40/40 automated checks; it is runtime/contract evidence, not
+live-model semantic quality evidence. The report contains [redacted results CSV](reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/results.csv),
+[redacted results JSON](reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/results.json),
+[redacted trace](reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/traces.jsonl),
+and a [blank manual-review template](reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/manual-review.csv).
+Follow the [evaluation runbook](devflow-data-platform/datasets/evaluation/task3-v1/README.md)
+to run the [evaluator](devflow-ai-core/tests/evaluation/task3_evaluation.py) or apply the
+[manual semantic review](devflow-ai-core/tests/evaluation/task3_review.py). Manual review
+records semantic `PASS`/`FAIL` separately from the automated result and remains `NOT_REVIEWED`
+until a reviewer completes it.
+
 The Web repository also has a 100-ID Playwright case matrix. UI-mocked tests check browser
 controls and response handling; real-stack integration cases require the isolated environment
 manifest and independently configured actors documented in the [E2E guide](devflow-web/docs/e2e/README.md).

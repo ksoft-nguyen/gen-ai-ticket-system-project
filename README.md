@@ -71,10 +71,20 @@ fixtures. The workspace includes fictional PAY/CITY projects and demo identities
 contain customer records. Seed and migration ownership, environment restrictions, and
 verification commands are documented in the [Data Platform README](devflow-data-platform/README.md).
 
-The sign-in form is prefilled with `demo@devflow.test` and the public synthetic password
-`DevFlowDemo!2026`. The username `demo` also works. The other seeded usernames use the same
-password: `robin` (requester), `jamie` and `sam` (support), `taylor` (approver), and `casey`
-(administrator). These accounts are for local/demo environments only.
+The sign-in form is prefilled with `demo@devflow.test`. Use the accounts below to try the
+request, support, approval and administration flows. All use the same public synthetic password
+and are available only in local/demo environments.
+
+| Username | Password | Role | Demo responsibility |
+|---|---|---|---|
+| `demo@devflow.test` or `demo` | `DevFlowDemo!2026` | Requester | Create a service request, start its workflow and track the result. |
+| `robin` | `DevFlowDemo!2026` | Requester (QA persona) | Submit a QA or defect request and follow its status. |
+| `jamie` | `DevFlowDemo!2026` | Support | Triage assigned support tickets and update their progress. |
+| `sam` | `DevFlowDemo!2026` | Support (engineering persona) | Investigate engineering requests and provide support updates. |
+| `taylor` | `DevFlowDemo!2026` | Approver | Independently review the package and checklist, then approve or request rework. |
+| `casey` | `DevFlowDemo!2026` | Administrator | Manage workspace configuration, teams and access. |
+
+Approval is independent: a requester cannot approve their own review package.
 
 ## Architecture and project structure
 

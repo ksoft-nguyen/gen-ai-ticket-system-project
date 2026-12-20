@@ -279,6 +279,8 @@ to run the [evaluator](devflow-ai-core/tests/evaluation/task3_evaluation.py) or 
 records semantic `PASS`/`FAIL` separately from the automated result and remains `NOT_REVIEWED`
 until a reviewer completes it.
 
+For the rubric's 5–8 minute demo, see the [Vietnamese recording guide and transcript](reports/devflow-final-report/demo-script-vi.md). It covers the requester/reviewer success path, self-review denial, missing-input validation and an actual OpenAI-backed UI attempt.
+
 The Web repository also has a 100-ID Playwright case matrix. UI-mocked tests check browser
 controls and response handling; real-stack integration cases require the isolated environment
 manifest and independently configured actors documented in the [E2E guide](devflow-web/docs/e2e/README.md).

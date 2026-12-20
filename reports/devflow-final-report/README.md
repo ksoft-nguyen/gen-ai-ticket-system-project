@@ -37,3 +37,10 @@ The recorded run used mock inference and reports 40/40 automated contract/runtim
 not call an external model, and it does not establish live-model semantic quality. The 100-case
 Playwright matrix is documented separately in the [Web E2E guide](../../devflow-web/docs/e2e/README.md);
 the screenshots linked above are visual product evidence, not browser-test results.
+
+## Demo recording guide
+
+The [Vietnamese 6–8 minute demo guide and transcript](demo-script-vi.md) provides direct-run
+steps, a synthetic success ticket, requester self-review denial, an incomplete-input case and
+the OpenAI provider configuration. The guide is ready for recording; the actual video is not yet
+included in this repository.

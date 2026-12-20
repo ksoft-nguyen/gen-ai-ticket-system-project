@@ -15,7 +15,7 @@ dependencies, databases, and generated build output.
 | [devflow-ai-core](devflow-ai-core/README.md) | Python agents, mock/live adapters and retrieval | Python and `requirements.txt` |
 | [devflow-data-platform](devflow-data-platform/README.md) | PostgreSQL schema, Liquibase, seed data and data contracts | Python and uv |
 | [devflow-infrastructure](devflow-infrastructure/README.md) | Docker Compose, local Kubernetes and deployment assets | Docker Compose; local runbook and reset steps |
-| [PDF report](reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf) · [rubric reassessment](reports/devflow-final-report/evidence/score-reassessment-2026-12-20.md) | Current 10-page report, scoring and portable evidence | PDF and repository evidence |
+| [PDF report](reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf) · [rubric reassessment](reports/devflow-final-report/evidence/score-reassessment-2026-12-20.md) | 12-page report with the assessment on page 11 | PDF and repository evidence |
 
 Clone into a new directory:
 

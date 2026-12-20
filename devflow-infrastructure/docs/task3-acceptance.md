@@ -1,6 +1,6 @@
 # Task3 authorization, demo execution and live LLM verification
 
-Implemented and verified on 20 December 2026. This addresses the three implementation findings in the earlier report; that PDF remains a historical review of commit `8533f3a`, rather than a new acceptance certificate.
+These records describe checks performed on 20 December 2026. The [updated report](../../reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf) reviews the implementation at `2e019b3`. The recorded evaluator run predates changes to Business Platform, including the ticket clarification flow. See pages 9 and 12 for reproducibility limits.
 
 ## Behavior
 

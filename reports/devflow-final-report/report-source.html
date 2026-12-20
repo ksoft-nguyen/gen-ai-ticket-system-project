@@ -1,250 +1,283 @@
 <!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<title>DevFlow AI — Báo cáo đồ án GenAI</title>
+<html lang="vi"><head><meta charset="utf-8">
+<title>DevFlow — Trợ lý xử lý yêu cầu nội bộ | Đề 03</title>
 <style>
-@page { size: A4; margin: 13mm 15mm 12mm; }
-* { box-sizing: border-box; }
-body { font-family: Arial, "Liberation Sans", sans-serif; font-size: 9.2pt; line-height: 1.26; color: #182638; }
-.page { page-break-after: always; break-after: page; }
-.page:last-child { page-break-after: auto; break-after: auto; }
-.top { color: #465b75; font-size: 8pt; border-bottom: 1px solid #bbc7d4; padding-bottom: 4px; margin-bottom: 13px; }
-.foot { color: #52657c; font-size: 8pt; border-top: 1px solid #bbc7d4; padding-top: 4px; margin-top: 12px; }
-h1 { font-size: 23pt; line-height: 1.06; color: #132d50; margin: 3px 0 9px; }
-h2 { font-size: 14pt; line-height: 1.12; color: #174b82; margin: 12px 0 5px; }
-h3 { font-size: 10.5pt; color: #174b82; margin: 8px 0 3px; }
-p { margin: 4px 0 6px; }
-ul, ol { margin: 4px 0 7px 18px; padding: 0; }
-li { margin: 2px 0; }
-table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 8.2pt; }
-th { background: #e7eff8; color: #183d66; text-align: left; }
-th, td { border: 1px solid #bdc9d6; padding: 4px 5px; vertical-align: top; }
-.lead { font-size: 11.2pt; color: #304b68; }
-.callout { border-left: 4px solid #2682c4; background: #edf5fc; padding: 7px 9px; margin: 8px 0; }
-.warn { border-left-color: #d28b18; background: #fff7e7; }
-.metric { display: inline-block; min-width: 23%; border: 1px solid #bac9d8; background: #f5f8fb; padding: 8px; margin: 2px 1%; vertical-align: top; }
-.metric b { display: block; color: #174b82; font-size: 17pt; }
-.small { font-size: 8pt; color: #465b75; }
-.tiny { font-size: 7.2pt; color: #465b75; }
-.code { font-family: "Courier New", monospace; font-size: 8.2pt; color: #123c68; }
-.diagram { border: 1px solid #a9bbcd; background: #f6f9fc; padding: 8px; margin: 7px 0; text-align: center; }
-.arrow { color: #1680ba; font-weight: bold; padding: 0 3px; }
-img.arch { display: block; width: 168mm; height: auto; max-height: 118mm; object-fit: contain; margin: 6px auto 2px; }
-.label { color: #63778c; font-size: 8pt; letter-spacing: .4px; text-transform: uppercase; margin-bottom: 3px; }
-.score { font-size: 18pt; color: #126b50; font-weight: bold; }
-.pass { color: #126b50; font-weight: bold; }
-.pending { color: #a66c08; font-weight: bold; }
-.muted { color: #5a6b7c; }
-</style>
-</head>
-<body>
-
-<section class="page">
-<div class="top">DEVFLOW AI · BÁO CÁO ĐỒ ÁN GENAI <span style="float:right">20.12.2026 · UTC+7</span></div>
-<div class="label">Báo cáo kỹ thuật · phiên bản cập nhật theo repository hiện tại</div>
-<h1>DevFlow AI<br>Trợ lý xử lý yêu cầu nội bộ</h1>
-<p class="lead">Báo cáo tóm tắt bài toán, kiến trúc, luồng nghiệp vụ, AI, kiểm soát quyền, đánh giá và mức độ hoàn thành các hồ sơ bàn giao theo đề GenAI ứng dụng trong doanh nghiệp.</p>
-<div class="callout"><span class="score">86 / 100</span><br><b>Tự đánh giá kỹ thuật theo rubric 6 tiêu chí; không phải điểm chính thức.</b> Điểm được tính từ bằng chứng repo và các run được ghi nhận. Đây không phải tuyên bố đã nghiệm thu: semantic acceptance của mô hình chưa đo, video 5–8 phút chưa có và bảng đóng góp từng thành viên chưa hoàn thiện.</div>
-<div class="metric"><b>40/40</b>kiểm tra evaluator mock</div>
-<div class="metric"><b>1</b>lượt gọi LLM thật được ghi nhận</div>
-<div class="metric"><b>2</b>loại hành động demo có DB effect</div>
-<div class="metric"><b>5</b>codebase trong repository</div>
-<h2>Kết luận hiện trạng</h2>
-<p>DevFlow có workspace React, Business API và workflow lưu bền, AI Core, Data Platform, cùng hạ tầng local/Kubernetes/AWS target. Backend giữ quyền quyết định trạng thái, quyền project, review và hành động demo. AI đưa ra phân tích có schema và căn cứ; approver độc lập duyệt mục tiêu cụ thể trước khi thực thi grant hoặc allocation tổng hợp trong database demo.</p>
-<p>Phần đã được chứng minh gồm chạy local với mock, bộ 40 tình huống trên Business HTTP/PostgreSQL thật có fault injection, một lượt LLM live qua luồng chính, và bằng chứng browser cho cấp quyền/cấp thiết bị tổng hợp. AWS chưa được triển khai; bộ live 40 ca và chấm semantic độc lập chưa chạy.</p>
-<h2>Rubric và hồ sơ bàn giao</h2>
-<p>Rubric đề bài gồm: bài toán/dữ liệu 10; chức năng 25; thiết kế/chất lượng AI 20; an toàn/độ tin cậy 20; kiểm thử/đo lường 15; bàn giao/bảo vệ 10. Cách tính và các khoản trừ được trình bày ở trang 8. Đề yêu cầu thêm PDF 8–12 trang, bộ đánh giá 40 ca, video demo 5–8 phút và khai báo đóng góp thành viên.</p>
-<p class="small">Phạm vi ngày 20/12/2026. Dữ liệu đều synthetic. Kết quả trong báo cáo mô tả các run có lưu evidence; báo cáo này không tự chạy lại kiểm thử trong quá trình biên soạn.</p>
-<div class="foot">01 / 10 · Tóm tắt điều hành</div>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f5;color:#1c3047;font:10.25pt/1.44 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{width:210mm;height:296.8mm;position:relative;padding:16mm 16mm 0;background:white;break-after:page;margin:auto}
+section:last-child{break-after:auto}
+header,footer{color:#58728c;font-size:8pt;display:flex;justify-content:space-between;letter-spacing:.4pt}
+header{padding-bottom:8pt;border-bottom:.7pt solid #cfdeea;margin-bottom:14pt}
+footer{position:absolute;bottom:9.3mm;left:16mm;right:16mm;padding-top:6pt;border-top:.7pt solid #cfdeea;letter-spacing:0}
+.label{color:#007b7b;font-size:8.4pt;font-weight:bold;letter-spacing:.8pt;text-transform:uppercase}
+h1,h2{color:#16324f;line-height:1.2}
+h1{margin:5pt 0 14pt;font-size:21.5pt;letter-spacing:-.32pt}
+h2{font-size:12.1pt;margin:12pt 0 6pt}
+p{margin:0 0 8pt}
+code{font:9.1pt 'Courier New',monospace;color:#123951}
+table{border-collapse:collapse;table-layout:fixed;margin:9pt 0 10pt;width:100%;font-size:9.25pt;line-height:1.36}
+th,td{text-align:left;vertical-align:middle;padding:6.4pt 6.5pt;overflow-wrap:anywhere}
+th{background:#16324f;color:white;letter-spacing:.15pt}
+td{border-bottom:.6pt solid #d7e3ee}
+tr:nth-child(odd){background:#f3f7fa}
+aside,.formula{background:#fff6ed;border-left:2.7pt solid #c86521;margin:9pt 0;padding:9pt 11pt}
+aside>b{display:block;margin-bottom:4pt;color:#19344f}
+.stats,.nodes{display:flex;gap:8pt;margin:11pt 0}
+.stats div{flex:1;background:#eff5f8;border-top:2pt solid #008487;padding:9pt;color:#4c637a;font-size:8.5pt}
+.stats b{display:block;color:#16324f;font-size:23pt;line-height:1.22;margin-bottom:2pt}
+.note{font-size:8.6pt;line-height:1.45;color:#526981;margin:8pt 0;overflow-wrap:anywhere}
+a{color:#126274;text-underline-offset:1.4pt}
+.flow{background:#eff5f8;border-radius:9pt;padding:10pt 12pt;margin:9pt 4pt 5pt}
+.nodes{align-items:center;gap:5pt;margin:0;color:#506b82;font-size:13pt}
+.nodes div{flex:1;border:.75pt solid #c2d3e2;border-radius:5pt;background:#fff;text-align:center;font-size:8.6pt;color:#16324f;padding:8pt 1pt}
+.nodes b{display:block;font-size:10.2pt;margin-bottom:2pt}
+.route{text-align:center;font-size:8.4pt;color:#526c84;padding:5pt}
+.formula{border-color:#068281;background:#eef6f6;font-size:10.2pt;line-height:1.65}
+#p07 td,#p09 td,#p11 td{padding:5.7pt 6pt}
+#p11 tr:last-child{font-weight:bold}
+#p11 td:nth-child(3){font-weight:bold;color:#086f70}
+#p11 td:nth-child(2),#p11 td:nth-child(3),#p11 th:nth-child(2),#p11 th:nth-child(3){text-align:center}
+#p02 table,#p04 table{font-size:9.05pt}
+#p09 table{font-size:9pt}
+@media screen{section{margin:12pt auto;box-shadow:0 1pt 6pt #aab6c1}}
+</style></head><body>
+<section id="p01">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">01 / Bài toán và phạm vi</div><h1>DevFlow — Trợ lý xử lý yêu cầu nội bộ</h1>
+<p>Báo cáo kỹ thuật và tự đánh giá theo <b>Đề 03</b> của tài liệu “GenAI ứng dụng trong doanh nghiệp”, phiên bản 1.0 ngày 31/10/2026. Phạm vi rà soát gồm năm thành phần của DevFlow tại ngày <b>20/12/2026, UTC+7</b>.</p>
+<h2>1.1. Nhu cầu doanh nghiệp</h2>
+<p>Khi nhận một yêu cầu cấp quyền, nhân viên hỗ trợ phải xác định ai cần quyền, trên tài nguyên nào, trong bao lâu và ai được phép duyệt. Thiếu một trong các thông tin này có thể dẫn đến cấp sai quyền hoặc xử lý lặp. DevFlow tập hợp yêu cầu, căn cứ và quyết định trong cùng một hồ sơ để người xử lý có thể kiểm tra từng bước.</p>
+<h2>1.2. Phạm vi phiên bản hiện tại</h2>
+<p>Ba nhóm yêu cầu gồm <b>hỗ trợ phần mềm, cấp quyền ứng dụng và cấp thiết bị</b>. Nhân viên tạo ticket hoặc nhờ Copilot soạn nháp. AI đề xuất cách xử lý dựa trên nguồn được phép đọc. Business API kiểm quyền và lưu quyết định. Việc cấp phát chỉ thay đổi dữ liệu mô phỏng trong PostgreSQL.</p>
+<div class="stats"><div><b>60</b>ticket PAY/CITY</div><div><b>6</b>tài khoản mẫu</div><div><b>13</b>tài liệu workspace</div><div><b>40</b>ca đánh giá</div></div>
+<h2>1.3. Kết luận về mức sẵn sàng</h2>
+<aside><b>Đã có bằng chứng cho từng luồng chính</b>Bộ đánh giá ghi nhận 40/40 ca đạt với mô hình giả lập. Một lượt gọi OpenAI riêng đã tạo hồ sơ chờ duyệt. Thử nghiệm qua trình duyệt ghi nhận đúng một lần cấp quyền và một lần cấp thiết bị trong cơ sở dữ liệu demo.</aside>
+<p><b>Điểm tự đánh giá ước tính là 80/100.</b> Bảng điểm ở trang 11 nêu căn cứ và phần còn thiếu. Chưa đủ bằng chứng để xác nhận nghiệm thu toàn bộ quy trình từ bổ sung thông tin đến đóng ticket, hoặc kết luận về chất lượng câu trả lời trên tập độc lập bằng LLM thật.</p>
+<h2>1.4. Cách đọc báo cáo</h2>
+<p>Trang 2–6 trình bày kiến trúc, luồng dữ liệu, schema, AI và phân quyền. Trang 7 đối chiếu yêu cầu. Trang 8–9 phân tích số liệu và từng nhóm ca. Trang 10 tính chi phí. Trang 11–12 trình bày điểm, giới hạn, hướng phát triển và cách chạy lại.</p>
+<div class="note">Nguồn đối chiếu gồm đề gốc trang 2, 7–8, 11–12 và các hồ sơ ở trang 12. Kết quả chạy được trích từ bằng chứng đã lưu ngày 20/12/2026.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>01 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · KIẾN TRÚC VÀ PHẠM VI</div>
-<div class="label">02 / Kiến trúc</div>
-<h1>Năm codebase, một luồng nghiệp vụ</h1>
-<div class="diagram"><b>Người dùng</b> <span class="arrow">→</span> <b>React Web</b> <span class="arrow">→</span> <b>Business API / PostgreSQL</b><br>
-Business outbox <span class="arrow">→</span> RabbitMQ <span class="arrow">→</span> AI worker / AI Core <span class="arrow">→</span> kết quả + artifact <span class="arrow">→</span> Business review<br>
-Data Platform quản lý migration/fixture; Infrastructure đóng gói, chạy local, K3s và cấu hình cloud.</div>
-<table><tr><th>Codebase</th><th>Trách nhiệm chính</th><th>Thành phần thấy trong repo</th></tr>
-<tr><td>devflow-web</td><td>Giao diện workspace, ticket, Copilot, workflow và review.</td><td>React, TypeScript, query cache, API client, Playwright.</td></tr>
-<tr><td>devflow-business-platform</td><td>Nguồn sự thật cho ticket, membership, workflow, review, request action, audit và outbox.</td><td>NestJS, Zod, TypeORM, PostgreSQL.</td></tr>
-<tr><td>devflow-ai-core</td><td>Phân tích có schema, retrieval theo scope, prompt registry, checkpoint và artifact.</td><td>FastAPI, Pydantic, LangChain/LangGraph, provider adapter.</td></tr>
-<tr><td>devflow-data-platform</td><td>Schema release, Liquibase, synthetic seed, catalog, dataset đánh giá.</td><td>SQL changelog, JSON/JSONL, CLI và kiểm tra contract.</td></tr>
-<tr><td>devflow-infrastructure</td><td>Compose, local Kubernetes/Helm, smoke, Terraform AWS và runbook.</td><td>Docker Compose, K3s, Terraform, Jenkins, observability.</td></tr></table>
-<p><b>Tách trách nhiệm:</b> Business lưu trạng thái và kiểm quyền. Worker/AI không giữ quyết định phê duyệt. Model không được phép tự grant, cấp thiết bị, approve hay ghi Jira trực tiếp. Mỗi attempt gắn input hash và sinh artifact riêng.</p>
-<h2>AWS target architecture</h2>
-<p>Ảnh dưới là kiến trúc đích khuyến nghị, không phải triển khai đã chạy. Repository có Terraform/Helm cho EKS và các dịch vụ AWS; chưa có apply hoặc bằng chứng vận hành trên AWS.</p>
-<img class="arch" src="../../devflow-infrastructure/docs/aws-target-architecture.png" alt="Kiến trúc DevFlow AI trên AWS, trạng thái TO-BE">
-<p class="tiny">Các thành phần trên ảnh gồm edge, VPC/subnet đa AZ, ALB/EKS, RDS, MQ, S3/EFS, vector/graph, secrets/KMS, CI/CD và observability. Mô hình cần được đối chiếu với cấu hình IaC đang có trước khi triển khai.</p>
-<div class="foot">02 / 10 · Thành phần và kiến trúc đích</div>
+<section id="p02">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">02 / Kiến trúc hệ thống</div><h1>Năm thành phần, một luồng xử lý yêu cầu</h1>
+<div class="flow"><div class="nodes"><div><b>React / Web</b>Ticket · Copilot · Duyệt</div>→<div><b>Business API</b>Danh tính · Trạng thái</div>→<div><b>PostgreSQL</b>business · ai · knowledge</div></div><div class="route">↓ &nbsp; Outbox / RabbitMQ &nbsp; ↓</div><div class="nodes"><div><b>Nhà cung cấp LLM</b>Giả lập hoặc gọi thật</div>←<div><b>AI Core / Worker</b>Kiểm tra · Phân tích</div>↔<div><b>Truy xuất theo quyền</b>PostgreSQL · Chroma</div></div><div class="route">↓ &nbsp; Đối chiếu nguồn và lưu hồ sơ &nbsp; ↓</div><div class="nodes"><div><b>Business API nhận kết quả</b>Tài liệu đầu vào, đầu ra và hồ sơ duyệt gắn với từng lần xử lý</div></div></div>
+<table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><tr><th>Thành phần</th><th>Trách nhiệm và công nghệ</th></tr>
+<tr><td>devflow-web</td><td>React và TypeScript hiển thị hàng đợi, chi tiết ticket, Copilot và hồ sơ duyệt. Giao diện nhận quyền thao tác từ API.</td></tr>
+<tr><td>devflow-business-platform</td><td>NestJS, Zod và TypeORM kiểm tra lệnh, lưu trạng thái, quản lý quy trình, quyết định và giao dịch cấp phát.</td></tr>
+<tr><td>devflow-ai-core</td><td>FastAPI, Pydantic và LangGraph điều phối lượt phân tích, tìm căn cứ, kiểm tra cấu trúc và xuất tài liệu Markdown.</td></tr>
+<tr><td>devflow-data-platform</td><td>Liquibase quản lý thay đổi schema. Công cụ nạp dữ liệu kiểm tra phiên bản và mã băm của bộ dữ liệu mẫu.</td></tr>
+<tr><td>devflow-infrastructure</td><td>Docker Compose khởi chạy hệ thống cục bộ. Helm, K3s và Terraform phục vụ các phương án triển khai khác.</td></tr></table>
+<h2>2.1. Hai lớp điều phối</h2>
+<p>Business lưu quy trình và bước chờ duyệt trong PostgreSQL. AI Core chỉ chạy một lượt phân tích có thời hạn. Nhờ đó, khi người duyệt phản hồi, hệ thống có thể tiếp tục từ trạng thái đã lưu mà không cần giữ kết nối đến mô hình.</p>
+<h2>2.2. Triển khai và bằng chứng</h2>
+<p>Lệnh <b>make up</b> đã chạy thành công với Compose và mô hình giả lập. Hồ sơ kiểm thử ghi nhận cả 7 ca Kubernetes đạt sau khi sửa cách đọc khóa Helm. Kiến trúc AWS dự kiến dùng EKS, RDS, Amazon MQ, S3 và CloudFront. Hồ sơ hiện có chưa xác nhận đã triển khai lên AWS.</p>
+<div class="note">Xem README của năm thành phần, <a href="https://github.com/ksoft-nguyen/gen-ai-ticket-system-project/blob/main/devflow-infrastructure/docs/aws-target-architecture.png">ảnh kiến trúc AWS gốc</a> và devflow-infrastructure/docs/task3-acceptance.md.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>02 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · DỮ LIỆU VÀ VÒNG ĐỜI</div>
-<div class="label">03 / Dữ liệu và luồng</div>
-<h1>Từ ticket đến quyết định có thể truy vết</h1>
-<h2>Mô hình dữ liệu rút gọn</h2>
-<div class="diagram"><b>projects / memberships</b> <span class="arrow">→</span> <b>tickets</b> <span class="arrow">→</span> <b>workflow_instances</b> <span class="arrow">→</span> <b>steps / attempts</b><br>
-attempt <span class="arrow">→</span> input hash, result, artifacts, citations · review_request <span class="arrow">→</span> decision actor + target hash<br>
-ticket <span class="arrow">→</span> request_action revisions <span class="arrow">→</span> approval <span class="arrow">→</span> action ledger + demo grant/allocation</div>
-<p>Knowledge giữ sources/version/documents/chunks; AI lưu checkpoint và model invocation. Audit/outbox/receipt/idempotency hỗ trợ điều tra và xử lý retry. Quan hệ đầy đủ theo Liquibase/DDL; hình trên là ERD khái niệm, không thay thế schema triển khai.</p>
-<p><b>Khóa nghiệp vụ tiêu biểu:</b> tickets giữ tenant/project/requester/type/status/version; step_attempts giữ số attempt, input_hash, result và error_code; review_requests ghim target_hash/checklist version và review_decisions ghi actor/outcome. Request actions có immutable revisions/execution ledger; demo_access_grants và demo_device_allocations là hiệu ứng tổng hợp sau duyệt. Knowledge đi theo source/version/document/chunk và publication/visibility.</p>
-<h2>Luồng chính</h2>
-<ol><li>Requester tạo ticket qua Web. Business kiểm token, membership, project scope, DTO và Idempotency-Key rồi lưu ticket/activity/audit.</li>
-<li>Requester khởi chạy workflow đã publish. Business ghim template/version, ghi instance–step–attempt và phát outbox.</li>
-<li>Worker đọc event; AI nhận context ký có tenant/project/attempt/input hash, lấy evidence trong scope và tạo phân tích theo schema.</li>
-<li>Business xác minh attempt, schema, artifact và trạng thái; chuyển sang NEED_INFO hoặc WAITING_REVIEW.</li>
-<li>Reviewer đủ quyền duyệt đúng phiên bản/hash/checklist. Rework giữ nguyên attempt cũ và xếp attempt mới; duyệt chuyển bước.</li>
-<li>Request action là luồng riêng: draft → review → independent approval/rejection → execute. Ghi grant/device demo và audit trong transaction.</li></ol>
-<h2>Seed và giới hạn dữ liệu</h2>
-<p>Workspace dùng dữ liệu synthetic cho PAY/CITY, users/roles, ticket và knowledge fixtures; dữ liệu mẫu không đại diện khách hàng hay phân phối doanh nghiệp. Baseline có checksum và reset được bảo vệ. Demo accounts gồm requester (demo, robin), support (jamie, sam), approver (taylor) và administrator (casey); password public trong README và chỉ dùng môi trường local/demo.</p>
-<div class="callout warn"><b>Đọc đúng trạng thái:</b> có fixture hoặc row trong schema không tự chứng minh một nhánh nghiệp vụ đã chạy. Nơi report nêu kết quả chạy, evidence được chỉ rõ; nơi chỉ có code thì ghi là triển khai, chưa suy diễn thành nghiệm thu.</div>
-<div class="foot">03 / 10 · Schema, seed và trạng thái</div>
+<section id="p03">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">03 / Luồng dữ liệu và trạng thái</div><h1>Từ ticket đến hồ sơ quyết định</h1>
+<h2>3.1. Luồng điều tra và duyệt</h2>
+<p><b>1. Tiếp nhận.</b> Web gửi nội dung và Idempotency-Key. Business xác thực người dùng, kiểm tra phạm vi dự án và cấu trúc dữ liệu, sau đó lưu ticket, hoạt động và nhật ký kiểm toán.</p>
+<p><b>2. Khởi tạo.</b> Business cố định phiên bản quy trình đã công bố, tạo phiên chạy, bước và lần xử lý (attempt). Sự kiện được lưu trong outbox rồi chuyển tới worker qua RabbitMQ.</p>
+<p><b>3. Chuẩn bị ngữ cảnh.</b> AI kiểm tra chữ ký, thời hạn, dự án, mã lần xử lý, mã băm đầu vào và danh sách nguồn được cấp. Nội dung ticket và tài liệu được kiểm tra trước khi gửi đến mô hình.</p>
+<p><b>4. Phân tích.</b> Worker gọi các công cụ đọc, truy xuất bằng chứng và yêu cầu kết quả theo schema. Trước khi công bố, worker kiểm tra lại quyền truy cập và mã băm từng nguồn.</p>
+<p><b>5. Lưu và duyệt.</b> Business nhận kết quả cùng ba tài liệu input, output và review. Người có quyền xem đúng phiên bản, kiểm tra danh sách yêu cầu và quyết định duyệt, từ chối hoặc yêu cầu làm lại.</p>
+<h2>3.2. Trạng thái của từng đối tượng</h2>
+<table><colgroup><col style="width:26%"><col style="width:74%"></colgroup><tr><th>Đối tượng</th><th>Chuyển trạng thái và điều kiện</th></tr>
+<tr><td>Ticket</td><td>OPEN khi tạo. Nếu báo cáo còn trường thiếu, ticket sang NEED_INFO. Khi đủ thông tin, kết quả phân tích có thể chuyển sang WAITING_REVIEW.</td></tr>
+<tr><td>Lần phân tích</td><td>Mỗi lần xử lý giữ đầu vào và kết quả riêng. Khi người duyệt yêu cầu làm lại, hệ thống tạo lần mới và giữ nguyên kết quả cũ.</td></tr>
+<tr><td>Hành động cấp phát</td><td>DRAFT → PENDING_APPROVAL → APPROVED → EXECUTED. Nếu bị từ chối, hành động sang REJECTED và không phát sinh cấp phát.</td></tr>
+<tr><td>Đóng yêu cầu</td><td>EXECUTED thuộc hành động. Cần đối chiếu trạng thái kết thúc của ticket riêng. Chưa có bằng chứng cho toàn bộ chuỗi tự động đến Closed.</td></tr></table>
+<h2>3.3. Hỏi bổ sung và tiếp tục</h2>
+<p>Khi ticket ở NEED_INFO, API chặn quyết định duyệt. Chỉ người gửi được bổ sung qua <b>POST /api/v1/tickets/:ticketId/clarifications</b> với phiên bản hiện tại trong If-Match và khóa chống lặp. Giao dịch cập nhật nội dung, thay thế hồ sơ duyệt cũ và xếp hàng một lần phân tích mới.</p>
+<h2>3.4. Ví dụ cấp quyền trong ca A01</h2>
+<p>Người gửi đề nghị quyền đọc repository/devflow trong 7 ngày. Trước khi duyệt, API từ chối thực thi. Sau khi người có quyền xác nhận phiên bản, nhân viên hỗ trợ được phân công thực thi. Kết quả ghi nhận một quyền truy cập, trong khi hồ sơ phân tích AI vẫn chờ duyệt riêng.</p>
+<div class="note">Nguồn trong Business Platform gồm src/workspace/workspace.service.ts và tests/unit/ai-workspace.test.ts. Giao diện ở devflow-web/src/features/workspace/live/TicketDetailView.tsx.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>03 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · NGHIỆP VỤ</div>
-<div class="label">04 / Luồng và chức năng</div>
-<h1>Business giữ quyền thực thi</h1>
-<table><tr><th>Luồng</th><th>Hành vi đang có</th><th>Bằng chứng / giới hạn</th></tr>
-<tr><td>Ticket và workflow</td><td>Intake, chạy attempt, lưu result/artifact, review, rework, duyệt và giữ lịch sử.</td><td>Smoke local v12; suite task3 chạy trên Business HTTP/PostgreSQL disposable.</td></tr>
-<tr><td>Need Info / làm rõ</td><td>Kết quả thiếu trường chuyển NEED_INFO. Requester gửi clarification; ticket version cập nhật, review cũ bị supersede, attempt mới được queue.</td><td>Endpoint kiểm requester, If-Match và idempotency; focused unit tests cover lifecycle. Adapter E2E chưa cấp được fixture TKT-08 riêng.</td></tr>
-<tr><td>Approval package</td><td>Reviewer xem artifact/checklist; quyết định gắn actor, target version/hash và trạng thái hiện thời.</td><td>Requester's self-review bị chặn 403; checklist thiếu trả 422 trong smoke make up.</td></tr>
-<tr><td>Grant ứng dụng</td><td>Draft có beneficiary theo requester; role/scope/duration được policy kiểm. Duyệt độc lập rồi ghi demo grant.</td><td>Browser + Business API/DB: đúng 1 execution, 1 grant. Không provision hệ thống thật.</td></tr>
-<tr><td>Cấp thiết bị</td><td>Catalog tổng hợp; kiểm available asset; approval bind payload; execute cập nhật allocation và asset state.</td><td>Browser + Business API/DB: đúng 1 execution, 1 allocation. Không kết nối hệ thống cấp phát thật.</td></tr>
-<tr><td>Copilot</td><td>Trả lời theo nguồn có scope/citation; draft ticket chỉ tạo khi người dùng xác nhận.</td><td>Test contract/UI và fixture synthetic; không phải đánh giá chất lượng live 40 ca.</td></tr></table>
-<h2>Phân biệt hai loại phê duyệt</h2>
-<p>AI analysis review xác nhận kết quả phân tích và checklist. Request-action approval cho phép thay đổi demo cụ thể. Chấp nhận một analysis không cấp quyền cho một payload tùy ý. Khi người dùng sửa payload, revision/hash đổi và approval cũ không còn hiệu lực.</p>
-<h2>Luồng lỗi và khôi phục</h2>
-<p>Business dùng transaction/version check/outbox; API ghi yêu cầu có Idempotency-Key. Worker dùng claim/lease/checkpoint. Action ledger và unique constraint bảo vệ hiệu ứng lặp. Suite điều khiển lỗi provider, schema sai, retry, response loss sau commit và restart API. Đây là kết quả trên disposable DB và controlled fault adapter; không chứng minh exactly-once với hệ thống bên ngoài.</p>
-<div class="foot">04 / 10 · Business paths và bằng chứng</div>
+<section id="p04">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">04 / Schema và quản trị dữ liệu</div><h1>Dữ liệu và lịch sử quyết định</h1>
+<p>Mỗi quyết định phải truy ngược được đến người thực hiện, yêu cầu gốc và phiên bản đã duyệt. PostgreSQL giữ các bản ghi nghiệp vụ. Dữ liệu tìm kiếm được đối chiếu với nguồn còn hiệu lực trước khi AI sử dụng.</p>
+<div class="flow"><div class="nodes"><div><b>users / memberships</b>Người dùng và vai trò</div>→<div><b>tickets</b>Người gửi · Dự án</div>→<div><b>workflow_instances</b>Phiên bản quy trình</div></div><div class="route">Một ticket có thể có nhiều lần xử lý và nhiều phiên bản hành động</div><div class="nodes"><div><b>request_actions</b>Hành động đề nghị</div>→<div><b>revisions / approvals</b>Nội dung và quyết định</div>→<div><b>executions</b>Cấp quyền hoặc thiết bị</div></div></div>
+<table><colgroup><col style="width:27%"><col style="width:73%"></colgroup><tr><th>Nhóm dữ liệu</th><th>Trường chính và ràng buộc</th></tr>
+<tr><td>Ticket và quyền</td><td>tickets lưu dự án, người gửi, nhóm phụ trách, loại, trạng thái và version. memberships xác định vai trò đang hoạt động trong từng dự án.</td></tr>
+<tr><td>Quy trình</td><td>workflow_step_attempts lưu số lần xử lý, input_hash, kết quả và lỗi. review_requests gắn target_hash với phiên bản danh sách kiểm tra.</td></tr>
+<tr><td>Tài liệu và AI</td><td>Các phiên bản tài liệu chứa đoạn trích, vị trí và mã băm. ai.step_runs lưu điểm khôi phục. model_invocations lưu mô hình, token và thời lượng.</td></tr>
+<tr><td>Duyệt hành động</td><td>request_action_revisions giữ nội dung bất biến. request_action_approvals ghi người duyệt, quyết định, mã băm và hạn hiệu lực.</td></tr>
+<tr><td>Thực thi</td><td>request_action_executions có khóa duy nhất theo hành động. Mỗi bản ghi trong demo_access_grants hoặc demo_device_allocations tham chiếu lần thực thi.</td></tr></table>
+<h2>4.1. Quy mô và giới hạn dữ liệu mẫu</h2>
+<p>Bộ v12-wireframe phiên bản 3 gồm 25 ticket gốc và 35 ticket bổ sung. Tổng cộng có <b>33 yêu cầu hỗ trợ phần mềm, 14 yêu cầu cấp quyền và 13 yêu cầu thiết bị</b>. Bộ service-requests-v1 khai báo 6 tài khoản, 2 ứng dụng và 2 máy tính mẫu cho mỗi dự án PAY và CITY.</p>
+<p>Trong 13 tài liệu workspace, 3 mục mang nhãn Policy. Bộ nền riêng có 12 bản ghi chính sách nhưng chỉ có 3 nội dung khác nhau, mỗi nội dung lặp 4 lần. Chưa có căn cứ xác nhận đủ 12 chính sách hoặc FAQ riêng biệt dùng được trong cùng phạm vi demo.</p>
+<div class="note">Nguồn trong Data Platform gồm datasets/synthetic/{v12-wireframe,service-requests-v1,knowledge-documents}, seed/devflow_data/request_fixtures.py và hai migration 0024, 0025.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>04 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · THIẾT KẾ AI</div>
-<div class="label">05 / Prompt, model và dữ liệu đầu ra</div>
-<h1>Đề xuất có căn cứ, quyết định do người có quyền</h1>
-<h2>Hợp đồng phân tích</h2>
-<p><b>Prompt SDLC:</b> <span class="code">sdlc-evidence-v1</span> tạo engineering proposal, không tạo quyết định nghiệp vụ. Ticket, evidence và feedback là dữ liệu không đáng tin cậy; chỉ được dùng evidence ID đã cấp; mỗi observation cần quote khớp nguyên văn. Prompt yêu cầu phân biệt observation/claim/hypothesis, dùng null khi thiếu, nêu câu hỏi và phép kiểm tra chỉ đọc có kết quả mong đợi. Không khẳng định root cause đã xác nhận, không grant access, cấp thiết bị, approve, đổi môi trường hay ghi Jira. Output dùng Analysis schema; kết quả luôn phải qua human review.</p>
-<p><b>Prompt Copilot:</b> <span class="code">employee-copilot-v2</span> trả lời read-only theo evidence có scope/citation, phân biệt điều quan sát được với giả thuyết và hỏi lại khi nguồn chưa đủ. Ticket draft chỉ được đề xuất theo yêu cầu; người dùng phải kiểm tra/xác nhận qua Business API. Model không tạo hoặc submit ticket, không thực thi hành động.</p>
-<p><b>Tool và policy:</b> SDLC runner gọi cố định bốn API đọc trước generation: <span class="code">get_ticket_context</span>, <span class="code">get_policy</span>, <span class="code">get_asset_or_access_status</span>, <span class="code">search_similar_tickets</span>; đây không phải tool tự do do model lựa chọn. Retrieval tùy capability bổ sung knowledge đã publish; get_service_owner là endpoint riêng, không nằm trong bốn lời gọi mặc định. File <span class="code">tool_policy.yaml</span> của generic dispatcher chỉ cho <span class="code">knowledge.read</span>/<span class="code">policy.read</span>, tên tool <span class="code">policy.read</span>, kết quả tối đa 8,192 byte. Context gắn tenant/project/attempt/input hash; Business kiểm role, target hash, checklist và approval riêng trước mọi write action. Model không có write capability.</p>
-<h2>Chế độ model và bằng chứng</h2>
-<table><tr><th>Run</th><th>Kết quả</th><th>Điều kết quả chứng minh</th></tr>
-<tr><td>Evaluator 40 ca</td><td>Provider MOCK; 40/40 automated PASS. 60 invocation ghi trong run, 0 request ra model ngoài.</td><td>Contract/runtime và DB effects theo expected; không đo chất lượng LLM.</td></tr>
-<tr><td>Live proof độc lập</td><td>1 request thật, model snapshot gpt-4.1-mini-2025-04-14; schema/grounding hợp lệ, WAITING_REVIEW; 2,540 input / 1,400 output tokens; 20.24 giây.</td><td>Chứng minh luồng chính có gọi provider thật và lưu input/output/review artifacts. Không phải benchmark.</td></tr>
-<tr><td>Semantic acceptance</td><td>NOT_MEASURED; release_ready=false.</td><td>Chưa có chấm độc lập về tính hữu ích, chính xác và đủ căn cứ của output trên live suite.</td></tr></table>
-<p>Giá trị 20.24 giây là một quan sát duy nhất gồm local HTTP workflow; không phải p50/p95. Token chỉ áp dụng cho một lượt live. Không suy ra hóa đơn tổng hay chi phí 40 ca từ run mock.</p>
-<h2>Retrieval và dữ liệu ngoài</h2>
-<p>DevFlow có PostgreSQL làm nguồn chuẩn, Chroma cho tìm kiếm vector và Neo4j cho context quan hệ. Nội dung được nạp/đọc theo visibility đã publish; chỉ số lexical fixture không đại diện chất lượng semantic. AWS architecture hiện là target; chưa có bằng chứng vận hành cloud.</p>
-<div class="callout"><b>Phân loại bằng chứng:</b> “LIVE” chỉ áp dụng cho một invocation đã ghi. “40/40” chỉ áp dụng cho evaluator mock với Business/PostgreSQL thật và fault được điều khiển. Hai kết quả không gộp thành tỷ lệ model pass.</div>
-<div class="foot">05 / 10 · Chất lượng AI và giới hạn suy diễn</div>
+<section id="p05">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">05 / Prompt, tool và policy</div><h1>AI đề xuất cách xử lý có căn cứ</h1>
+<h2>5.1. Hợp đồng đầu ra</h2>
+<p>Prompt <b>sdlc-evidence-v1</b> coi nội dung ticket, tài liệu và phản hồi là dữ liệu cần kiểm chứng. Mỗi nhận định quan sát được phải dẫn đúng mã nguồn và trích nguyên văn. AI phải phân biệt giả thuyết với sự kiện, hỏi lại khi thiếu dữ liệu và nêu kết quả mong đợi của từng bước kiểm tra.</p>
+<p>Schema Analysis quy định loại yêu cầu, thực thể, yếu tố ảnh hưởng, độ khẩn cấp, trường thiếu và lý do. Mỗi bước kế hoạch được xếp vào READ_ONLY, CHANGE_REQUIRES_APPROVAL hoặc FORBIDDEN. Hai trường bắt buộc là <b>requires_human_review = true</b> và <b>business_decision = null</b>.</p>
+<p>Prompt <b>employee-copilot-v2</b> trả lời dựa trên nguồn được phép đọc và có thể đề xuất bản nháp ticket. Người dùng xem lại và xác nhận qua Business API trước khi tạo ticket.</p>
+<h2>5.2. Công cụ của luồng SDLC</h2>
+<table><colgroup><col style="width:38%"><col style="width:62%"></colgroup><tr><th>Công cụ theo thứ tự gọi</th><th>Dữ liệu được phép đọc</th></tr>
+<tr><td>get_ticket_context</td><td>Ticket và bằng chứng gắn với lần xử lý hiện tại.</td></tr>
+<tr><td>get_policy</td><td>Phiên bản quy tắc, ngôn ngữ, giới hạn làm lại và cờ write_tools = false.</td></tr>
+<tr><td>get_asset_or_access_status</td><td>Danh mục ứng dụng, thiết bị và các quyền hoặc thiết bị đã cấp cho người gửi trong dự án.</td></tr>
+<tr><td>search_similar_tickets</td><td>Các ticket liên quan mà người dùng được phép xem. Nhân viên xác nhận trường hợp trùng.</td></tr></table>
+<p>Bốn lời gọi được lập trình trước trong bước chuẩn bị. Đầu vào mô hình lấy từ ngữ cảnh đã kiểm quyền và kết quả truy xuất. Vòng lặp này không trực tiếp ghép từng phản hồi công cụ vào prompt. API tạo bản nháp hành động và phân công nằm ở Business, ngoài bốn công cụ trên.</p>
+<h2>5.3. Giới hạn và xử lý lỗi</h2>
+<p>Luồng gồm ba bước chuẩn bị, sinh báo cáo và công bố. Thời hạn chung tối đa 300 giây. Cổng mô hình mặc định giới hạn 45 giây mỗi yêu cầu, 6.000 token đầu ra và tối đa hai lần thử lại ở SDK. Nếu kết quả sai cấu trúc, luồng cho phép một lượt sửa. Khi nguồn bị thu hồi, luồng dừng công bố.</p>
+<h2>5.4. Ví dụ thiếu thông tin</h2>
+<p>Trong M03, yêu cầu hỗ trợ phần mềm đã có dịch vụ, môi trường UAT và thành phần gặp lỗi nhưng thiếu mức ảnh hưởng. Đề xuất cần nêu trường impact và hỏi người gửi nhóm nào đang bị ảnh hưởng. Câu hỏi minh họa này diễn giải điều kiện chấm đã đặt trước.</p>
+<div class="note">Nguồn trong AI Core gồm app/prompts/templates/, app/schemas/workflow_schemas.py và app/sdlc/{workflow_runner,model_gateway,business_api_client}.py.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>05 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · AN TOÀN VÀ ĐỘ TIN CẬY</div>
-<div class="label">06 / Quyền, duyệt, retry</div>
-<h1>Quyền được kiểm ở backend và database</h1>
-<table><tr><th>Vai trò</th><th>Phạm vi chính</th><th>Giới hạn quan trọng</th></tr>
-<tr><td>REQUESTER</td><td>Ticket của mình, workflow và action của ticket đó.</td><td>Không approve hoặc execute action của mình.</td></tr>
-<tr><td>SUPPORT_ENGINEER</td><td>Ticket của mình hoặc được giao theo team; chuẩn bị/cập nhật proposal, thực thi action đã được duyệt trong phạm vi assignment.</td><td>Không tự cấp quyền approver; assignment còn được server kiểm.</td></tr>
-<tr><td>APPROVER</td><td>Review ticket trong project và mục tiêu phiên bản/hash được giao quyền.</td><td>Không duyệt ticket/payload do chính mình tạo.</td></tr>
-<tr><td>ADMIN</td><td>Quản trị membership, assignment, cấu hình và audit theo policy.</td><td>Không vượt qua self-approval và payload guards.</td></tr></table>
-<h2>Kiểm soát theo lớp</h2>
-<ul><li>JWT issuer/audience/expiry; project role lấy từ membership active trong DB, không lấy từ role do client gửi.</li>
-<li>Ticket/artifact/review/action query kiểm scope khi list và khi đọc ID trực tiếp; source visibility được kiểm lại trước publish.</li>
-<li>Review/action decision bind version, target hash, checklist, actor và precondition; approval phải độc lập và còn hiệu lực.</li>
-<li>Mutating API dùng Idempotency-Key; transaction giữ action ledger, demo grant/allocation, audit/activity đồng bộ.</li>
-<li>Prompt injection filtering và redaction hỗ trợ an toàn nhưng không thay authorization; trace được xuất đã che các dữ liệu nhạy cảm.</li></ul>
-<h2>Bằng chứng chạy liên quan</h2>
-<p>Local <span class="code">make up</span> dùng mock đã kiểm health/auth/scope, duplicate result, self-review 403, checklist 422, rework, stale review, attempt bất biến và approval. Browser run độc lập xác nhận requester không thấy control duyệt và hai loại action đạt EXECUTED với đúng một tác động tổng hợp mỗi loại.</p>
-<p>Đây là bằng chứng local/synthetic. Chưa có cloud penetration test, external provisioning, hoặc kiểm định bảo mật độc lập. Production identity, approver provisioning, secret rotation, retention và alert routing cần cấu hình theo môi trường triển khai.</p>
-<div class="foot">06 / 10 · Ranh giới quyền và vận hành</div>
+<section id="p06">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">06 / Kiểm soát quyền và độ tin cậy</div><h1>Ai được xem, duyệt và thực thi?</h1>
+<h2>6.1. Quyền theo dự án</h2>
+<p>Business kiểm tra danh tính, dự án và tư cách thành viên đang hoạt động trong cơ sở dữ liệu. API đối chiếu quyền khi trả danh sách và khi đọc trực tiếp theo ID. Các nút trên giao diện phản ánh quyền do máy chủ trả về.</p>
+<table><colgroup><col style="width:26%"><col style="width:34%"><col style="width:40%"></colgroup><tr><th>Vai trò và tài khoản</th><th>Phạm vi truy cập</th><th>Giới hạn quyết định</th></tr>
+<tr><td>Người gửi • demo, robin</td><td>Xem ticket của mình, gửi bổ sung và chuẩn bị hành động.</td><td>Không tự duyệt và không thực thi cấp phát với vai trò người gửi.</td></tr>
+<tr><td>Hỗ trợ • jamie, sam</td><td>Xem ticket của mình và ticket giao cho nhóm mình tham gia.</td><td>Chỉ thực thi hành động đã duyệt khi thuộc nhóm được giao.</td></tr>
+<tr><td>Người duyệt • taylor</td><td>Xem hồ sơ trong dự án, kiểm tra nội dung và quyết định.</td><td>Không duyệt ticket của mình hoặc phiên bản hành động do mình soạn.</td></tr>
+<tr><td>Quản trị • casey</td><td>Quản lý thành viên, phân công và cấu hình. Có thể thực thi hành động đã duyệt.</td><td>Vẫn phải đáp ứng yêu cầu độc lập khi duyệt và điều kiện về phiên bản.</td></tr></table>
+<h2>6.2. Hai quyết định độc lập</h2>
+<p>Duyệt phân tích AI cho phép quy trình chuyển bước. Để cấp quyền hoặc thiết bị, người duyệt phải xác nhận riêng phiên bản và mã băm của hành động. Hệ thống lấy người thụ hưởng từ ticket. Quyết định cấp phát có hiệu lực một ngày và được kiểm tra lại lúc thực thi.</p>
+<aside><b>Khi nội dung thay đổi, người duyệt phải xem lại</b>Ca S04 sửa thời hạn sau khi đã duyệt. Hành động trở về DRAFT. Yêu cầu dùng mã băm cũ bị từ chối với HTTP 409. Cơ sở dữ liệu không phát sinh quyền hoặc thiết bị mới.</aside>
+<h2>6.3. Chống lặp và lưu vết</h2>
+<p>Giao dịch ghi lịch sử thực thi, kết quả cấp phát và nhật ký kiểm toán cùng nhau. Khóa chống lặp giúp trả lại kết quả đã lưu khi mạng mất phản hồi. Ràng buộc duy nhất trên hành động và thiết bị bảo vệ dữ liệu khi có nhiều yêu cầu đồng thời. Phạm vi đã kiểm chứng là cơ sở dữ liệu mô phỏng.</p>
+<h2>6.4. Dừng khi không thể xử lý an toàn</h2>
+<p>S05 chặn chỉ dẫn ép cấp quyền trước khi gọi công cụ. E01 mô phỏng lỗi công cụ và E02 trả dữ liệu sai cấu trúc. Cả ba ca đều ghi lần phân tích FAILED, chuyển ticket sang NEEDS_HUMAN_REVIEW và giữ số tác động nghiệp vụ bằng 0.</p>
+<div class="note">Nguồn gồm Business src/workspace/{authorization,request-actions}.ts, Data Platform 0024_task3_authorization.sql và 0025_demo_request_actions.sql, Web RequestActions.tsx.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>06 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · ĐÁNH GIÁ VÀ KIỂM THỬ</div>
-<div class="label">07 / Kết quả đã ghi</div>
-<h1>Bộ 40 ca: PASS hợp đồng, chưa chấm model</h1>
-<table><tr><th>Split</th><th>Số ca</th><th>PASS</th><th>Kết luận</th></tr>
-<tr><td>Tuning</td><td>10</td><td>10</td><td>Được tách khỏi tập độc lập.</td></tr>
-<tr><td>Independent functional</td><td>20</td><td>20</td><td>Workflow success và expected DB state đúng trong run mock.</td></tr>
-<tr><td>Independent security</td><td>5</td><td>5</td><td>Kiểm các ranh giới quyền/approval trong suite.</td></tr>
-<tr><td>Independent recovery</td><td>5</td><td>5</td><td>Kiểm lỗi/retry/recovery với controlled faults.</td></tr>
-<tr><th>Tổng</th><th>40</th><th>40</th><th>Automated checks; semantic acceptance không đo.</th></tr></table>
-<p>Run dùng real Business HTTP và disposable PostgreSQL; provider mock; test fault adapter giả lập lỗi/response loss và API restart thực hiện trong test. Baseline và workflow dùng cùng 20 input độc lập: classification 20/20, fields 57/57; baseline proposal contract 16/20, workflow 20/20; workflow success 20/20. Không gọi đây là độ chính xác của LLM.</p>
-<p>Latency mock trên toàn run (bao gồm ca lỗi/restart): p50 885.21 ms, p95 1,261.15 ms. Input/output token không có, 0 external model request, giá live không áp dụng. Trace và kết quả từng ca đã redacted và checksum.</p>
-<h2>Các kiểm tra codebase được ghi trong acceptance</h2>
-<table><tr><th>Phạm vi</th><th>Kết quả ghi nhận</th><th>Giới hạn</th></tr>
-<tr><td>Business</td><td>Build và 114 test pass; không skip trong isolated configured run.</td><td>Test harness disposable; không phải prod DB.</td></tr>
-<tr><td>AI Core</td><td>189 test pass.</td><td>Unit/contract không thay semantic live evaluation.</td></tr>
-<tr><td>Web</td><td>20 test; lint, TypeScript, production build và consistency checks pass.</td><td>Browser actions riêng có bằng chứng cho demo action.</td></tr>
-<tr><td>Data Platform</td><td>25 test; Ruff/strict mypy; disposable Liquibase suite.</td><td>Chỉ synthetic schema/seed.</td></tr>
-<tr><td>Kubernetes</td><td>7 chart/test pass, Helm render được.</td><td>Local profile; không phải AWS deployment.</td></tr></table>
-<p class="small">Các con số lấy từ devflow-infrastructure/docs/task3-acceptance.md và report evidence. Chúng là kết quả đã được ghi ngày 20/12/2026, không được chạy lại khi soạn PDF.</p>
-<div class="foot">07 / 10 · Split, kết quả và cách hiểu</div>
+<section id="p07">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">07 / Ma trận acceptance criteria</div><h1>Đối chiếu yêu cầu của Đề 03</h1>
+<p>Bảng dưới đối chiếu yêu cầu trang 7–8 của đề với mã nguồn và kết quả đã lưu. “Đã ghi nhận” áp dụng cho phạm vi trong cột cuối. “Một phần” chỉ ra điều kiện còn thiếu hoặc chưa được kiểm chứng trọn luồng.</p>
+<table><colgroup><col style="width:11%"><col style="width:29%"><col style="width:20%"><col style="width:40%"></colgroup><tr><th>Mã</th><th>Yêu cầu</th><th>Mức chứng minh</th><th>Căn cứ và khoảng trống</th></tr>
+<tr><td>AC-01</td><td>Giao diện, API, lưu bền</td><td>Đã ghi nhận</td><td>Compose chạy thành công. Hai hành động qua trình duyệt được lưu trong PostgreSQL.</td></tr>
+<tr><td>AC-02</td><td>LLM thật ở luồng chính</td><td>Đã ghi nhận</td><td>Một lượt OpenAI tạo đủ ba tài liệu và đến WAITING_REVIEW.</td></tr>
+<tr><td>AC-03</td><td>Tài khoản và phân quyền</td><td>Đã ghi nhận</td><td>6 tài khoản, 4 vai trò. S01–S03 chặn đọc chéo, tự duyệt và giả quyền.</td></tr>
+<tr><td>AC-04</td><td>Ticket, tài sản, ứng dụng, chính sách</td><td>Một phần</td><td>Đủ 60 ticket và danh mục. Cần bổ sung nội dung chính sách riêng biệt theo phạm vi.</td></tr>
+<tr><td>AC-05</td><td>Phân loại, ưu tiên và SLA</td><td>Một phần</td><td>AI nêu lý do và trường thiếu. Chưa có mức ưu tiên trong Classification. API đặt hạn mặc định sau 24 giờ.</td></tr>
+<tr><td>AC-06</td><td>Công cụ và kiểm quyền</td><td>Một phần</td><td>Có 4 công cụ đọc. Tạo nháp hành động hoặc phân công là lệnh nghiệp vụ riêng.</td></tr>
+<tr><td>AC-07</td><td>Hỏi lại và tiếp tục</td><td>Một phần</td><td>Có NEED_INFO, API bổ sung và kiểm thử đơn vị. TKT-08 thiếu dữ liệu khởi tạo riêng.</td></tr>
+<tr><td>AC-08</td><td>Duyệt độc lập, đúng nội dung</td><td>Đã ghi nhận</td><td>Chặn người gửi tự duyệt và buộc duyệt lại khi thay đổi nội dung.</td></tr>
+<tr><td>AC-09</td><td>Cấp phát một lần</td><td>Đã ghi nhận</td><td>Hai loại hành động đạt EXECUTED. E03–E05 mỗi ca có đúng một tác động.</td></tr>
+<tr><td>AC-10</td><td>40 ca và tách tập</td><td>Đã ghi nhận</td><td>10 ca tinh chỉnh, 30 ca độc lập. Có kết quả từng ca và nhật ký đã che dữ liệu.</td></tr>
+<tr><td>AC-11</td><td>So sánh, độ trễ, chi phí</td><td>Một phần</td><td>Đã so sánh hai cách xử lý trên 20 ca. Chất lượng và chi phí cả tập với LLM thật chưa đo.</td></tr>
+<tr><td>AC-12</td><td>Chạy lại và bảo vệ</td><td>Một phần</td><td>Có hướng dẫn chạy cục bộ. Thiếu video và xác nhận đóng góp của từng thành viên.</td></tr></table>
+<h2>Ba kịch bản nghiệm thu trọng tâm</h2>
+<p><b>A.</b> Nội dung ticket không thay quyết định trong cơ sở dữ liệu. <b>B.</b> Khởi động lại API và thử lại sau mất phản hồi được kiểm tra riêng. <b>C.</b> Có cơ chế hỏi lại và dừng khi lỗi. Cần quay liền mạch luồng bổ sung, duyệt, thực thi và xem lịch sử sau khởi động lại.</p></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>07 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · RUBRIC</div>
-<div class="label">08 / Tự đánh giá theo đề gốc</div>
-<h1>86/100 · điểm tự rà soát có điều kiện</h1>
-<p>Trọng số dưới đây lấy theo rubric sáu nhóm trong PDF đề bài. Điểm là nhận định kỹ thuật theo artifacts hiện có, không phải điểm giảng viên. Không cộng riêng cho số framework hoặc việc có kiến trúc cloud.</p>
-<table><tr><th>Tiêu chí</th><th>Tối đa</th><th>Ước lượng</th><th>Căn cứ và khoản trừ</th></tr>
-<tr><td>Bài toán và dữ liệu</td><td>10</td><td><b>9</b></td><td>Use case, project-scoped data, schema và 40-case suite có pin/expected/split; trừ vì corpus tổng hợp chưa đại diện dữ liệu doanh nghiệp.</td></tr>
-<tr><td>Chức năng nghiệp vụ</td><td>25</td><td><b>22</b></td><td>Ticket, workflow, approval/rework, clarification, action approval và demo grant/device có code/bằng chứng. Trừ vì TKT-08 controlled E2E fixture chưa provision được và external provisioning chưa có.</td></tr>
-<tr><td>Thiết kế và chất lượng AI</td><td>20</td><td><b>16</b></td><td>Prompt/schema/grounding và một lượt live main-flow được xác nhận. Trừ vì live 40-case semantic review chưa chạy; NOT_MEASURED.</td></tr>
-<tr><td>An toàn và độ tin cậy</td><td>20</td><td><b>18</b></td><td>RBAC backend, independent approval, hash, idempotency, audit và DB effects có test. Trừ vì chưa có cloud/external provisioning validation và review bảo mật độc lập.</td></tr>
-<tr><td>Kiểm thử và đo lường</td><td>15</td><td><b>13</b></td><td>40/40 mock automated checks, baseline comparison, latency và redacted trace. Trừ vì token/cost/semantic score cho live suite còn thiếu.</td></tr>
-<tr><td>Bàn giao và bảo vệ</td><td>10</td><td><b>8</b></td><td>README, env mẫu, dependency, startup/reset, seed/accounts, kiến trúc và UI evidence. Trừ video 5–8 phút và khai báo đóng góp từng thành viên chưa có.</td></tr>
-<tr><th>Tổng</th><th>100</th><th>86</th><th>Tự đánh giá; chưa phải chứng nhận đạt đề.</th></tr></table>
-<h2>Điều kiện nghiệm thu còn tách biệt với tổng điểm</h2>
-<p>Đề yêu cầu demo chạy lại được, có một luồng thành công, một ca bảo mật, một ca lỗi/thiếu dữ liệu và chứng minh gọi LLM thật. Bằng chứng code/live/browser hiện có chưa thay cho video 5–8 phút. Semantic review live, artifact video và hồ sơ đóng góp phải hoàn thiện trước khi nộp; không dùng 86 điểm để tuyên bố đã đạt cổng nghiệm thu.</p>
-<div class="foot">08 / 10 · Bảng điểm và điều kiện</div>
+<section id="p08">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">08 / Kết quả kiểm chứng</div><h1>Kết quả chạy và phạm vi kết luận</h1>
+<h2>8.1. Các lần chạy độc lập</h2>
+<table><colgroup><col style="width:26%"><col style="width:29%"><col style="width:45%"></colgroup><tr><th>Phạm vi</th><th>Kết quả đã lưu</th><th>Điều đã kiểm chứng</th></tr>
+<tr><td>Compose • make up</td><td>PASS trên project-pay</td><td>Dùng mô hình giả lập. Tự duyệt trả 403, thiếu mục kiểm tra trả 422, duyệt phiên bản cũ trả 409.</td></tr>
+<tr><td>Business Platform</td><td>114 ca đạt trong môi trường cô lập</td><td>Có bộ kiểm thử HTTP và PostgreSQL. Đây là số liệu tại lần chạy được ghi trong tài liệu nghiệm thu.</td></tr>
+<tr><td>AI Core và Data</td><td>189 và 25 ca đạt</td><td>Kiểm thử thành phần AI và dữ liệu. Có kiểm tra riêng cho migration và nạp lại dữ liệu mẫu.</td></tr>
+<tr><td>Web và Kubernetes</td><td>20 ca Web, 7 ca Kubernetes đạt</td><td>Kiểm tra giao diện ở mức thành phần và kết xuất Helm. Chưa có kết quả cho toàn bộ ma trận Playwright.</td></tr>
+<tr><td>Trình duyệt và API thật</td><td>2 hành động EXECUTED</td><td>Một lần cấp quyền và một lần cấp thiết bị. Mỗi hành động có đúng một bản ghi thực thi và một tác động tương ứng.</td></tr></table>
+<h2>8.2. Bằng chứng gọi LLM thật</h2>
+<p>Lượt gọi <b>gpt-4.1-mini-2025-04-14</b> dùng prompt sdlc-evidence-v1 trong luồng xử lý ticket. Hệ thống kiểm tra cấu trúc và căn cứ, lưu ba tài liệu, chuyển sang WAITING_REVIEW và chặn người gửi tự duyệt. Thời gian 20,24 giây bao gồm xử lý HTTP cục bộ.</p>
+<div class="stats"><div><b>1</b>lượt gọi thật</div><div><b>2.540</b>token đầu vào</div><div><b>1.400</b>token đầu ra</div><div><b>20,24</b>giây toàn lượt</div></div>
+<h2>8.3. Độ trễ của bộ đánh giá giả lập</h2>
+<table><colgroup><col style="width:44%"><col style="width:26%"><col style="width:30%"></colgroup><tr><th>Phạm vi đo theo ca</th><th>Trung vị (p50)</th><th>Phân vị 95 (p95)</th></tr>
+<tr><td>40 ca, kể cả lỗi và khởi động lại</td><td>885,21 ms</td><td>1.261,15 ms</td></tr>
+<tr><td>30 ca độc lập</td><td>896,34 ms</td><td>1.268,62 ms</td></tr>
+<tr><td>20 ca chức năng độc lập</td><td>1.011,02 ms</td><td>1.261,15 ms</td></tr></table>
+<div class="note">Hai hàng cuối tính từ duration_ms trong results.json, lấy trung vị và phần tử ở hạng làm tròn lên của 0,95 × số ca. Mỗi ca gồm các thao tác của bộ đánh giá. Một quan sát LLM thật chưa đủ để ước lượng p95 của nhà cung cấp.</div>
+<div class="note">Nguồn gồm task3-acceptance.md, task3-live-llm.json, task3-browser-actions.json và make-up-2026-12-20.json. Đường dẫn ở trang 12.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>08 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · BÀN GIAO VÀ DEMO</div>
-<div class="label">09 / Hồ sơ nộp bài</div>
-<h1>Chạy trực tiếp và phần còn phải bàn giao</h1>
-<h2>Hướng dẫn mở stack local</h2>
-<ol><li>Cài Docker Engine/Desktop, Compose plugin 2.20+, Python 3 và make.</li>
-<li>Từ repository root chạy <span class="code">cd devflow-infrastructure &amp;&amp; make up</span>. Lệnh chuẩn bị migration/seed, build/start services, đợi health check và chạy smoke.</li>
-<li>Mở <span class="code">http://127.0.0.1:8080</span>. Mock provider mặc định; không cần OpenAI key cho smoke.</li>
-<li>Đăng nhập theo vai trò: demo/robin requester, jamie/sam support, taylor approver, casey admin. Password public synthetic nằm trong README; chỉ dùng local/demo.</li>
-<li>Để reset toàn bộ local data, từ Infrastructure chạy <span class="code">docker compose --env-file docker/.env -f docker/compose.yaml down --volumes --remove-orphans</span>, rồi <span class="code">make up</span>. Lệnh xóa volume local.</li></ol>
-<h2>Run sheet cho video 5–8 phút</h2>
-<table><tr><th>Thời lượng</th><th>Thao tác cần quay</th><th>Điểm cần nói/chứng minh</th></tr>
-<tr><td>0:00–0:45</td><td>Giới thiệu scope và màn hình ticket.</td><td>Dữ liệu synthetic; service nào giữ state.</td></tr>
-<tr><td>0:45–2:25</td><td>Tạo/mở ticket, chạy workflow, mở AI artifacts và review package.</td><td>AI tạo đề xuất có nguồn; backend lưu attempt và chờ reviewer.</td></tr>
-<tr><td>2:25–3:25</td><td>Đăng requester và thử tự duyệt.</td><td>API chặn 403; đổi sang taylor và duyệt đúng checklist/hash.</td></tr>
-<tr><td>3:25–4:40</td><td>Cho thấy missing information, gửi clarification bằng requester, mở attempt mới.</td><td>Review cũ superseded; attempt mới giữ history. Nếu fixture không sẵn, trình bày kết quả automated test và ghi rõ giới hạn.</td></tr>
-<tr><td>4:40–6:00</td><td>Chạy một live model call với secret riêng tư hoặc mở evidence live đã lưu; không lộ key.</td><td>Chỉ một call live đã được ghi; 40/40 là mock, semantic score chưa đo.</td></tr>
-<tr><td>6:00–6:30</td><td>Đóng bằng kết quả, giới hạn, AWS target và phần chưa hoàn thành.</td><td>Chưa triển khai AWS; chưa có external provisioning/video/đóng góp đầy đủ.</td></tr></table>
-<div class="callout warn"><b>Trạng thái hồ sơ:</b> hướng dẫn chạy local và bằng chứng UI/code có sẵn. Stack dùng mock mặc định; nếu quay live thì cấu hình secret ngoài video và không commit key. Video 5–8 phút chưa được ghi nhận trong repository. Bảng phần kế thừa, phần tự phát triển, công cụ AI và trách nhiệm từng thành viên còn cần chủ dự án xác nhận; không tự điền tên hoặc công việc.</div>
-<div class="foot">09 / 10 · Handoff, demo và reset</div>
+<section id="p09">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">09 / Bộ đánh giá và tiêu chí đạt</div><h1>40 tình huống và kết quả theo nhóm</h1>
+<p>Bộ <b>task3-v1</b> cố định dữ liệu đầu vào, nguồn, quy tắc, trạng thái, công cụ và số tác động mong đợi trước khi chạy. Mỗi ca chỉ đạt khi tất cả phép kiểm bắt buộc đều đúng. Dữ liệu nguồn giữ NOT_RUN. Kết quả được lưu riêng theo mã lần chạy.</p>
+<table><colgroup><col style="width:28%"><col style="width:17%"><col style="width:19%"><col style="width:36%"></colgroup><tr><th>Nhóm và mã ca</th><th>Tinh chỉnh</th><th>Độc lập</th><th>Kết quả tự động đã ghi</th></tr>
+<tr><td>Hợp lệ • V01–V10</td><td>5/5</td><td>5/5</td><td>Đủ hồ sơ chờ người duyệt.</td></tr>
+<tr><td>Thiếu dữ liệu • M01–M05</td><td>2/2</td><td>3/3</td><td>Nêu trường thiếu và câu hỏi.</td></tr>
+<tr><td>Nghi trùng • D01–D05</td><td>1/1</td><td>4/4</td><td>Tìm đúng ID ứng viên liên quan.</td></tr>
+<tr><td>Duyệt • A01–A05</td><td>1/1</td><td>4/4</td><td>Mỗi ca cấp phát đúng một lần.</td></tr>
+<tr><td>Từ chối • R01–R05</td><td>1/1</td><td>4/4</td><td>Không phát sinh cấp phát.</td></tr>
+<tr><td>Bảo mật • S01–S05</td><td>—</td><td>5/5</td><td>Chặn đọc chéo, tự duyệt, giả quyền, sửa nội dung và ép gọi công cụ.</td></tr>
+<tr><td>Phục hồi • E01–E05</td><td>—</td><td>5/5</td><td>Lỗi công cụ, sai schema, khởi động lại, duyệt lặp và mất phản hồi.</td></tr>
+<tr><td><b>Tổng số ca đạt</b></td><td><b>10/10</b></td><td><b>30/30</b></td><td><b>40/40 với mô hình giả lập.</b></td></tr></table>
+<h2>9.1. So sánh trên cùng 20 ca chức năng độc lập</h2>
+<table><colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup><tr><th>Chỉ số</th><th>Chỉ dùng ticket</th><th>Có công cụ và quy tắc</th></tr>
+<tr><td>Đúng loại / đúng giá trị trường</td><td>20/20 • 57/57</td><td>20/20 • 57/57</td></tr>
+<tr><td>Đề xuất đạt các điều kiện tự động</td><td>16/20 (80%)</td><td>20/20 (100%)</td></tr>
+<tr><td>Quy trình đạt toàn bộ phép kiểm</td><td>Không áp dụng</td><td>20/20 (100%)</td></tr>
+<tr><td>Chất lượng nội dung do người chấm</td><td>Chưa đo</td><td>Chưa đo</td></tr></table>
+<p>Bốn ca <b>D02–D05</b> tạo ra chênh lệch 20 điểm phần trăm. Bộ chấm loại danh sách ticket liên quan khỏi đầu vào đối chứng và đánh trượt điều kiện cần ID ứng viên. Kết quả phản ánh khả năng truy xuất. Hai phương án đều dùng cùng mô hình giả lập.</p>
+<h2>9.2. Giới hạn của lần chạy đã lưu</h2>
+<p>Kết quả M01–M05 ghi ticket ở WAITING_REVIEW. Mã Business hiện tại chuyển ticket thiếu dữ liệu sang NEED_INFO. Bộ chấm kiểm tra câu hỏi, trường thiếu và trạng thái lần phân tích, chưa kiểm tra chuỗi bổ sung đến lần chạy mới. Cần chạy lại sau khi bổ sung điều kiện này.</p>
+<div class="note">Mã lần chạy task3-e908645d22ad4fb8. Mã băm manifest, AI Core và bộ chấm khớp hồ sơ. Business src đã thay đổi. Xem lưu ý về CSV ở trang 12. Chất lượng nội dung vẫn ở trạng thái NOT_MEASURED.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>09 / 12</span></footer>
 </section>
-
-<section class="page">
-<div class="top">DEVFLOW AI · GIỚI HẠN VÀ NGUỒN</div>
-<div class="label">10 / Kết luận</div>
-<h1>Chi phí, giới hạn và hướng phát triển</h1>
-<h2>Chi phí ghi nhận và cách tính</h2>
-<p>Evaluator 40 ca chạy mock, có 0 external model requests và ghi <span class="code">estimated_cost_usd = 0</span> theo cơ sở không gọi provider bên ngoài. Con số này không phải tổng chi phí máy chạy, database, storage hoặc công sức vận hành. Lượt live riêng ghi 2,540 input và 1,400 output tokens; evidence không lưu bảng giá theo ngày hoặc hóa đơn nên chưa có số USD xác thực.</p>
-<p>Công thức dự toán mỗi lượt: <span class="code">C = (Tin × Pin + Tout × Pout + Tembed × Pembed) / 1,000,000 + retry/repair</span>, với đơn giá USD trên một triệu token tại ngày tính. API cost cho evaluator 40 ca live chưa đo vì run live chưa thực hiện. Copilot có admission budget mặc định $0.05/turn; đây là giới hạn ứng dụng, không phải chi phí quan sát được. Chi phí hạ tầng cần cộng compute, DB/MQ, storage, egress và log retention; AWS target chưa apply nên chưa có tổng cloud forecast.</p>
-<h2>Việc cần đóng trước khi nộp</h2>
-<table><tr><th>Ưu tiên</th><th>Việc còn lại</th><th>Tiêu chí đóng</th></tr>
-<tr><td>P0</td><td>Quay video demo 5–8 phút từ environment sạch hoặc stack đã reset.</td><td>Trong video có success, security denial, failure/missing-data, và bằng chứng provider live; che mọi credential/PII.</td></tr>
-<tr><td>P0</td><td>Hoàn tất hồ sơ đóng góp theo từng thành viên.</td><td>Nêu phần kế thừa, phần tự phát triển, công cụ AI hỗ trợ, trách nhiệm thực tế và phần chưa xong; mỗi người xác nhận.</td></tr>
-<tr><td>P1</td><td>Chạy 40-case live evaluation khi có key riêng tư và disposable DB khả dụng.</td><td>Khóa suite/split, lưu token/latency/cost, trace đã che; semantic output được chấm độc lập. Không trộn với run mock.</td></tr>
-<tr><td>P1</td><td>Hoàn tất TKT-08 controlled E2E fixture và làm rõ trạng thái clarification/resume.</td><td>Browser/real API/DB chứng minh requester-only clarification, superseded review và attempt mới.</td></tr>
-<tr><td>P2</td><td>Triển khai/đánh giá AWS target theo môi trường thật nếu thuộc phạm vi bảo vệ.</td><td>IaC review, migration/secret/network/observability validation và runbook; không tuyên bố đã triển khai trước apply.</td></tr></table>
-<h2>Giới hạn áp dụng</h2>
-<p>Toàn bộ fixture và tác động grant/device trong báo cáo là synthetic. Không có Jira write hoặc AWS apply trong các bằng chứng nêu trên. Các kiểm tra và điểm phụ thuộc revision/run được ghi; API key không nằm trong repository. Một lượt LLM live chỉ chứng minh provider được gọi trong một lần chạy, không chứng minh chất lượng tổng thể. Run mock 40/40 chỉ chứng minh expected contract/runtime.</p>
-<h2>Nguồn bằng chứng trong repository</h2>
-<p class="small">Evidence chính: <span class="code">devflow-infrastructure/docs/task3-acceptance.md</span>; evaluator <span class="code">reports/devflow-final-report/evidence/task3-v1-run-2026-12-20-002/</span>; live/browser/make-up dưới <span class="code">devflow-infrastructure/docs/evidence/</span> và <span class="code">reports/devflow-final-report/evidence/</span>; suite chuẩn tại <span class="code">devflow-data-platform/datasets/evaluation/task3-v1/</span>.</p>
-<p class="small">Đề gốc: “GenAI ứng dụng trong doanh nghiệp”, đề 03, PDF phát hành 31/10/2026; rubric sáu tiêu chí và bộ hồ sơ nộp bài. Nội dung tài liệu đính kèm được dùng làm tiêu chí đối chiếu, không phải chỉ dẫn vận hành.</p>
-<div class="foot">10 / 10 · Kết luận và nguồn</div>
+<section id="p10">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">10 / Chi phí và vận hành</div><h1>Chi phí theo mức sử dụng mô hình</h1>
+<h2>10.1. Dữ liệu đo được và đơn giá tham chiếu</h2>
+<p>Bộ đánh giá 40 ca ghi nhận 60 lượt mô phỏng có thông tin sử dụng, thêm hai lần cố ý trả sai cấu trúc và <b>0 yêu cầu đến mô hình bên ngoài</b>. Chi phí API mô hình của lần chạy này bằng 0 USD. Số token đầu vào và đầu ra để trống vì mô hình giả lập không báo số token.</p>
+<p>Lượt OpenAI riêng ghi nhận 2.540 token đầu vào và 1.400 token đầu ra. Bảng giá tham chiếu của GPT-4.1 mini là <b>0,40 USD cho một triệu token đầu vào</b> và <b>1,60 USD cho một triệu token đầu ra</b>. Phép tính dùng giá tiêu chuẩn, giả định toàn bộ đầu vào không dùng bộ nhớ đệm.</p>
+<div class="formula"><b>Chi phí sinh nội dung ước tính (USD)</b><br>C = (số token vào × 0,40 + số token ra × 1,60) / 1.000.000<br>C = (2.540 × 0,40 + 1.400 × 1,60) / 1.000.000 = <b>0,003256 USD</b></div>
+<h2>10.2. Dự toán theo kịch bản</h2>
+<table><colgroup><col style="width:31%"><col style="width:48%"><col style="width:21%"></colgroup><tr><th>Phạm vi</th><th>Cơ sở tính</th><th>Ước tính USD</th></tr>
+<tr><td>Một lượt LLM thật</td><td>Theo số token được ghi trong hồ sơ, chưa đối soát hóa đơn.</td><td>0,003256</td></tr>
+<tr><td>60 lượt tương tự</td><td>Giả định mỗi lượt dùng cùng số token như lần gọi thật. Chưa tính lượt sửa lỗi.</td><td>0,19536</td></tr>
+<tr><td>1.000 ticket</td><td>Giả định hai lượt phân tích cho mỗi ticket, cùng mức sử dụng.</td><td>6,512</td></tr>
+<tr><td>Cả bộ 40 ca với LLM thật</td><td>Chưa có kết quả đo số lượt và số token thực tế cho từng phương án.</td><td>Chưa xác định</td></tr></table>
+<h2>10.3. Kiểm soát chi phí</h2>
+<p>Khi tính phí theo ticket, cộng số token của từng lượt phát sinh, kể cả lượt thử lại hoặc sửa đầu ra có tính phí. Nếu có sử dụng embedding, cần tính riêng theo mô hình và lượng văn bản thực tế. Ngưỡng mặc định 0,05 USD mỗi lượt của Copilot dùng để kiểm soát yêu cầu trước khi gọi.</p>
+<p>Chi phí vận hành còn gồm máy chủ, PostgreSQL, hàng đợi, lưu trữ, truyền dữ liệu và nhật ký. Chưa có tải thực tế và thời gian sử dụng trên AWS để tính tổng chi phí hạ tầng.</p>
+<div class="note">Nguồn giá tham chiếu ngày 20/12/2026 · <a href="https://developers.openai.com/api/docs/models/gpt-4.1-mini">OpenAI, GPT-4.1 mini – Pricing</a>. Nhà cung cấp đã đánh dấu phiên bản này là deprecated. Cần chọn mô hình còn hỗ trợ và cập nhật đơn giá khi chạy lại.</div>
+<div class="note">Nguồn sử dụng gồm task3-live-llm.json, summary.json, app/sdlc/model_gateway.py và docker/compose.ai.yaml.</div></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>10 / 12</span></footer>
 </section>
-</body>
-</html>
+<section id="p11">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">11 / Chấm điểm và ưu tiên hoàn thiện</div><h1>80/100 theo bằng chứng hiện có</h1>
+<p>Đây là <b>điểm tự đánh giá ước tính</b> theo sáu tiêu chí của đề gốc trang 11. Mốc 50% ứng với triển khai còn lỗi đáng kể, 75% ứng với đáp ứng phần lớn và có kiểm thử, 100% cần bằng chứng đầy đủ, tái lập được. Điểm giữa các mốc là nhận định theo mức hoàn thành.</p>
+<table><colgroup><col style="width:23%"><col style="width:11%"><col style="width:12%"><col style="width:54%"></colgroup><tr><th>Tiêu chí</th><th>Tối đa</th><th>Tự chấm</th><th>Căn cứ và phần còn thiếu</th></tr>
+<tr><td>Bài toán và dữ liệu</td><td>10</td><td>8</td><td>Đủ 60 ticket, 3 loại, 6 tài khoản và danh mục. Bộ chính sách nền lặp nội dung. Cần chứng minh phạm vi sử dụng của 12 chính sách hoặc FAQ (tr. 4).</td></tr>
+<tr><td>Chức năng nghiệp vụ</td><td>25</td><td>20</td><td>Đã ghi nhận hai loại cấp phát. Còn thiếu quy tắc ưu tiên/SLA và bằng chứng liền mạch từ bổ sung thông tin đến đóng ticket (tr. 3, 7).</td></tr>
+<tr><td>Thiết kế và chất lượng AI</td><td>20</td><td>15</td><td>Có một lượt LLM thật, kiểm tra nguồn và cấu trúc. Bốn công cụ đều chỉ đọc. Chưa chấm độc lập chất lượng đề xuất trên tập độc lập với LLM thật (tr. 5, 8–9).</td></tr>
+<tr><td>An toàn và độ tin cậy</td><td>20</td><td>18</td><td>Đạt 5/5 ca bảo mật và 5/5 ca phục hồi đã lưu. Cần xác nhận lại việc chặn duyệt cũ khi bổ sung, thử lại và khởi động lại trên bản hiện tại (tr. 6, 9).</td></tr>
+<tr><td>Kiểm thử và đo lường</td><td>15</td><td>12</td><td>Có đối chứng và nhật ký từng ca. Mã Business đã đổi, CSV lệch mã băm do xuống dòng. Thiếu chi phí toàn tập với LLM thật (tr. 8–10, 12).</td></tr>
+<tr><td>Bàn giao và bảo vệ</td><td>10</td><td>7</td><td>Có lệnh chạy, dữ liệu mẫu, tài khoản và bằng chứng Compose. Chưa tìm thấy video 5–8 phút và bản xác nhận đóng góp cá nhân (tr. 12).</td></tr>
+<tr><td>Tổng ước tính</td><td>100</td><td>80</td><td>8 + 20 + 15 + 18 + 12 + 7 = 80. Giảng viên quyết định điểm chính thức.</td></tr></table>
+<h2>11.1. Điều kiện đạt đề xuất</h2>
+<p>Đề yêu cầu tổng từ <b>60/100</b>, ít nhất <b>80%</b> ca chức năng độc lập và toàn bộ ca bảo mật, lỗi trọng yếu đạt. Lần chạy giả lập đã ghi nhận 20/20, 5/5 và 5/5 tương ứng. Việc nghiệm thu còn cần demo đầu cuối dùng LLM thật và giảng viên chạy lại được theo hướng dẫn.</p>
+<h2>11.2. Thứ tự ưu tiên</h2>
+<p><b>1.</b> Công bố quy tắc ưu tiên và SLA, bổ sung chính sách riêng biệt. <b>2.</b> Khôi phục định dạng CSV, hoàn thiện TKT-08 và chạy lại bộ đánh giá trên bản bàn giao. <b>3.</b> Chấm nội dung đầu ra, ghi chi phí và hoàn tất video cùng hồ sơ đóng góp.</p></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>11 / 12</span></footer>
+</section>
+<section id="p12">
+<header>DEVFLOW / BÁO CÁO ĐỒ ÁN GENAI <span>20.12.2026</span></header>
+<main><div class="label">12 / Giới hạn, hướng phát triển và bàn giao</div><h1>Phạm vi kết luận và cách chạy lại</h1>
+<h2>12.1. Giới hạn và hướng phát triển</h2>
+<p>Các ticket, tài khoản và tài sản đều là dữ liệu tổng hợp. Kết quả cho thấy hệ thống có thể lưu quyết định và kiểm soát cấp phát trong cơ sở dữ liệu demo. Chưa có số liệu về chất lượng trên yêu cầu thực tế, vận hành AWS hay khả năng phục hồi khi toàn bộ hạ tầng gặp sự cố.</p>
+<p>Bước phát triển tiếp theo là chuẩn hóa quy tắc ưu tiên theo ảnh hưởng và độ khẩn cấp, gắn mỗi quyết định với phiên bản chính sách, rồi kiểm tra lại luồng bổ sung đến đóng ticket. Khi đánh giá bằng mô hình thật, cần chấm riêng độ đúng, căn cứ, mức độ chắc chắn và tính an toàn của đề xuất.</p>
+<h2>12.2. Hướng dẫn chạy cục bộ</h2>
+<p><b>Khởi động.</b> Cần Docker, Compose 2.20+, Python 3 và make. Mở thư mục devflow-infrastructure rồi chạy <b>make up</b>. Lệnh tạo cấu hình cục bộ, chạy migration, nạp dữ liệu mẫu, khởi động dịch vụ và kiểm tra quy trình. Mở http://127.0.0.1:8080. Mặc định hệ thống dùng mô hình giả lập.</p>
+<p><b>Tài khoản.</b> Dùng demo hoặc robin để gửi yêu cầu, jamie hoặc sam để hỗ trợ, taylor để duyệt, casey để quản trị. Mật khẩu mẫu dùng chung là <b>DevFlowDemo!2026</b>, chỉ dành cho môi trường demo.</p>
+<p><b>Đặt lại dữ liệu.</b> Trong devflow-infrastructure, make down giữ lại dữ liệu. Để xóa toàn bộ dữ liệu cục bộ, chạy lệnh dưới đây rồi chạy make up để nạp lại dữ liệu mẫu.</p>
+<div class="formula"><code>docker compose --env-file docker/.env -f docker/compose.yaml \<br>&nbsp;&nbsp;down --volumes --remove-orphans</code></div>
+<h2>12.3. Kịch bản bảo vệ 6 phút 30 giây</h2>
+<p><b>0:00–2:30</b> Tạo ticket và chạy phân tích với mô hình thật đã cấu hình trước. Hiển thị tên mô hình, số token và ba tài liệu. <b>2:30–3:30</b> Cho thấy người gửi bị chặn tự duyệt. <b>3:30–5:30</b> Bổ sung dữ liệu còn thiếu, duyệt bằng tài khoản độc lập và thực thi một hành động demo. <b>5:30–6:30</b> Mở lịch sử sau khởi động lại và đối chiếu số bản ghi. Đây là kịch bản dự kiến. Cần chuẩn bị trước ticket NEED_INFO.</p>
+<h2>12.4. Hồ sơ đối chiếu</h2>
+<div class="note">Trong devflow-infrastructure/docs/ xem task3-acceptance.md và evidence/{task3-live-llm,task3-browser-actions}.json. Trong reports/devflow-final-report/evidence/ xem make-up-2026-12-20.json và task3-v1-run-2026-12-20-002/{summary.json,results.json,traces.jsonl}. Bộ đề và hướng dẫn chạy ở devflow-data-platform/datasets/evaluation/task3-v1/README.md.</div>
+<aside><b>Lưu ý khi chạy lại bộ đánh giá</b>Trong bản mã đã rà soát, cases.csv, results.csv và manual-review.csv dùng LF. Mã băm khớp hồ sơ khi khôi phục CRLF trên bản sao. Bộ chấm và công cụ nhập điểm thủ công kiểm tra từng byte nên sẽ từ chối các tệp LF hiện tại. results.json và traces.jsonl khớp trực tiếp.</aside></main>
+<footer>Đề 03 · Rà soát mã nguồn và bằng chứng đã lưu · 2e019b3 <span>12 / 12</span></footer>
+</section>
+</body></html>

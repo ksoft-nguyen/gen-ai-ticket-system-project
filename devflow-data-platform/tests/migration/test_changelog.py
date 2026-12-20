@@ -6,7 +6,7 @@ from devflow_data.validators import root
 
 
 def test_explicit_changelog_and_checksums():
-    assert validate_changelog() == 23
+    assert validate_changelog() == 25
 
 
 def test_historical_edit_is_rejected(tmp_path):

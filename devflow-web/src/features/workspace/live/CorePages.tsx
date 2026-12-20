@@ -1,6 +1,7 @@
 import "./detail-pages.css";
 import { detailStatus } from "./detail-format";
 import { ticketFields, ticketBody } from "./ticket-intake";
+import { RequestApprovalQueue } from "./RequestActions";
 import { ActionPlanEditor } from "./ActionPlanEditor";
 import { AiInvestigation, AttemptComparison } from "./AiInvestigation";
 import { useState } from "react";
@@ -665,6 +666,7 @@ export function Approvals() {
   return (
     <>
       <PageTitle title="Human Approval & Rework Inbox" />
+      {!id && <RequestApprovalQueue />}
       {id ? (
         <Review id={id} key={id} />
       ) : (
@@ -935,7 +937,9 @@ function ReviewBody({ review }: { review: Row }) {
           ))}
           {!capability(review, "canReview") && (
             <p>
-              You cannot decide this review. An active project user is required.
+              {capability(review, "requiresRequesterClarification")
+                ? "The requester must submit the missing information before this package can be reviewed."
+                : "You cannot decide this review. An independent authorized approver is required."}
             </p>
           )}
         </CommandForm>

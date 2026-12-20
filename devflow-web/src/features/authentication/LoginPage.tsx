@@ -53,6 +53,14 @@ export function LoginPage() {
     return () => controller.abort();
   }, []);
 
+  if (auth.status === "restoring") {
+    return (
+      <main className="login" role="status" aria-live="polite">
+        Restoring your workspace session…
+      </main>
+    );
+  }
+
   if (auth.session) return <Navigate to={returnTo} replace />;
 
   async function submit(event: FormEvent) {
@@ -99,6 +107,18 @@ export function LoginPage() {
             Request, review, and approve in one workspace.
           </p>
           <form onSubmit={submit} aria-busy={pending || loading}>
+            {auth.status === "error" && (
+              <div className="login-error" role="alert">
+                <p>{auth.restoreError}</p>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={auth.retryRestore}
+                >
+                  Retry saved session
+                </button>
+              </div>
+            )}
             {manual ? (
               <div className="fgroup">
                 <label className="flabel" htmlFor="session-token">

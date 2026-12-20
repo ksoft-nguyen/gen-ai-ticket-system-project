@@ -188,7 +188,10 @@ describe("Versioned human action plans", () => {
     await expect(decide(store.tables.reviews![0]!)).rejects.toMatchObject({
       code: "STALE_REVIEW_TARGET",
     });
-    await decide(pending, "editor");
+    await expect(decide(pending, "editor")).rejects.toMatchObject({
+      code: "REVIEW_FORBIDDEN",
+    });
+    await decide(pending, "reviewer");
     expect((await read()).editable).toBe(false);
     expect(store.tables.instances![0]!.status).toBe("COMPLETED");
     await expect(save(1)).rejects.toMatchObject({ code: "PLAN_LOCKED" });
@@ -214,13 +217,13 @@ describe("Versioned human action plans", () => {
     ).toHaveLength(1);
     expect(store.tables.plan_revisions).toHaveLength(2);
   });
-  it("allows every project member to edit while requiring current evidence visibility", async () => {
+  it("restricts plan editing to support or administrators and rechecks evidence", async () => {
     const { store, read, save } = fixture();
     await expect(read("foreign")).rejects.toMatchObject({ status: 404 });
-    expect((await read("requester")).editable).toBe(true);
-    expect(await save(0, randomUUID(), content, "requester")).toMatchObject({
-      version: 1,
-    });
+    expect((await read("requester")).editable).toBe(false);
+    await expect(
+      save(0, randomUUID(), content, "requester"),
+    ).rejects.toMatchObject({ code: "PLAN_LOCKED" });
     store.tables.attempts![0]!.input_snapshot = {
       knowledge: [{ id: "withdrawn", chunk_sha256: "hash" }],
     };

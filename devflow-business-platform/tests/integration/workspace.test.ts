@@ -157,7 +157,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
     expect(
       (await call("review", { reviewId: r.id }, {}, actors.requester))
         .capabilities,
-    ).toMatchObject({ canReview: true });
+    ).toMatchObject({ canReview: false });
     const initial = await store!.find("artifacts", {
       attempt_id: r.attempt_id,
     });
@@ -165,7 +165,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
     await decide(
       r,
       "REQUEST_REWORK",
-      actors.requester,
+      actors.reviewer,
       "Verify endpoint ownership and cite evidence",
     );
     await service!.processPending(tenant, project, "synthetic");
@@ -174,8 +174,8 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
       await store!.find("artifacts", { attempt_id: initial[0]!.attempt_id }),
     ).toEqual(initial);
     const race = await Promise.allSettled([
-      decide(r, "APPROVE", actors.requester),
-      decide(r, "APPROVE", actors.requester),
+      decide(r, "APPROVE", actors.reviewer),
+      decide(r, "APPROVE", actors.reviewer),
     ]);
     expect(race.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     for (let n = 0; n < 8; n++) {
@@ -357,7 +357,7 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
       ),
     ).rejects.toMatchObject({ code: "CAPABILITY_UNAVAILABLE" });
   }, 30000);
-  it("clones drafts, validates graph semantics and allows author-reviewed publication", async () => {
+  it("clones drafts, validates graph semantics and requires independently reviewed publication", async () => {
     const template = (
       await store!.find("template_versions", {
         project_id: project,
@@ -379,7 +379,10 @@ describe.runIf(!!url)("v12 real PostgreSQL workspace", () => {
       { version: "test-" + randomUUID() },
     );
     const review = await call("reviewTemplate", { versionId: clone.id });
-    await decide(review, "APPROVE", actors.admin);
+    await expect(decide(review, "APPROVE", actors.admin)).rejects.toMatchObject(
+      { code: "REVIEW_FORBIDDEN" },
+    );
+    await decide(review, "APPROVE", actors.reviewer);
     expect(
       (await store!.find("template_versions", { id: clone.id }))[0]!.status,
     ).toBe("PUBLISHED");

@@ -10,6 +10,7 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
+from devflow_data.request_fixtures import apply_request_fixtures
 from devflow_data.validators import root
 
 
@@ -85,7 +86,7 @@ def apply_workspace(connection: psycopg.Connection[Any], environment: str) -> di
             ]:
                 connection.execute(
                     'INSERT INTO business.memberships("projectId","userId",role) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING',
-                    (project, uid, "USER"),
+                    (project, uid, "REQUESTER"),
                 )
             connection.execute(
                 "INSERT INTO business.ticket_counters(project_id,value) VALUES (%s,3000) ON CONFLICT DO NOTHING",
@@ -415,6 +416,7 @@ def apply_workspace(connection: psycopg.Connection[Any], environment: str) -> di
                             "sha256:" + hashlib.sha256(evidence["excerpt"].encode()).hexdigest(),
                         ),
                     )
+        apply_request_fixtures(connection, environment)
     return {
         "status": "applied",
         "projects": 2,

@@ -44,7 +44,7 @@ const requester: Actor = {
   projectIds: ["demo-sdlc"],
   role: "USER",
 };
-const reviewer: Actor = { ...requester, userId: "reviewer", role: "USER" };
+const reviewer: Actor = { ...requester, userId: "reviewer", role: "APPROVER" };
 const input = {
   projectId: "demo-sdlc",
   type: "SOFTWARE_SUPPORT" as const,
@@ -95,16 +95,14 @@ async function setup() {
 describe("deterministic workflow and approval boundaries", () => {
   it("rejects illegal terminal transition", () =>
     expect(() => transition("CLOSED", "TRIAGE")).toThrow());
-  it("allows a requester to manually approve their current output", async () => {
+  it("rejects requester self approval without changing the pending attempt", async () => {
     const s = await setup();
-    const ticket = await s.service.decide(
-      requester,
-      s.ticket.id,
-      s.attempt.reviewId!,
-      s.decision,
-    );
-    expect(ticket.attempts[0]?.decision?.actorId).toBe(requester.userId);
-    expect(ticket.attempts[0]?.state).toBe("APPROVED");
+    await expect(
+      s.service.decide(requester, s.ticket.id, s.attempt.reviewId!, s.decision),
+    ).rejects.toMatchObject({ code: "REVIEW_FORBIDDEN" });
+    expect(
+      (await s.service.get(requester, s.ticket.id)).attempts[0]!.state,
+    ).toBe("WAITING_REVIEW");
   });
   it("atomically asks store for ticket and event", async () => {
     const s = await setup();

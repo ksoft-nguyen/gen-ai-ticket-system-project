@@ -10,6 +10,35 @@ const type = z.enum([
   "DEVICE_PROVISIONING",
 ]);
 const empty = z.object({}).strict();
+export const requestActionInputSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("APPLICATION_ACCESS"),
+      applicationId: id,
+      accessRole: title,
+      scope: title,
+      durationDays: z.number().int().min(1).max(365),
+      justification: note.min(10),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("DEVICE_PROVISIONING"),
+      assetId: id,
+      durationDays: z.number().int().min(1).max(365),
+      justification: note.min(10),
+    })
+    .strict(),
+]);
+export const requestActionDecisionSchema = z
+  .object({
+    decision: z.enum(["APPROVE", "REJECT"]),
+    expectedVersion: z.number().int().positive(),
+    expectedPayloadHash: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+    confirmExactPayload: z.literal(true),
+    feedback: note,
+  })
+  .strict();
 const ticket = z
   .object({
     type,
@@ -53,6 +82,38 @@ const r = (
   ...(status ? { status } : {}),
 });
 export const workspaceRoutes: WorkspaceRoute[] = [
+  r("requestCatalog", "GET", "projects/:projectId/request-catalog"),
+  r("projectRequestActions", "GET", "projects/:projectId/request-actions"),
+  r("requestActions", "GET", "tickets/:ticketId/request-actions"),
+  r(
+    "requestCreate",
+    "POST",
+    "tickets/:ticketId/request-actions",
+    requestActionInputSchema,
+  ),
+  r(
+    "requestRevise",
+    "PATCH",
+    "request-actions/:requestActionId",
+    requestActionInputSchema,
+  ),
+  r("requestSubmit", "POST", "request-actions/:requestActionId/review"),
+  r(
+    "requestDecide",
+    "POST",
+    "request-actions/:requestActionId/decisions",
+    requestActionDecisionSchema,
+  ),
+  r(
+    "requestExecute",
+    "POST",
+    "request-actions/:requestActionId/execution",
+    z
+      .object({
+        expectedPayloadHash: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+      })
+      .strict(),
+  ),
   r("cpConversations", "GET", "copilot/conversations"),
   r(
     "cpCreate",
@@ -117,6 +178,12 @@ export const workspaceRoutes: WorkspaceRoute[] = [
     "PATCH",
     "tickets/:ticketId",
     ticket.partial().omit({ type: true, subtype: true }),
+  ),
+  r(
+    "clarifyTicket",
+    "POST",
+    "tickets/:ticketId/clarifications",
+    z.object({ message: z.string().trim().min(1).max(4000) }).strict(),
   ),
   r("activity", "GET", "tickets/:ticketId/activity"),
   r(
@@ -429,7 +496,9 @@ export const workspaceRoutes: WorkspaceRoute[] = [
     "projects/:projectId/memberships/:userId",
     z
       .object({
-        role: z.literal("USER").default("USER"),
+        role: z
+          .enum(["REQUESTER", "SUPPORT_ENGINEER", "APPROVER", "ADMIN"])
+          .default("REQUESTER"),
         status: z.enum(["ACTIVE", "DISABLED"]),
       })
       .strict(),

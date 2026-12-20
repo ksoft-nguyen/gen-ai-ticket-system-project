@@ -6,7 +6,11 @@ policy and canonical datasets; application repositories own runtime source and c
 
 ## Local environment
 
-Keep all five repositories beside one another. Docker with Compose 2.20+ and Python 3 are required.
+Keep all five services under the `final-project` source repository. Docker Engine or Docker
+Desktop with the Compose plugin 2.20+, Python 3, and `make` are required for the integrated
+local stack. The Compose build installs each service's locked runtime dependencies in its
+container; direct service development also needs Node 24 with pnpm 10.32.1 for Business/Web,
+Python 3.13 for AI/Data, and uv 0.11.8 for Data. Each service README names its dependency file.
 
 `docker/compose.yaml` includes service groups from the same directory:
 
@@ -71,6 +75,65 @@ the Compose network.
 Business and AI publish live OpenAPI documents at `/openapi.json`. Their Swagger UIs
 use separate user and service bearer authorization. Set `AI_API_PORT` in `docker/.env`
 to override the AI API's host port (default 8000).
+
+### Environment examples, seed data, and demo accounts
+
+The safe Infrastructure template is [`docker/.env.example`](docker/.env.example). The sibling
+services also provide `.env.example` files for standalone development. For the integrated
+stack, `make up` runs `scripts/init-local-env.sh`, which creates the ignored
+`docker/.env` with distinct local credentials and mode `0600`; reruns preserve existing
+values. You can run that script yourself before startup. Do not commit or share `docker/.env`.
+
+`make up` runs the ordered bootstrap, Liquibase migrations and guarded synthetic seeds before
+the services start. It loads the checksum-pinned relational baseline, PAY/CITY workspace
+fixtures and Copilot fixtures. Data and seed ownership belongs to the Data Platform; its
+[README](../devflow-data-platform/README.md) lists fixture contents and CLI restrictions.
+
+After service health checks pass, `make up` invokes `scripts/smoke-test.sh`, which runs
+[`tests/smoke/incident_flow.py`](tests/smoke/incident_flow.py) against the workspace v12
+workflow in `project-pay`. It creates one synthetic ticket, starts a workflow, and checks
+requester/reviewer authorization, checklist validation, duplicate result handling, rework,
+stale review rejection, immutable attempt history and approval. The requester must receive
+`403` when attempting self-review; the seeded reviewer is an approver in this project. The
+backend authorization policy remains unchanged. Each run leaves its synthetic ticket in the
+local database.
+
+The generated local configuration uses the mock AI provider by default. The smoke checks the
+local workflow contract and human-review boundary; it does not measure live-model quality or
+write to Jira. Repeat the same check against an already running stack with `make smoke`. The
+verified 20 December 2026 run is summarized in the [report evidence](../reports/devflow-final-report/evidence/make-up-2026-12-20.json).
+
+In the local synthetic login, `demo@devflow.test` (or username `demo`) uses the public demo
+password `DevFlowDemo!2026`. The seeded usernames `demo` and `robin` are requesters, `jamie`
+and `sam` are support, `taylor` is an approver, and `casey` is an administrator. The form is
+prefilled with the demo identity. Synthetic credentials are for local/demo use only and are
+not enabled for production.
+
+### Reset local data
+
+`make down` removes the stack containers and network but retains volumes. For a fresh local
+database and seed, run this from the Infrastructure directory:
+
+```bash
+docker compose --env-file docker/.env -f docker/compose.yaml down --volumes --remove-orphans
+make up
+```
+
+The first command deletes this Compose project's PostgreSQL, broker, and object-storage
+volumes. Run it only when the local records can be discarded. The next `make up` rebuilds the
+database and imports the synthetic fixtures again.
+
+The relational baseline also supports a guarded, local-only targeted reset:
+
+```bash
+./scripts/data-command.sh run --rm data-tools seed reset \
+  --environment local --manifest synthetic-baseline-v1
+```
+
+This removes only records owned by `synthetic-baseline-v1` and refuses to delete changed or
+unowned records. It does not reset the workspace or Copilot fixtures. Those fixtures expose
+repeatable apply/verify operations; use the full disposable-stack reset above to restore all
+local seed data.
 
 ## Local Kubernetes with K3s, Helm and K9s
 
@@ -213,3 +276,7 @@ application images; validate database restores in an isolated environment.
 ## AI MVP implementation
 
 See [AI MVP runtime and verification](docs/ai-mvp-runbook.md) for provider flags, the eleven-run reproduction command, failure handling and pending integration checks. The default local stack uses explicitly labeled mock inference and synthetic vectors.
+
+## Task3 authorization and execution verification
+
+See [task3 implementation and acceptance](docs/task3-acceptance.md) for the forward migrations, separated demo roles, exact-payload demo actions, isolated DB/browser checks and live OpenAI proof. The [40-case Task 3 evaluator](../devflow-data-platform/datasets/evaluation/task3-v1/README.md) documents its disposable-database command and redacted result/trace outputs. `scripts/task3-test-db.py` prepares a disposable labeled database; `tests/smoke/request_actions.cjs` verifies both business effects in a real browser; `tests/smoke/live_llm.py` requires explicit opt-in and a locally configured provider key. These commands do not migrate or restart the running Compose database.

@@ -1,0 +1,46 @@
+{
+  "classification": "SYNTHETIC",
+  "roles": {
+    "demo-requester": "REQUESTER",
+    "demo-reviewer": "APPROVER",
+    "demo-admin": "ADMIN",
+    "demo-support": "SUPPORT_ENGINEER",
+    "demo-qa": "REQUESTER",
+    "demo-engineer": "SUPPORT_ENGINEER"
+  },
+  "applications": [
+    {
+      "id": "app-git",
+      "name": "Demo source repository",
+      "roles": [
+        "read",
+        "write"
+      ],
+      "scopes": [
+        "repository/devflow"
+      ],
+      "maxDurationDays": 90
+    },
+    {
+      "id": "app-observability",
+      "name": "Demo monitoring dashboards",
+      "roles": [
+        "viewer"
+      ],
+      "scopes": [
+        "dashboard/devflow"
+      ],
+      "maxDurationDays": 30
+    }
+  ],
+  "assets": [
+    {
+      "id": "laptop-01",
+      "model": "Demo engineering laptop 01"
+    },
+    {
+      "id": "laptop-02",
+      "model": "Demo engineering laptop 02"
+    }
+  ]
+}

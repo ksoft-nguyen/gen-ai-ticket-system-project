@@ -1,6 +1,6 @@
 # DevFlow Web
 
-API-backed React/TypeScript implementation of the DevFlow v12 wireframe. The default `/` workspace now requires sign-in and reads persisted project data from the Business API. Ticket creation, evidence, workflow execution, immutable artifact review, template publication, source ingestion, Jira approval, audit exports, and project administration use server requests. Every active project member has the single User role and can request, review, approve and manage the workspace; there is no browser role switch or local-storage database in the running workspace.
+API-backed React/TypeScript implementation of the DevFlow v12 wireframe. The default `/` workspace now requires sign-in and reads persisted project data from the Business API. Ticket creation, evidence, workflow execution, immutable artifact review, template publication, source ingestion, Jira approval, audit exports, and project administration use server requests. The backend supplies separate requester, assigned-support, approver and administrator permissions; there is no browser role switch or local-storage database in the running workspace.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Vite proxies `/api` to `http://127.0.0.1:4000`. The username/email and password fields are prefilled with **demo@devflow.test** / **DevFlowDemo!2026**. Click **Sign in to workspace**, or edit the fields to use another configured demo account. The username **demo** also works. All accounts have User permissions, including approval of their own requests. The form submits the username/email and password to the backend for validation; account selection alone cannot authenticate. A session-token fallback remains available in environments without synthetic demo accounts. Demo prefill is enabled only for non-production synthetic authentication. The demo password is intentionally public; configured bearer and service tokens are never included in prefill responses or the web bundle. Existing `DEV_*_TOKEN` names remain compatible and identify accounts, without assigning different roles. Tokens stay in memory; refreshing the page requires signing in again. PAY/CITY use IDs `project-pay` and `project-city`. The seed contains fictional engineering training records, full Markdown runbooks and simulated connectors, not customer data.
+Vite proxies `/api` to `http://127.0.0.1:4000`. The username/email and password fields are prefilled with **demo@devflow.test** / **DevFlowDemo!2026**. Click **Sign in to workspace**, or edit the fields to use another configured demo account. The username **demo** also works. Demo roles are separated: demo/robin request, jamie/sam support, taylor approves, and casey administers. Self approval is blocked by the server. The form submits the username/email and password to the backend for validation; account selection alone cannot authenticate. A session-token fallback remains available in environments without synthetic demo accounts. Demo prefill is enabled only for non-production synthetic authentication. The demo password is intentionally public; configured bearer and service tokens are never included in prefill responses or the web bundle. Existing `DEV_*_TOKEN` names remain compatible and identify accounts, without assigning different roles. After successful sign-in, the user session token is stored in tab-scoped `sessionStorage`; on refresh the app revalidates it through `/api/v1/me` before showing protected routes. Logout clears the stored token. PAY/CITY use IDs `project-pay` and `project-city`. The seed contains fictional engineering training records, full Markdown runbooks and simulated connectors, not customer data.
 
 The original v1 incident API screens remain available at `/live/tickets`. The previous local-only wireframe components and original JSON remain in the source as reference; the main router does not load their state or simulated writes.
 
@@ -28,7 +28,7 @@ The original v1 incident API screens remain available at `/live/tickets`. The pr
 
 Open `/copilot` from Service Desk. The v14 responsive chat includes project-specific starter prompts, persistent personal conversations, search/archive/delete, sanitized answers, authorized source/version previews, ticket-status reads, feedback and reviewable ticket drafts. Ticket Details supplies Ask Copilot context. Explicit draft confirmation creates one ticket and starts its configured published workflow; the model cannot perform that write itself. Long conversations scroll inside the chat while preserving the composer.
 
-Migration `0021_employee_copilot.sql`, the Business API/workspace worker and the authenticated Python Copilot endpoint are required. Local Compose supplies their configuration and defaults to visibly simulated AI. Refreshing requires signing in again, then returns to the same thread. See the [Copilot setup and runtime runbook](../devflow-infrastructure/docs/employee-copilot-v14-runbook.md) for provider configuration, limits, retention and the P0 internal HTTP dispatcher.
+Migration `0021_employee_copilot.sql`, the Business API/workspace worker and the authenticated Python Copilot endpoint are required. Local Compose supplies their configuration and defaults to visibly simulated AI. A browser refresh restores and revalidates the tab session, then returns to the same thread. See the [Copilot setup and runtime runbook](../devflow-infrastructure/docs/employee-copilot-v14-runbook.md) for provider configuration, limits, retention and the P0 internal HTTP dispatcher.
 
 ## API integration
 
@@ -62,7 +62,7 @@ pnpm test:e2e
 DEVFLOW_API_E2E=1 pnpm test:e2e
 ```
 
-Browser tests start Vite on port 4173 unless `BASE_URL` points to a running frontend. The optional real-stack test creates its own intake, approves an immutable attempt as the same authenticated user, creates and approves a Jira draft, observes simulated execution, ingests a new source version and downloads a server-generated audit export. It requires the four synthetic tokens configured as `synthetic-requester-token`, `synthetic-reviewer-token`, `synthetic-admin-token` and `synthetic-support-token` in an isolated test environment. Install Chromium once with `pnpm exec playwright install chromium`.
+Browser tests start Vite on port 4173 unless `BASE_URL` points to a running frontend. The optional real-stack test creates its own intake, approves an immutable attempt as an independent authorized reviewer, creates and approves a Jira draft, observes simulated execution, ingests a new source version and downloads a server-generated audit export. It requires the four synthetic tokens configured as `synthetic-requester-token`, `synthetic-reviewer-token`, `synthetic-admin-token` and `synthetic-support-token` in an isolated test environment. Install Chromium once with `pnpm exec playwright install chromium`.
 
 `src/app/` owns routing/auth/query providers, `src/features/workspace/live/` owns the integrated product screens, and `src/shared/api/` owns transport and generated operation metadata. Nginx proxies `/api`, blocks `/internal`, refreshes backend DNS, and requires writable `/tmp` for its resolver include.
 
@@ -78,7 +78,7 @@ The [E2E implementation guide](docs/e2e/README.md) documents the 100-case catalo
 
 Ticket Details separates Overview, Evidence, Activity and Related tickets, with the current workflow and latest events in a compact context column. Workflow Runtime provides a step navigator and focused Output, Action plan, Input and Review package sections. Technical provenance and detailed findings are available on demand.
 
-On the current step awaiting review, authorized engineers can select **Edit action plan**, update Markdown, preview it, and save with a change summary. Saving persists an immutable human revision, supersedes the old pending review and creates a new package containing `plan.md`. Stale edits are rejected while retaining editor text. The plan author can approve their revision after completing the review checklist; approved and historical attempts are read only. Original AI documents and downloads remain intact. This requires Data Platform migration `0022_workflow_plan_revisions.sql` and the two generated plan API operations.
+On the current step awaiting review, authorized engineers can select **Edit action plan**, update Markdown, preview it, and save with a change summary. Saving persists an immutable human revision, supersedes the old pending review and creates a new package containing `plan.md`. Stale edits are rejected while retaining editor text. An independent authorized reviewer must approve a human revision after completing the review checklist; approved and historical attempts are read only. Original AI documents and downloads remain intact. This requires Data Platform migration `0022_workflow_plan_revisions.sql` and the two generated plan API operations.
 
 ## BPMN template designer
 
@@ -118,3 +118,9 @@ navigation are explicit. The backend stores XML and derives the execution graph;
 publication remains limited to the existing human-reviewed runtime.
 See the [BPMN integration guide](../devflow-infrastructure/docs/bpmn-template-designer.md)
 for supported execution semantics, API contracts, migration behavior and tests.
+
+## Controlled access and device actions
+
+Access/device ticket details now include a SIMULATED action panel: prepare a catalog-backed payload, submit it, review the exact beneficiary/resource/scope/duration as a different approver, and execute as assigned support or an administrator. Revision makes the old approval unusable. The approval inbox links pending demo actions to their ticket. Controls follow server capabilities; the backend enforces the same checks for direct API requests. Migrations 0024/0025 and the explicit workspace seed are required.
+
+See the [task3 acceptance runbook](../devflow-infrastructure/docs/task3-acceptance.md) for verified browser, database and live LLM results.

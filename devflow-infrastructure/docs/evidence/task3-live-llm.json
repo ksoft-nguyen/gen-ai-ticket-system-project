@@ -1,0 +1,22 @@
+{
+  "providerMode": "LIVE",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "promptVersion": "sdlc-evidence-v1",
+  "ticketId": "4cd5ee33-ffdb-4175-a427-f25ee7f0f4f8",
+  "attemptId": "d7992735-3c07-4ee9-93fc-d3dfcf621be8",
+  "state": "WAITING_REVIEW",
+  "schemaAndGroundingValidated": true,
+  "selfApprovalBlocked": true,
+  "inputTokens": 2540,
+  "outputTokens": 1400,
+  "modelInvocations": 1,
+  "elapsedSeconds": 20.24,
+  "artifacts": [
+    "input",
+    "output",
+    "review"
+  ],
+  "semanticAcceptance": "NOT_MEASURED",
+  "releaseReady": false,
+  "verifiedDate": "2026-12-20"
+}

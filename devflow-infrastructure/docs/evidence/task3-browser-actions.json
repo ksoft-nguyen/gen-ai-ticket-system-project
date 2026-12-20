@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "realBackend": true,
+  "requesterApprovalHidden": true,
+  "results": [
+    {
+      "kind": "APPLICATION_ACCESS",
+      "state": "EXECUTED",
+      "executions": 1,
+      "grants": 1,
+      "allocations": 0
+    },
+    {
+      "kind": "DEVICE_PROVISIONING",
+      "state": "EXECUTED",
+      "executions": 1,
+      "grants": 0,
+      "allocations": 1
+    }
+  ],
+  "verifiedDate": "2026-12-20"
+}

@@ -32,7 +32,7 @@ const models = {
         username: z.string(),
         email: z.string(),
         displayName: z.string(),
-        role: z.literal("USER"),
+        role: z.enum(["REQUESTER", "SUPPORT_ENGINEER", "APPROVER", "ADMIN"]),
       }),
     ),
     demoCredentials: passwordLoginSchema.nullable(),

@@ -12,10 +12,10 @@ export async function verifyDataRelease(db: DataSource): Promise<void> {
 export async function verifyWorkspaceCapability(db: DataSource): Promise<void> {
   const rows = await db.query<Array<{ name: string }>>(
     "SELECT name FROM db_migration.schema_capabilities WHERE name = ANY($1)",
-    [["v12-workspace", "unified-user-role-v1"]],
+    [["v12-workspace", "task3-authorization-v1", "demo-request-actions-v1"]],
   );
-  if (rows.length !== 2)
+  if (rows.length !== 3)
     throw Error(
-      "Install the workspace and unified User role migrations before starting the API or worker",
+      "Install the workspace, task3 authorization and demo action migrations before starting the API or worker",
     );
 }

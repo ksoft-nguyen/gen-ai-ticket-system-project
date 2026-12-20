@@ -25,6 +25,9 @@ beforeAll(async () => {
         useValue: {
           getRepository: () => ({
             createQueryBuilder: () => ({
+              limit() {
+                return this;
+              },
               innerJoin() {
                 return this;
               },
@@ -135,7 +138,7 @@ describe("Swagger HTTP documentation", () => {
       headers: { Authorization: `Bearer ${requesterToken}` },
     });
     expect(session.status).toBe(200);
-    expect((await session.json()).role).toBe("USER");
+    expect((await session.json()).role).toBe("REQUESTER");
     for (const [token, status] of [
       [requesterToken, 401],
       [internalToken, 400],

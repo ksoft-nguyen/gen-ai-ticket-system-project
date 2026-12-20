@@ -25,6 +25,7 @@ import {
 } from "./ui";
 import { ticketFields, ticketBody } from "./ticket-intake";
 import { UploadEvidence } from "./EvidenceUpload";
+import { RequestActions } from "./RequestActions";
 import { AiInvestigation } from "./AiInvestigation";
 import "./detail-pages.css";
 import { detailStatus } from "./detail-format";
@@ -134,6 +135,43 @@ function TicketView({ ticket: t, teams }: { ticket: Row; teams: Row[] }) {
             Start workflow
           </ActionButton>
         )}
+        {capability(t, "canClarify") && (
+          <button
+            className="btn primary"
+            onClick={() =>
+              dialog.open(
+                "Clarify request",
+                <CommandForm
+                  title="Clarify request"
+                  input={{
+                    operation: "clarifyTicket",
+                    params: { ticketId: id },
+                    version: t.version,
+                  }}
+                  fields={[
+                    {
+                      name: "message",
+                      label:
+                        str(t.type) === "APPLICATION_ACCESS"
+                          ? "Missing application and role"
+                          : "Missing information",
+                      kind: "textarea",
+                      required: true,
+                      hint: "Provide only the details requested. Do not include passwords or secret values.",
+                    },
+                  ]}
+                  submit="Submit clarification"
+                  build={(values) => ({
+                    message: str(values.message).trim(),
+                  })}
+                  onDone={dialog.close}
+                />,
+              )
+            }
+          >
+            Clarify request
+          </button>
+        )}
         {Boolean(t.workflow) && (
           <Link
             className="btn primary"
@@ -223,6 +261,9 @@ function TicketView({ ticket: t, teams }: { ticket: Row; teams: Row[] }) {
           >
             {tab === "overview" && (
               <>
+                {["APPLICATION_ACCESS", "DEVICE_PROVISIONING"].includes(
+                  str(t.type),
+                ) && <RequestActions ticket={t} />}
                 <Card title="Summary">
                   <p className="ticket-description">
                     {str(t.description) || "No description provided."}

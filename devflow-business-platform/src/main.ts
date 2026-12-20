@@ -27,4 +27,4 @@ const db = app.get<Database>(DB);
 setupSwagger(app);
 await verifyDataRelease(db);
 await verifyWorkspaceCapability(db);
-await app.listen(cfg.PORT, "0.0.0.0");
+await app.listen(cfg.PORT, cfg.HOST);

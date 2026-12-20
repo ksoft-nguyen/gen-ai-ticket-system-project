@@ -103,4 +103,10 @@ The frontend uses these project IDs through the Business API. Configure the APIâ
 
 See [AI MVP canonical data and contracts](docs/ai-mvp.md) for migration 0020, the expanded synthetic corpus, the frozen evaluation split and pending database verification.
 
-Migration `0023_unified_user_role.sql` converts active and disabled memberships to the single `USER` role and changes the review default for new requests. Existing identities, approvals, source versions and audit records are retained. Historical fixture role names are translated by the seed loader without modifying released dataset bytes or ledger fingerprints.
+Migration `0023_unified_user_role.sql` remains unchanged as released history. Forward changeset `0024_task3_authorization.sql` replaces its broad role with REQUESTER/SUPPORT_ENGINEER/APPROVER/ADMIN and rejects new self-approval decisions. Unknown USER memberships become REQUESTER. `0025_demo_request_actions.sql` adds the synthetic catalog, immutable payload revisions and approvals, one-time execution ledger, demo grants/allocations, scope and payload guards. Existing history is preserved.
+
+The explicit local/CI/demo workspace seed also imports checksum-pinned `datasets/synthetic/service-requests-v1`. Its one-time permission bootstrap applies only to known synthetic demo identities in PAY/CITY; later imports preserve membership changes and allocated assets. Baseline seed verification validates membership identity/ownership and legal current roles, without restoring an obsolete fixture permission after upgrade. Reset still refuses to delete changed seed records.
+
+API readiness now requires `v12-workspace`, `task3-authorization-v1` and `demo-request-actions-v1`. Provision trusted administrators/approvers explicitly on non-demo projects before cutover. See the [task3 migration and acceptance runbook](../devflow-infrastructure/docs/task3-acceptance.md).
+
+The frozen 40-case Task 3 submission suite is under [`datasets/evaluation/task3-v1`](datasets/evaluation/task3-v1/README.md). Its CSV/JSON fields, tuning/test split, pass/fail semantics, executable command, redacted result/trace outputs and separate manual-review procedure are documented with the dataset.

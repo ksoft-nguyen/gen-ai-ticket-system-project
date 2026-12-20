@@ -131,7 +131,7 @@ describe.runIf(!!url)("v12 HTTP contracts", () => {
           headers: headers("requester"),
         })
       ).status,
-    ).toBe(200);
+    ).toBe(403);
     const ticket = await fetch(
       base + "/api/v1/projects/project-pay/tickets/" + id,
       { headers: headers("requester") },

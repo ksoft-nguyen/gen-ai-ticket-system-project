@@ -1,5 +1,5 @@
 {{- if .Values.ingress.aiEnabled }}
-{{- if not .Values.workloads.ai-api.enabled }}
+{{- if not (index .Values.workloads "ai-api").enabled }}
 {{- fail "The private AI API ingress requires ai-api to be enabled" }}
 {{- end }}
 {{- if or (not .Values.ingress.aiHostname) (not .Values.ingress.aiCertificateArn) (not .Values.ingress.aiSecurityGroupId) }}

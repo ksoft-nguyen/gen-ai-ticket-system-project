@@ -61,7 +61,10 @@ def _unsafe_value(value: object) -> bool:
         return _unsafe_string(value)
     if isinstance(value, dict):
         for key, child in value.items():
-            if isinstance(key, str) and _unsafe_string(f"{key}={child}"):
+            # Avoid scanning Python's repr of nested containers: quote/bracket
+            # punctuation can make an already-redacted value look unredacted.
+            candidate = "[nested]" if isinstance(child, (dict, list, tuple)) else child
+            if isinstance(key, str) and _unsafe_string(f"{key}={candidate}"):
                 return True
             if _unsafe_value(child):
                 return True

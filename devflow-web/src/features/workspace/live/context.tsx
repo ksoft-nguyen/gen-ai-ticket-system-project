@@ -173,7 +173,7 @@ export function LiveWorkspaceShell() {
     projects = items(projectsQuery.data),
     project = projects.find((p) => key(p) === selected) ?? projects[0] ?? {},
     projectId = key(project),
-    role = "USER";
+    role = str(project.role) || "REQUESTER";
   const dashboard = useQuery({
     queryKey: ["workspace", projectId, "dashboard", { projectId }, {}],
     queryFn: () => read("dashboard", { projectId }),
@@ -489,7 +489,7 @@ export function LiveWorkspaceShell() {
     </Context.Provider>
   );
 }
-export const canManage = (role: string) => role === "USER";
+export const canManage = (role: string) => role === "ADMIN";
 export function capability(value: Row, name: string) {
   return row(value.capabilities)[name] === true;
 }

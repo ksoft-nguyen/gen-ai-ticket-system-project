@@ -1,5 +1,5 @@
 {{- if .Values.ingress.enabled }}
-{{- if not .Values.workloads.business-api.enabled }}
+{{- if not (index .Values.workloads "business-api").enabled }}
 {{- fail "The public API ingress requires business-api to be enabled" }}
 {{- end }}
 {{- if or (not .Values.ingress.hostname) (not .Values.ingress.certificateArn) (not .Values.ingress.securityGroupId) (not .Values.ingress.wafAclArn) }}

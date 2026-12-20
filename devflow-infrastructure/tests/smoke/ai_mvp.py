@@ -32,7 +32,10 @@ def main():
     base = os.getenv("BUSINESS_API_URL", "http://127.0.0.1:" + env.get("API_PORT", "4000"))
     parsed = urllib.parse.urlsplit(base)
     assert parsed.hostname in {"localhost", "127.0.0.1"} and not parsed.username, "Local synthetic stack only"
-    requester, service = (env[k] for k in ["DEV_REQUESTER_TOKEN", "INTERNAL_SERVICE_TOKEN"])
+    requester, reviewer, service = (
+        env[k]
+        for k in ["DEV_REQUESTER_TOKEN", "DEV_REVIEWER_TOKEN", "INTERNAL_SERVICE_TOKEN"]
+    )
 
     def call(path, *, token=requester, data=None, key=None, expected=None):
         headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
@@ -93,8 +96,8 @@ def main():
             }
             path = "/api/v1/review-requests/" + review["id"] + "/decisions"
             call(path, token=requester, data=decision, key="self-review:" + attempt["id"], expected=403)
-            call(path, token=requester, data=decision, key="rework:" + attempt["id"])
-            call(path, token=requester, data=decision, key="stale:" + attempt["id"], expected=409)
+            call(path, token=reviewer, data=decision, key="rework:" + attempt["id"])
+            call(path, token=reviewer, data=decision, key="stale:" + attempt["id"], expected=409)
             changed = wait_attempt(instance["id"], previous=attempt["id"])
             assert changed["result"]["documents"]["output"] != result["documents"]["output"]
             assert changed["result"]["analysis"]["report"]["change_summary"]

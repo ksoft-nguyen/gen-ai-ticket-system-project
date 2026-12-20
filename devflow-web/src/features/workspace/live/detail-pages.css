@@ -626,3 +626,7 @@
     scroll-snap-align: start;
   }
 }
+.request-action-card {
+  padding: 16px;
+  margin-block: 16px;
+}

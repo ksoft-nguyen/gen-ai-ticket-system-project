@@ -87,6 +87,7 @@ export interface Attempt {
   decision: (ReviewInput & { actorId: string; decidedAt: string }) | null;
 }
 export interface Ticket extends TicketInput {
+  assigneeTeamId?: string;
   id: string;
   tenantId: string;
   requesterId: string;

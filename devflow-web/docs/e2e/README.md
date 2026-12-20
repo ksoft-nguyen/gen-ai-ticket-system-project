@@ -47,7 +47,7 @@ pnpm test:e2e:cross-browser
 
 For a UI-contract browser run, `pnpm test:e2e:ui` starts the local Vite server explicitly and selects only `ui-chromium`. Use `E2E_BASE_URL=http://127.0.0.1:4173` if an integration target URL is already exported. Install matching browser binaries/dependencies with the approved Playwright installation workflow before running browsers. No browser/server integration execution was performed in the current restricted session.
 
-The product currently holds bearer credentials in memory: a full browser refresh requires signing in again. Reload tests explicitly reauthenticate through the genuine login form, then read the original persisted resource. This verifies server durability and does not claim persistent browser authentication. Test route navigation uses the SPA history API while retaining the authenticated in-memory session; business mutations are exercised through UI controls or authenticated APIs.
+The browser stores the authenticated user token in tab-scoped `sessionStorage`. After a full refresh, the app calls `/api/v1/me` to revalidate the token before rendering protected routes; logout removes it. Reload tests may explicitly reauthenticate through the genuine login form before reading the original persisted resource. That flow verifies server durability separately from browser session restoration. Test route navigation uses the SPA history API; business mutations are exercised through UI controls or authenticated APIs.
 
 ## Coverage and ten acceptance journeys
 
@@ -72,11 +72,11 @@ These are isolated regression slices; their grouping is not a claim that ten ful
 
 The current demo dataset has six shared users with broad PAY/CITY memberships. It is not the per-worker PAY-only/CITY-only E2E account pack required by this plan. Service owners must provision those scoped users and owned fixture clones. No seed/reset route was added to the public API.
 
-The protected lease/scenario/fault/observation adapter is a documented client contract, not an assertion that server routes exist. See [control contract](control-contract.md). In particular, gateway/parallel execution, clarification/resume, assigned-review inboxes, session invalidation, standalone Hybrid knowledge search, operations/DLQ UI, simulated grants/inventory, and live Jira sandbox execution are not enabled by declaring a browser capability. Their tests remain blocked until the corresponding real service features exist.
+The protected lease/scenario/fault/observation adapter is a documented client contract, not an assertion that server routes exist. See [control contract](control-contract.md). Requester clarification/resume is implemented in the product API and ticket UI; the controlled `ticket-needs-information` provisioning scenario is still missing, so `TKT-08` remains blocked on `scenario-control`. Gateway/parallel execution, assigned-review inboxes, session invalidation, standalone Hybrid knowledge search, operations/DLQ UI, and live Jira sandbox execution are also not enabled by declaring a browser capability. Their tests remain blocked until the corresponding real service features exist.
 
 Current AI Markdown includes attempt number, template and input hash, while the plan requires full immutable attempt/project identifiers in downloadable bytes. `artifact-identity-metadata` gates the stricter document cases until AI Core supplies that contract. The web downloader preserves the exact authorized server bytes and never inserts metadata that would invalidate the manifest hash.
 
-Native ticket/graph definition APIs provide clarification of an unstarted intake and JSON definition editing. `TKT-08` specifically requires the missing Need Info/resume feature. `WT-08` checks safe export/definition round-trip and unknown node rejection using the current JSON editor/API; it does not claim a standalone file-import button exists.
+Native ticket APIs support requester clarification of a `NEED_INFO` ticket. The server appends the clarification, supersedes the stale pending review, and queues a new immutable attempt under version and idempotency checks. `TKT-08` still requires the protected control adapter to provision its private Need Info fixture. Workflow JSON definition editing is also available; `WT-08` checks safe export/definition round-trip and unknown node rejection using the current JSON editor/API, not a standalone file-import button.
 
 ## Reports, gates and cleanup
 

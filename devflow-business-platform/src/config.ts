@@ -17,6 +17,7 @@ export function config() {
       OIDC_AUDIENCE: z.string().optional(),
       OIDC_JWKS_URL: z.string().url().optional(),
       PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+      HOST: z.enum(["127.0.0.1", "0.0.0.0"]).default("0.0.0.0"),
       DATABASE_URL: z.string().min(1),
       RABBITMQ_URL: z.string().min(1),
       INTERNAL_SERVICE_TOKEN: z.string().min(24),

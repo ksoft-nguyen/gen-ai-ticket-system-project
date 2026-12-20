@@ -678,6 +678,14 @@ function Membership({
         }}
         fields={[
           {
+            name: "role",
+            label: "Project permission",
+            kind: "select",
+            options: ["REQUESTER", "SUPPORT_ENGINEER", "APPROVER", "ADMIN"],
+            required: true,
+            value: initial.role ?? "REQUESTER",
+          },
+          {
             name: "status",
             label: "Membership status",
             kind: "select",

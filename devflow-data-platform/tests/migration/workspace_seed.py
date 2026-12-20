@@ -5,24 +5,36 @@ import json
 import os
 
 import psycopg
+from devflow_data.relational_loader import operate
 from devflow_data.validators import root
 from devflow_data.workspace import apply_workspace, canonical_hash, verify_workspace
 from psycopg.types.json import Jsonb
 
 with psycopg.connect(os.environ["DATA_DATABASE_URL"]) as connection:
     apply_workspace(connection, "ci")
-    assert connection.execute("SELECT DISTINCT role FROM business.memberships").fetchall() == [
-        ("USER",)
-    ]
+    roles = {
+        row[0]
+        for row in connection.execute("SELECT DISTINCT role FROM business.memberships").fetchall()
+    }
+    assert roles == {"REQUESTER", "SUPPORT_ENGINEER", "APPROVER", "ADMIN"}
     try:
         with connection.transaction():
             connection.execute(
-                "UPDATE business.memberships SET role='ADMIN' WHERE \"userId\"='demo-requester'"
+                "UPDATE business.memberships SET role='USER' WHERE \"userId\"='demo-requester'"
             )
     except psycopg.errors.CheckViolation:
         pass
     else:
-        raise AssertionError("Legacy membership role was accepted")
+        raise AssertionError("Broad USER membership role was accepted")
+    # Seed verification must not restore pre-upgrade permissions from immutable fixture bytes.
+    connection.execute(
+        "UPDATE business.memberships SET role='REQUESTER' WHERE \"projectId\"='demo-sdlc' AND \"userId\"='demo-reviewer'"
+    )
+    connection.commit()
+    operate("verify", "ci", "synthetic-baseline-v1")
+    assert connection.execute(
+        "SELECT role FROM business.memberships WHERE \"projectId\"='demo-sdlc' AND \"userId\"='demo-reviewer'"
+    ).fetchone() == ("REQUESTER",)
     # Reconstruct one untouched v1 intake and an immutable summary publication.
     connection.execute(
         "UPDATE business.tickets SET component=NULL,affected_users=NULL,first_observed_at=NULL,version=1 WHERE id='v12:REQ-1042'"

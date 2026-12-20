@@ -22,7 +22,7 @@ function controller(overrides: Partial<Config> = {}) {
   });
 }
 afterEach(() => vi.restoreAllMocks());
-describe("Unified local account access", () => {
+describe("Scoped local account access", () => {
   it("prefills a public demo account and requires a valid username/email and password", async () => {
     vi.spyOn(TypeOrmWorkspaceStore.prototype, "find").mockImplementation(
       async (table, where = {}) => {
@@ -50,7 +50,7 @@ describe("Unified local account access", () => {
           username: "demo",
           email: "demo@devflow.test",
           displayName: "Alex Morgan",
-          role: "USER",
+          role: "REQUESTER",
         },
       ],
       demoCredentials: {
@@ -117,20 +117,25 @@ describe("Unified local account access", () => {
       api.passwordLogin({ identifier: "demo", password: DEMO_PASSWORD }),
     ).rejects.toMatchObject({ status: 401 });
   });
-  it("defaults membership commands to User and rejects role escalation payloads", () => {
+  it("defines explicit roles for administrator-owned membership commands", () => {
     const schema = workspaceRoutes.find(
       (r) => r.operation === "membership",
     )!.schema;
     expect(schema.parse({ status: "ACTIVE" })).toEqual({
       status: "ACTIVE",
-      role: "USER",
+      role: "REQUESTER",
     });
     expect(schema.safeParse({ status: "ACTIVE", role: "ADMIN" }).success).toBe(
-      false,
+      true,
     );
   });
   it("translates historical human visibility roles but keeps explicit user restrictions", () => {
-    expect(visibleToUser({ roles: ["TECH_LEAD"] }, "alex")).toBe(true);
+    expect(visibleToUser({ roles: ["TECH_LEAD"] }, "alex", "REQUESTER")).toBe(
+      false,
+    );
+    expect(visibleToUser({ roles: ["TECH_LEAD"] }, "alex", "APPROVER")).toBe(
+      true,
+    );
     expect(
       visibleToUser({ roles: ["USER"], user_ids: ["taylor"] }, "alex"),
     ).toBe(false);

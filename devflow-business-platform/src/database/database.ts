@@ -113,6 +113,9 @@ export class TypeOrmWorkflowStore implements WorkflowStore {
       tenantId: String(ticket.tenant_id),
       projectId: String(ticket.project_id),
       requesterId: String(ticket.requester_id),
+      ...(ticket.assignee_team_id
+        ? { assigneeTeamId: String(ticket.assignee_team_id) }
+        : {}),
       type: ticket.type as Ticket["type"],
       title: String(ticket.title),
       description: String(ticket.description),
@@ -165,6 +168,7 @@ export class TypeOrmWorkflowStore implements WorkflowStore {
       tenantId: "ticket.tenant_id",
       projectId: "ticket.project_id",
       requesterId: "ticket.requester_id",
+      assigneeTeamId: "ticket.assignee_team_id",
       type: "ticket.type",
       title: "ticket.title",
       description: "ticket.description",

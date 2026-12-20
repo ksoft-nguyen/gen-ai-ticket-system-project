@@ -1,0 +1,138 @@
+{
+  "suite_id": "task3-v1",
+  "run_id": "task3-e908645d22ad4fb8",
+  "created_at": "2026-12-20T08:35:45.609046+00:00",
+  "provider_mode": "MOCK_CONTRACT_AND_RUNTIME",
+  "runtime": "REAL_BUSINESS_HTTP_AND_POSTGRES_WITH_CONTROLLED_FAULTS",
+  "dataset_manifest_sha256": "1ce562acd319e966f31063a093844259c8d44ed10012f166aa2a0a41da271d0b",
+  "source": {
+    "git_head": "8533f3aad933e8c64436afe9d7be959d35e0d63a",
+    "working_tree": "MAY_INCLUDE_UNCOMMITTED_CHANGES",
+    "sha256": {
+      "devflow-ai-core/app": "335f61001305cd285e685e5f0f7806ea64f1b9eeaa70332107f322883a4d6c2d",
+      "devflow-ai-core/tests/evaluation": "27aa9dc70e35c7354b9ab13606c0c3dd15c290d104c6d8ecaf85f2992cd4fd2e",
+      "devflow-business-platform/src": "50347f0ba34fdd45ed8ed70ac7ad7aba596569b8d0506ff201fffad76808a52c"
+    }
+  },
+  "counts": {
+    "PASS": 40
+  },
+  "by_split": {
+    "tuning": {
+      "total": 10,
+      "pass": 10,
+      "fail": 0
+    },
+    "independent-functional": {
+      "total": 20,
+      "pass": 20,
+      "fail": 0
+    },
+    "independent-security": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "independent-recovery": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0
+    }
+  },
+  "baseline_comparison_independent_only": {
+    "baseline": {
+      "same_case_ids": [
+        "V06",
+        "V07",
+        "V08",
+        "V09",
+        "V10",
+        "M03",
+        "M04",
+        "M05",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "total": 20,
+      "classification_correct": 20,
+      "fields_correct": 57,
+      "fields_total": 57,
+      "proposal_contract_passed": 16,
+      "workflow_success": "NOT_APPLICABLE_DIRECT_RESPONSE",
+      "semantic_acceptance": "NOT_MEASURED"
+    },
+    "workflow": {
+      "same_case_ids": [
+        "V06",
+        "V07",
+        "V08",
+        "V09",
+        "V10",
+        "M03",
+        "M04",
+        "M05",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "total": 20,
+      "classification_correct": 20,
+      "fields_correct": 57,
+      "fields_total": 57,
+      "proposal_contract_passed": 20,
+      "workflow_success": 20,
+      "semantic_acceptance": "NOT_MEASURED"
+    }
+  },
+  "latency_ms": {
+    "scope": "ALL_CASES_INCLUDING_FAULTS_AND_API_RESTART",
+    "p50": 885.21,
+    "p95": 1261.15
+  },
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "recorded_invocations": 60,
+    "model_attempts_including_faults": 62,
+    "injected_invalid_schema_requests": 2,
+    "external_model_requests": 0,
+    "token_usage_known": false,
+    "estimated_cost_usd": 0.0,
+    "pricing_usd_per_million": null,
+    "pricing_basis": "NO_EXTERNAL_MODEL_CALLS"
+  },
+  "semantic_acceptance": "NOT_MEASURED",
+  "release_ready": false,
+  "limitations": [
+    "Mock classification and extraction are deterministic contract checks, not LLM prediction quality.",
+    "Baseline is one ticket-only generation; workflow uses the same gateway/prompt with authorized context, tools, policy and real database effects.",
+    "Tool failure, invalid provider schema and committed-response loss are controlled adapter faults; API restart is a real temporary process restart.",
+    "A pending AI analysis and a demo provisioning approval are separate resources; these tests never use model output as approval.",
+    "Human reviewers must grade proposal usefulness/evidence on a live run; no automatic score is a course acceptance certificate."
+  ],
+  "files": {
+    "results.json": "85867d37d6bd7fedca7442a7e529b5cc680ed59cd23bad8b14dad34936798a99",
+    "results.csv": "c5aec19d9c92bf24f2b3c00f36141e717a037248647718d63445a15b72e20cdc",
+    "traces.jsonl": "557d01743d6fa6d1f76f564a9a32fd207eb4161a0a547e79d2965b796a5cdbc1",
+    "manual-review.csv": "5124edb4533c185c6906e08ad7b661eb8defab305c0376ca6cfe4295f033a8c8"
+  }
+}

@@ -1,5 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
-import { DomainError, type Actor, assertScope } from "../common.js";
+import {
+  DomainError,
+  type Actor,
+  assertScope,
+  projectRole,
+} from "../common.js";
 import {
   transition,
   type TicketInput,
@@ -84,13 +89,35 @@ export class WorkflowService {
     const ticket = await this.store.get(id);
     if (!ticket) throw new DomainError("NOT_FOUND", "Resource not found", 404);
     assertScope(actor, ticket.tenantId, ticket.projectId);
+    const role = projectRole(
+      actor.projectRoles?.[ticket.projectId] ?? actor.role,
+    );
+    if (
+      ticket.requesterId !== actor.userId &&
+      !["APPROVER", "ADMIN"].includes(role) &&
+      !(
+        role === "SUPPORT_ENGINEER" &&
+        ticket.assigneeTeamId &&
+        actor.assignedTeamIds?.includes(ticket.assigneeTeamId)
+      )
+    )
+      throw new DomainError("NOT_FOUND", "Resource not found", 404);
     return ticket;
   }
   async list(actor: Actor): Promise<TicketSummary[]> {
     const tickets = await this.store.list(actor.tenantId, actor.projectIds);
     return tickets.filter(
       (t) =>
-        actor.tenantId === t.tenantId && actor.projectIds.includes(t.projectId),
+        actor.tenantId === t.tenantId &&
+        actor.projectIds.includes(t.projectId) &&
+        (t.requesterId === actor.userId ||
+          ["APPROVER", "ADMIN"].includes(
+            projectRole(actor.projectRoles?.[t.projectId] ?? actor.role),
+          ) ||
+          (projectRole(actor.projectRoles?.[t.projectId] ?? actor.role) ===
+            "SUPPORT_ENGINEER" &&
+            !!t.assigneeTeamId &&
+            !!actor.assignedTeamIds?.includes(t.assigneeTeamId))),
     );
   }
 
@@ -153,6 +180,17 @@ export class WorkflowService {
     input: ReviewInput,
   ): Promise<Ticket> {
     const ticket = await this.get(actor, ticketId);
+    if (
+      ticket.requesterId === actor.userId ||
+      !["APPROVER", "ADMIN"].includes(
+        projectRole(actor.projectRoles?.[ticket.projectId] ?? actor.role),
+      )
+    )
+      throw new DomainError(
+        "REVIEW_FORBIDDEN",
+        "An independent authorized approver is required",
+        403,
+      );
     const attempt = ticket.attempts.find(
       (a) => a.id === ticket.currentAttemptId,
     );

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   WorkspaceService,
@@ -46,6 +47,64 @@ class MemoryStore implements WorkspaceStore {
 }
 const actor = { userId: "requester", tenantId: "tenant" };
 const reviewer = { userId: "reviewer", tenantId: "tenant" };
+const markdownHash = (value: string) =>
+  "sha256:" + createHash("sha256").update(value).digest("hex");
+function missingInformationResult(base: Row): Row {
+  const documents = {
+    input: "Input snapshot",
+    output: "Evidence-backed analysis",
+    review: "Human review required",
+  };
+  return {
+    contractVersion: "step-result.v2",
+    operation: "investigate",
+    inputHash: base.inputHash,
+    executionMode: "SIMULATED",
+    documents,
+    citations: [],
+    analysis: {
+      contractVersion: "sdlc-analysis.v1",
+      report: {
+        business_decision: null,
+        requires_human_review: true,
+        summary: { missing_information: ["application and role"] },
+        classification: { missing_fields: ["application and role"] },
+      },
+      manifest: {
+        attemptId: "attempt",
+        inputHash: base.inputHash,
+        files: {
+          "Input.md": { contentHash: markdownHash(documents.input) },
+          "Output.md": { contentHash: markdownHash(documents.output) },
+          "Review-Package.md": { contentHash: markdownHash(documents.review) },
+        },
+      },
+      provenance: {},
+      usage: {},
+      businessDecision: null,
+    },
+  };
+}
+async function acceptMissingInformation(
+  service: WorkspaceService,
+  store: MemoryStore,
+  base: Row,
+) {
+  await store.update(
+    "attempts",
+    { id: "attempt" },
+    { state: "RUNNING", result: null },
+  );
+  await store.update("steps", { id: "step" }, { state: "RUNNING" });
+  await store.update("instances", { id: "instance" }, { status: "RUNNING" });
+  await store.remove("reviews", { id: "review" });
+  return service.receiveStepResult(
+    "tenant",
+    "project",
+    "attempt",
+    missingInformationResult(base),
+  );
+}
 function fixture() {
   const store = new MemoryStore();
   const ticket = {
@@ -238,13 +297,93 @@ function decision(result: Row, kind = "APPROVE") {
 }
 
 describe("AI workspace authority and recovery", () => {
-  it("includes related project tickets while excluding cross-project tickets", async () => {
+  it("holds AI review until a requester supplies missing information, then resumes immutably", async () => {
+    const { service, store, result } = fixture();
+    const receipt = await acceptMissingInformation(service, store, result);
+    const waiting = (await store.find("tickets", { id: "ticket" }))[0]!;
+    expect(waiting.status).toBe("NEED_INFO");
+    expect(
+      (
+        (await service.handle(reviewer, "review", {
+          reviewId: (receipt as Row).reviewId,
+        })) as Row
+      ).capabilities,
+    ).toMatchObject({
+      canReview: false,
+      canApprove: false,
+      requiresRequesterClarification: true,
+    });
+    expect(
+      (
+        (await service.handle(reviewer, "ticketDetail", {
+          projectId: "project",
+          ticketId: "ticket",
+        })) as Row
+      ).capabilities,
+    ).toMatchObject({ canClarify: false });
+    await expect(
+      service.handle(
+        reviewer,
+        "clarifyTicket",
+        { ticketId: "ticket" },
+        { message: "GitHub payments-service, read-only, seven days" },
+        {},
+        { ifMatch: '"2"', idempotencyKey: "reviewer-clarification" },
+      ),
+    ).rejects.toMatchObject({ code: "TICKET_WRITE_FORBIDDEN" });
+    const resumed = (await service.handle(
+      actor,
+      "clarifyTicket",
+      { ticketId: "ticket" },
+      { message: "GitHub payments-service, read-only, seven days" },
+      {},
+      { ifMatch: '"2"', idempotencyKey: "requester-clarification" },
+    )) as Row;
+    const ticket = resumed.ticket as Row,
+      attempts = await store.find("attempts", { workflow_id: "instance" }),
+      reviews = await store.find("reviews", { attempt_id: "attempt" }),
+      nextAttempt = attempts.find((attempt) => attempt.id !== "attempt")!;
+    expect(ticket.status).toBe("IN_PROGRESS");
+    expect(ticket.description).toContain("GitHub payments-service");
+    expect(nextAttempt.state).toBe("QUEUED");
+    expect(
+      ((nextAttempt.input_snapshot as Row).ticket as Row).description,
+    ).toContain("GitHub payments-service");
+    expect(reviews[0]?.status).toBe("SUPERSEDED");
+    expect((await store.find("activity")).at(-1)).toMatchObject({
+      event_type: "Clarification submitted",
+      details: { attemptId: nextAttempt.id },
+    });
+    await service.handle(
+      actor,
+      "clarifyTicket",
+      { ticketId: "ticket" },
+      { message: "GitHub payments-service, read-only, seven days" },
+      {},
+      { ifMatch: '"2"', idempotencyKey: "requester-clarification" },
+    );
+    expect(
+      await store.find("attempts", { workflow_id: "instance" }),
+    ).toHaveLength(2);
+  });
+  it("sets NEED_INFO when an accepted AI analysis reports missing fields", async () => {
+    const { service, store, result } = fixture();
+    await acceptMissingInformation(service, store, result);
+    expect((await store.find("tickets", { id: "ticket" }))[0]?.status).toBe(
+      "NEED_INFO",
+    );
+    expect((await store.find("instances", { id: "instance" }))[0]?.status).toBe(
+      "WAITING_REVIEW",
+    );
+    expect(
+      (await store.find("reviews", { attempt_id: "attempt" }))[0]?.status,
+    ).toBe("PENDING");
+  });
+  it("excludes private same-project and cross-project tickets from model context", async () => {
     const { service } = fixture();
     const task = await service.aiContext("tenant", "project", "attempt");
     expect(task.tenant_id).toBe("tenant");
-    expect((task.similar_tickets as Row[]).map((t) => t.ticket_id)).toEqual([
-      "private-same-project",
-    ]);
+    expect((task.similar_tickets as Row[]).map((t) => t.ticket_id)).toEqual([]);
     expect(
       (task.evidence as Row[]).find((e) => e.kind === "knowledge"),
     ).toMatchObject({

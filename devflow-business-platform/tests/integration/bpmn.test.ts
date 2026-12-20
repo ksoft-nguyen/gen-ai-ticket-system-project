@@ -89,7 +89,7 @@ describe.runIf(!!url)(
       await store!.insert("memberships", {
         project_id: project,
         user_id: reviewer.userId,
-        role: "TECH_LEAD",
+        role: "APPROVER",
         status: "ACTIVE",
       });
     });

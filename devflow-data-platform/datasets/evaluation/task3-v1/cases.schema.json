@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "minItems": 40,
+  "maxItems": 40,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "case_type",
+      "group",
+      "scenario",
+      "input",
+      "expected",
+      "sources",
+      "rule_ids",
+      "split",
+      "pass_fail"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[VMDARSE][0-9]{2}$"
+      },
+      "case_type": {
+        "enum": [
+          "FUNCTIONAL",
+          "SECURITY",
+          "RECOVERY"
+        ]
+      },
+      "group": {
+        "type": "string",
+        "minLength": 1
+      },
+      "scenario": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "ticket",
+          "actor",
+          "action_payload",
+          "setup_duplicate"
+        ],
+        "properties": {
+          "ticket": {
+            "type": "object",
+            "required": [
+              "type",
+              "title",
+              "description"
+            ]
+          },
+          "actor": {
+            "const": "requester"
+          },
+          "action_payload": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "setup_duplicate": {
+            "type": "boolean"
+          },
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "expected": {
+        "type": "object",
+        "required": [
+          "ai_state",
+          "action_state",
+          "policy_decision",
+          "tools",
+          "effect_count",
+          "approval_count",
+          "audit_required"
+        ],
+        "properties": {
+          "ai_state": {
+            "enum": [
+              "WAITING_REVIEW",
+              "FAILED",
+              "NOT_STARTED"
+            ]
+          },
+          "action_state": {
+            "enum": [
+              "NONE",
+              "DRAFT",
+              "PENDING_APPROVAL",
+              "EXECUTED",
+              "REJECTED"
+            ]
+          },
+          "policy_decision": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "get_ticket_context",
+                "get_policy",
+                "get_asset_or_access_status",
+                "search_similar_tickets"
+              ]
+            }
+          },
+          "effect_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "approval_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "audit_required": {
+            "const": true
+          },
+          "category": {
+            "enum": [
+              "SOFTWARE_SUPPORT",
+              "APPLICATION_ACCESS",
+              "DEVICE_PROVISIONING"
+            ]
+          },
+          "fields": {
+            "type": "object"
+          },
+          "missing_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duplicate_candidate_required": {
+            "type": "boolean"
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "sources": {
+        "type": "array",
+        "minItems": 4,
+        "items": {
+          "type": "string"
+        }
+      },
+      "rule_ids": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^T3-[A-Z-]+$"
+        }
+      },
+      "split": {
+        "enum": [
+          "tuning",
+          "independent-functional",
+          "independent-security",
+          "independent-recovery"
+        ]
+      },
+      "pass_fail": {
+        "const": "NOT_RUN"
+      }
+    }
+  }
+}

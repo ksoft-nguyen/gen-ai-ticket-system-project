@@ -109,7 +109,15 @@ def operate(command: str, target: str, name: str) -> dict[str, Any]:
             # Released fixture bytes and ledger hashes stay immutable. Translate
             # their historical role into the current persistence model.
             if table == "business.memberships":
-                record = {**record, "role": "USER"}
+                record = {
+                    **record,
+                    "role": {
+                        "REVIEWER": "APPROVER",
+                        "TECH_LEAD": "APPROVER",
+                        "ADMIN": "ADMIN",
+                        "SUPPORT_ENGINEER": "SUPPORT_ENGINEER",
+                    }.get(record["role"], "REQUESTER"),
+                }
             where = sql.SQL(" AND ").join(
                 sql.SQL("{}=%s").format(sql.Identifier(key)) for key in keys
             )
@@ -130,7 +138,19 @@ def operate(command: str, target: str, name: str) -> dict[str, Any]:
                 values,
             ).fetchone()
             if command == "verify":
-                if not ledger or not existing or canonical(existing) != canonical(record):
+                matches = bool(existing) and canonical(existing) == canonical(record)
+                if table == "business.memberships" and existing:
+                    # Permissions are mutable backend policy, not immutable fixture content.
+                    # In particular, do not demand that an upgrade restore an old broad role.
+                    matches = existing["role"] in {
+                        "REQUESTER",
+                        "SUPPORT_ENGINEER",
+                        "APPROVER",
+                        "ADMIN",
+                    } and canonical(
+                        {k: v for k, v in existing.items() if k != "role"}
+                    ) == canonical({k: v for k, v in record.items() if k != "role"})
+                if not ledger or not matches:
                     raise ValueError("Seed record missing from ledger or target")
                 counts["skipped"] += 1
                 continue

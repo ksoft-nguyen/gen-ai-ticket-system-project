@@ -1354,6 +1354,238 @@
     ],
     [
       "business",
+      "demo_access_grants",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "tenant_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "project_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "user_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "application_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "access_role",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "scope",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "expires_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "execution_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "tenant_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "project_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "name",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "allowed_roles",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "allowed_scopes",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_applications",
+      "max_duration_days",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_assets",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_assets",
+      "tenant_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_assets",
+      "project_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_assets",
+      "model",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_assets",
+      "status",
+      "text",
+      true,
+      "'AVAILABLE'::text"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "tenant_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "project_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "user_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "asset_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "starts_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "ends_at",
+      "timestamp with time zone",
+      true,
+      null
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "execution_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
       "external_actions",
       "id",
       "text",
@@ -1694,7 +1926,7 @@
       "role",
       "text",
       true,
-      "'USER'::text"
+      "'REQUESTER'::text"
     ],
     [
       "business",
@@ -1847,6 +2079,270 @@
       "jsonb",
       true,
       "'{}'::jsonb"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "revision_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "actor_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "decision",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "payload_hash",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "feedback",
+      "text",
+      true,
+      "''::text"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "created_at",
+      "timestamp with time zone",
+      true,
+      "now()"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "expires_at",
+      "timestamp with time zone",
+      true,
+      "(now() + '1 day'::interval)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "action_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "revision_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "approval_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "actor_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "payload_hash",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "execution_mode",
+      "text",
+      true,
+      "'SIMULATED'::text"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "result",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "created_at",
+      "timestamp with time zone",
+      true,
+      "now()"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "action_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "revision",
+      "integer",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "author_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "exact_payload",
+      "jsonb",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "payload_hash",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "created_at",
+      "timestamp with time zone",
+      true,
+      "now()"
+    ],
+    [
+      "business",
+      "request_actions",
+      "id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_actions",
+      "tenant_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_actions",
+      "project_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_actions",
+      "ticket_id",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_actions",
+      "kind",
+      "text",
+      true,
+      null
+    ],
+    [
+      "business",
+      "request_actions",
+      "state",
+      "text",
+      true,
+      "'DRAFT'::text"
+    ],
+    [
+      "business",
+      "request_actions",
+      "current_revision_id",
+      "text",
+      false,
+      null
+    ],
+    [
+      "business",
+      "request_actions",
+      "version",
+      "integer",
+      true,
+      "1"
+    ],
+    [
+      "business",
+      "request_actions",
+      "created_at",
+      "timestamp with time zone",
+      true,
+      "now()"
     ],
     [
       "business",
@@ -2030,7 +2526,7 @@
       "expected_role",
       "text",
       true,
-      "'USER'::text"
+      "'APPROVER'::text"
     ],
     [
       "business",
@@ -4652,6 +5148,132 @@
     ],
     [
       "business",
+      "demo_access_grants",
+      "demo_access_grants_application_id_tenant_id_project_id_fkey",
+      "FOREIGN KEY (application_id, tenant_id, project_id) REFERENCES business.demo_applications(id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_execution_id_fkey",
+      "FOREIGN KEY (execution_id) REFERENCES business.request_action_executions(id)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_execution_id_key",
+      "UNIQUE (execution_id)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_project_id_user_id_application_id_access_key",
+      "UNIQUE (project_id, user_id, application_id, access_role, scope)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_user_id_fkey",
+      "FOREIGN KEY (user_id) REFERENCES business.users(id)"
+    ],
+    [
+      "business",
+      "demo_applications",
+      "demo_applications_id_tenant_id_project_id_key",
+      "UNIQUE (id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "demo_applications",
+      "demo_applications_max_duration_days_check",
+      "CHECK (((max_duration_days >= 1) AND (max_duration_days <= 365)))"
+    ],
+    [
+      "business",
+      "demo_applications",
+      "demo_applications_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "demo_applications",
+      "demo_applications_project_id_tenant_id_fkey",
+      "FOREIGN KEY (project_id, tenant_id) REFERENCES business.projects(id, \"tenantId\")"
+    ],
+    [
+      "business",
+      "demo_assets",
+      "demo_assets_id_tenant_id_project_id_key",
+      "UNIQUE (id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "demo_assets",
+      "demo_assets_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "demo_assets",
+      "demo_assets_project_id_tenant_id_fkey",
+      "FOREIGN KEY (project_id, tenant_id) REFERENCES business.projects(id, \"tenantId\")"
+    ],
+    [
+      "business",
+      "demo_assets",
+      "demo_assets_status_check",
+      "CHECK ((status = ANY (ARRAY['AVAILABLE'::text, 'ALLOCATED'::text])))"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_asset_id_key",
+      "UNIQUE (asset_id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_asset_id_tenant_id_project_id_fkey",
+      "FOREIGN KEY (asset_id, tenant_id, project_id) REFERENCES business.demo_assets(id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_check",
+      "CHECK ((ends_at > starts_at))"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_execution_id_fkey",
+      "FOREIGN KEY (execution_id) REFERENCES business.request_action_executions(id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_execution_id_key",
+      "UNIQUE (execution_id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_user_id_fkey",
+      "FOREIGN KEY (user_id) REFERENCES business.users(id)"
+    ],
+    [
+      "business",
       "external_actions",
       "external_actions_approval_decision_id_fkey",
       "FOREIGN KEY (approval_decision_id) REFERENCES business.review_decisions(id)"
@@ -4774,7 +5396,7 @@
       "business",
       "memberships",
       "membership_role",
-      "CHECK ((role = 'USER'::text))"
+      "CHECK ((role = ANY (ARRAY['REQUESTER'::text, 'SUPPORT_ENGINEER'::text, 'APPROVER'::text, 'ADMIN'::text])))"
     ],
     [
       "business",
@@ -4823,6 +5445,162 @@
       "projects",
       "projects_scope",
       "UNIQUE (id, \"tenantId\")"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_actor_id_fkey",
+      "FOREIGN KEY (actor_id) REFERENCES business.users(id)"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_decision_check",
+      "CHECK ((decision = ANY (ARRAY['APPROVE'::text, 'REJECT'::text])))"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_revision_id_fkey",
+      "FOREIGN KEY (revision_id) REFERENCES business.request_action_revisions(id)"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_revision_id_key",
+      "UNIQUE (revision_id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_action_id_fkey",
+      "FOREIGN KEY (action_id) REFERENCES business.request_actions(id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_action_id_key",
+      "UNIQUE (action_id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_actor_id_fkey",
+      "FOREIGN KEY (actor_id) REFERENCES business.users(id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_approval_id_fkey",
+      "FOREIGN KEY (approval_id) REFERENCES business.request_action_approvals(id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_approval_id_key",
+      "UNIQUE (approval_id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_execution_mode_check",
+      "CHECK ((execution_mode = 'SIMULATED'::text))"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_revision_id_fkey",
+      "FOREIGN KEY (revision_id) REFERENCES business.request_action_revisions(id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_revision_id_key",
+      "UNIQUE (revision_id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_action_id_fkey",
+      "FOREIGN KEY (action_id) REFERENCES business.request_actions(id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_action_id_revision_key",
+      "UNIQUE (action_id, revision)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_author_id_fkey",
+      "FOREIGN KEY (author_id) REFERENCES business.users(id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_id_action_id_key",
+      "UNIQUE (id, action_id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_revision_check",
+      "CHECK ((revision > 0))"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_id_tenant_id_project_id_key",
+      "UNIQUE (id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_kind_check",
+      "CHECK ((kind = ANY (ARRAY['APPLICATION_ACCESS'::text, 'DEVICE_PROVISIONING'::text])))"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_pkey",
+      "PRIMARY KEY (id)"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_state_check",
+      "CHECK ((state = ANY (ARRAY['DRAFT'::text, 'PENDING_APPROVAL'::text, 'APPROVED'::text, 'REJECTED'::text, 'EXECUTED'::text])))"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_ticket_id_tenant_id_project_id_fkey",
+      "FOREIGN KEY (ticket_id, tenant_id, project_id) REFERENCES business.tickets(id, \"tenantId\", \"projectId\")"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_current_revision",
+      "FOREIGN KEY (current_revision_id, id) REFERENCES business.request_action_revisions(id, action_id) DEFERRABLE INITIALLY DEFERRED"
     ],
     [
       "business",
@@ -5605,73 +6383,6 @@
       "CHECK ((status = ANY (ARRAY['APPROVED'::text, 'REVOKED'::text])))"
     ]
   ],
-  "functions": [
-    [
-      "ai",
-      "mvp_immutable_result",
-      "CREATE OR REPLACE FUNCTION ai.mvp_immutable_result()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF OLD.result IS NOT NULL AND (NEW.result IS DISTINCT FROM OLD.result OR NEW.manifest IS DISTINCT FROM OLD.manifest OR NEW.input_hash<>OLD.input_hash OR NEW.tenant_id<>OLD.tenant_id OR NEW.project_id<>OLD.project_id) THEN RAISE EXCEPTION 'Completed AI package is immutable'; END IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "protect_attempt_evidence",
-      "CREATE OR REPLACE FUNCTION business.protect_attempt_evidence()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  IF OLD.result IS NOT NULL AND\n    (NEW.result IS DISTINCT FROM OLD.result OR NEW.\"artifactHash\" IS DISTINCT FROM OLD.\"artifactHash\" OR NEW.\"reviewId\" IS DISTINCT FROM OLD.\"reviewId\") THEN\n    RAISE EXCEPTION 'Completed attempt evidence is immutable';\n  END IF;\n  RETURN NEW;\nEND;\n$function$\n"
-    ],
-    [
-      "business",
-      "protect_review_decision",
-      "CREATE OR REPLACE FUNCTION business.protect_review_decision()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'Review decisions are append-only';\nEND;\n$function$\n"
-    ],
-    [
-      "business",
-      "v12_binding_guard",
-      "CREATE OR REPLACE FUNCTION business.v12_binding_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF (to_jsonb(NEW)-ARRAY['active','updated_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['active','updated_at']) THEN RAISE EXCEPTION 'Binding revisions are immutable'; END IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_definition_guard",
-      "CREATE OR REPLACE FUNCTION business.v12_definition_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE v text; BEGIN\nIF TG_TABLE_NAME='workflow_template_versions' THEN\n IF OLD.status='PUBLISHED' AND NEW IS DISTINCT FROM OLD THEN RAISE EXCEPTION 'Published template is immutable'; END IF;\nELSE\n v:=CASE WHEN TG_OP='DELETE' THEN OLD.template_version_id ELSE NEW.template_version_id END;\n IF (SELECT status FROM business.workflow_template_versions WHERE id=v)<>'DRAFT' THEN RAISE EXCEPTION 'Only draft graph nodes and edges may change'; END IF;\n IF TG_OP='UPDATE' AND OLD.template_version_id<>NEW.template_version_id THEN RAISE EXCEPTION 'Node version is immutable'; END IF;\nEND IF;\nIF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_external_approval_guard",
-      "CREATE OR REPLACE FUNCTION business.v12_external_approval_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF NOT EXISTS(SELECT 1 FROM business.review_decisions d JOIN business.review_requests r ON r.id=d.review_request_id JOIN business.jira_draft_revisions v ON v.id=NEW.draft_revision_id JOIN business.jira_drafts j ON j.id=v.draft_id WHERE d.id=NEW.approval_decision_id AND d.decision='APPROVE' AND r.status='APPROVED' AND r.jira_draft_revision_id=v.id AND r.target_hash=v.payload_hash AND j.tenant_id=NEW.tenant_id AND j.project_id=NEW.project_id AND j.current_revision_id=v.id) THEN RAISE EXCEPTION 'External action lacks exact authorized approval'; END IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_immutable",
-      "CREATE OR REPLACE FUNCTION business.v12_immutable()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN RAISE EXCEPTION 'Immutable evidence or decision cannot be changed'; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_relation_scope",
-      "CREATE OR REPLACE FUNCTION business.v12_relation_scope()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE j jsonb:=to_jsonb(NEW); p text; t text; parent jsonb; BEGIN\nIF TG_TABLE_NAME='tickets' AND j->>'assignee_team_id' IS NOT NULL THEN\n SELECT to_jsonb(x) INTO parent FROM business.teams x WHERE x.id=NEW.assignee_team_id;\n IF parent->>'project_id' IS DISTINCT FROM NEW.\"projectId\" OR parent->>'tenant_id' IS DISTINCT FROM NEW.\"tenantId\" THEN RAISE EXCEPTION 'Assignee scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='workflow_steps' THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_instances i JOIN business.workflow_nodes n ON n.template_version_id=i.template_version_id WHERE i.id=NEW.instance_id AND n.id=NEW.node_id) THEN RAISE EXCEPTION 'Step node version mismatch'; END IF;\nELSIF TG_TABLE_NAME='workflow_step_attempts' AND j->>'step_id' IS NOT NULL THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_steps s WHERE s.id=NEW.step_id AND s.instance_id=NEW.\"workflowId\") THEN RAISE EXCEPTION 'Attempt instance mismatch'; END IF;\nELSIF TG_TABLE_NAME='workflow_bindings' THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_template_versions v WHERE v.id=NEW.template_version_id AND v.status='PUBLISHED' AND v.project_id=NEW.project_id AND v.tenant_id=NEW.tenant_id) THEN RAISE EXCEPTION 'Binding version scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='jira_drafts' THEN\n IF NOT EXISTS(SELECT 1 FROM business.connectors c WHERE c.id=NEW.connector_id AND c.project_id=NEW.project_id AND c.tenant_id=NEW.tenant_id) THEN RAISE EXCEPTION 'Connector scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='document_versions' THEN\n IF NOT EXISTS(SELECT 1 FROM knowledge.documents d JOIN knowledge.source_versions s ON s.source_id=d.source_id WHERE d.id=NEW.document_id AND s.id=NEW.source_version_id AND s.tenant_id=d.tenant_id AND s.project_id=d.project_id) THEN RAISE EXCEPTION 'Document version scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='chunks' AND j->>'document_version_id' IS NOT NULL THEN\n IF NOT EXISTS(SELECT 1 FROM knowledge.document_versions v WHERE v.id=NEW.document_version_id AND v.document_id=NEW.document_id) THEN RAISE EXCEPTION 'Chunk version scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='review_requests' THEN\n IF NEW.attempt_id IS NOT NULL THEN SELECT to_jsonb(w) INTO parent FROM business.workflow_step_attempts a JOIN business.workflow_instances w ON w.id=a.\"workflowId\" WHERE a.id=NEW.attempt_id;\n ELSIF NEW.template_version_id IS NOT NULL THEN SELECT to_jsonb(v) INTO parent FROM business.workflow_template_versions v WHERE v.id=NEW.template_version_id;\n ELSIF NEW.source_version_id IS NOT NULL THEN SELECT to_jsonb(v) INTO parent FROM knowledge.source_versions v WHERE v.id=NEW.source_version_id;\n ELSE SELECT to_jsonb(d) INTO parent FROM business.jira_draft_revisions r JOIN business.jira_drafts d ON d.id=r.draft_id WHERE r.id=NEW.jira_draft_revision_id; END IF;\n IF parent->>'project_id' IS DISTINCT FROM NEW.project_id OR parent->>'tenant_id' IS DISTINCT FROM NEW.tenant_id THEN RAISE EXCEPTION 'Review target scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='artifact_citations' THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_artifacts a JOIN business.workflow_step_attempts st ON st.id=a.attempt_id JOIN business.workflow_instances w ON w.id=st.\"workflowId\" JOIN knowledge.chunks c ON c.id=NEW.chunk_id JOIN knowledge.documents d ON d.id=c.document_id WHERE a.id=NEW.artifact_id AND w.tenant_id=d.tenant_id AND w.project_id=d.project_id) THEN RAISE EXCEPTION 'Citation scope mismatch'; END IF;\nEND IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_review_freeze",
-      "CREATE OR REPLACE FUNCTION business.v12_review_freeze()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF (to_jsonb(NEW)-ARRAY['status','version','updated_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','version','updated_at']) THEN RAISE EXCEPTION 'Review snapshot is immutable'; END IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_same_scope",
-      "CREATE OR REPLACE FUNCTION business.v12_same_scope()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE j jsonb:=to_jsonb(NEW); p text; t text; BEGIN\nIF TG_TABLE_NAME IN ('ticket_evidence','ticket_activity','jira_drafts') THEN SELECT \"projectId\",\"tenantId\" INTO p,t FROM business.tickets WHERE id=j->>'ticket_id';\nELSIF TG_TABLE_NAME='workflow_steps' THEN SELECT project_id,tenant_id INTO p,t FROM business.workflow_instances WHERE id=j->>'instance_id';\nELSIF TG_TABLE_NAME='ticket_links' THEN\nIF (SELECT \"projectId\" FROM business.tickets WHERE id=NEW.ticket_id) IS DISTINCT FROM (SELECT \"projectId\" FROM business.tickets WHERE id=NEW.related_ticket_id) THEN RAISE EXCEPTION 'Ticket link scope mismatch'; END IF; RETURN NEW;\nELSIF TG_TABLE_NAME='team_members' THEN\nIF NOT EXISTS(SELECT 1 FROM business.teams t JOIN business.memberships m ON m.\"projectId\"=t.project_id AND m.\"userId\"=NEW.user_id AND m.status='ACTIVE' WHERE t.id=NEW.team_id) THEN RAISE EXCEPTION 'Team membership scope mismatch'; END IF; RETURN NEW;\nEND IF;\nIF p IS NOT NULL AND (p IS DISTINCT FROM j->>'project_id' OR t IS DISTINCT FROM j->>'tenant_id') THEN RAISE EXCEPTION 'Resource scope mismatch'; END IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "v12_source_freeze",
-      "CREATE OR REPLACE FUNCTION business.v12_source_freeze()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF OLD.status<>'DRAFT' AND (to_jsonb(NEW)-ARRAY['status','version','updated_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','version','updated_at']) THEN RAISE EXCEPTION 'Submitted source manifest is immutable'; END IF;\nRETURN NEW; END $function$\n"
-    ],
-    [
-      "business",
-      "workflow_plan_scope",
-      "CREATE OR REPLACE FUNCTION business.workflow_plan_scope()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\n IF NOT EXISTS (\n  SELECT 1 FROM business.workflow_step_attempts a\n  JOIN business.workflow_instances w ON w.id=a.\"workflowId\"\n  JOIN business.review_requests r ON r.id=NEW.review_request_id AND r.attempt_id=a.id\n  JOIN business.users u ON u.id=NEW.author_id AND u.tenant_id=NEW.tenant_id\n  WHERE a.id=NEW.attempt_id AND w.tenant_id=NEW.tenant_id AND w.project_id=NEW.project_id\n   AND r.tenant_id=NEW.tenant_id AND r.project_id=NEW.project_id\n ) THEN RAISE EXCEPTION 'Plan revision scope mismatch'; END IF;\n RETURN NEW; END $function$\n"
-    ],
-    [
-      "knowledge",
-      "v12_chunk_guard",
-      "CREATE OR REPLACE FUNCTION knowledge.v12_chunk_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF EXISTS(SELECT 1 FROM knowledge.document_versions d JOIN knowledge.source_versions s ON s.id=d.source_version_id WHERE d.id=OLD.document_version_id AND s.status IN ('PUBLISHED','REVOKED')) THEN RAISE EXCEPTION 'Published chunk history is immutable'; END IF;\nIF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $function$\n"
-    ]
-  ],
   "indexes": [
     [
       "ai",
@@ -5867,6 +6578,66 @@
     ],
     [
       "business",
+      "demo_access_grants",
+      "demo_access_grants_execution_id_key",
+      "CREATE UNIQUE INDEX demo_access_grants_execution_id_key ON business.demo_access_grants USING btree (execution_id)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_pkey",
+      "CREATE UNIQUE INDEX demo_access_grants_pkey ON business.demo_access_grants USING btree (id)"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "demo_access_grants_project_id_user_id_application_id_access_key",
+      "CREATE UNIQUE INDEX demo_access_grants_project_id_user_id_application_id_access_key ON business.demo_access_grants USING btree (project_id, user_id, application_id, access_role, scope)"
+    ],
+    [
+      "business",
+      "demo_applications",
+      "demo_applications_id_tenant_id_project_id_key",
+      "CREATE UNIQUE INDEX demo_applications_id_tenant_id_project_id_key ON business.demo_applications USING btree (id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "demo_applications",
+      "demo_applications_pkey",
+      "CREATE UNIQUE INDEX demo_applications_pkey ON business.demo_applications USING btree (id)"
+    ],
+    [
+      "business",
+      "demo_assets",
+      "demo_assets_id_tenant_id_project_id_key",
+      "CREATE UNIQUE INDEX demo_assets_id_tenant_id_project_id_key ON business.demo_assets USING btree (id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "demo_assets",
+      "demo_assets_pkey",
+      "CREATE UNIQUE INDEX demo_assets_pkey ON business.demo_assets USING btree (id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_asset_id_key",
+      "CREATE UNIQUE INDEX demo_device_allocations_asset_id_key ON business.demo_device_allocations USING btree (asset_id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_execution_id_key",
+      "CREATE UNIQUE INDEX demo_device_allocations_execution_id_key ON business.demo_device_allocations USING btree (execution_id)"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "demo_device_allocations_pkey",
+      "CREATE UNIQUE INDEX demo_device_allocations_pkey ON business.demo_device_allocations USING btree (id)"
+    ],
+    [
+      "business",
       "external_actions",
       "external_actions_draft_revision_id_key",
       "CREATE UNIQUE INDEX external_actions_draft_revision_id_key ON business.external_actions USING btree (draft_revision_id)"
@@ -5966,6 +6737,72 @@
       "projects",
       "projects_tenant_key",
       "CREATE UNIQUE INDEX projects_tenant_key ON business.projects USING btree (\"tenantId\", key)"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_pkey",
+      "CREATE UNIQUE INDEX request_action_approvals_pkey ON business.request_action_approvals USING btree (id)"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_action_approvals_revision_id_key",
+      "CREATE UNIQUE INDEX request_action_approvals_revision_id_key ON business.request_action_approvals USING btree (revision_id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_action_id_key",
+      "CREATE UNIQUE INDEX request_action_executions_action_id_key ON business.request_action_executions USING btree (action_id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_approval_id_key",
+      "CREATE UNIQUE INDEX request_action_executions_approval_id_key ON business.request_action_executions USING btree (approval_id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_pkey",
+      "CREATE UNIQUE INDEX request_action_executions_pkey ON business.request_action_executions USING btree (id)"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_action_executions_revision_id_key",
+      "CREATE UNIQUE INDEX request_action_executions_revision_id_key ON business.request_action_executions USING btree (revision_id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_action_id_revision_key",
+      "CREATE UNIQUE INDEX request_action_revisions_action_id_revision_key ON business.request_action_revisions USING btree (action_id, revision)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_id_action_id_key",
+      "CREATE UNIQUE INDEX request_action_revisions_id_action_id_key ON business.request_action_revisions USING btree (id, action_id)"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "request_action_revisions_pkey",
+      "CREATE UNIQUE INDEX request_action_revisions_pkey ON business.request_action_revisions USING btree (id)"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_id_tenant_id_project_id_key",
+      "CREATE UNIQUE INDEX request_actions_id_tenant_id_project_id_key ON business.request_actions USING btree (id, tenant_id, project_id)"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_actions_pkey",
+      "CREATE UNIQUE INDEX request_actions_pkey ON business.request_actions USING btree (id)"
     ],
     [
       "business",
@@ -6421,6 +7258,30 @@
     ],
     [
       "business",
+      "demo_access_grants",
+      "grant_payload_guard",
+      "CREATE TRIGGER grant_payload_guard BEFORE INSERT ON business.demo_access_grants FOR EACH ROW EXECUTE FUNCTION business.demo_action_guard()"
+    ],
+    [
+      "business",
+      "demo_access_grants",
+      "immutable_record",
+      "CREATE TRIGGER immutable_record BEFORE DELETE OR UPDATE ON business.demo_access_grants FOR EACH ROW EXECUTE FUNCTION business.v12_immutable()"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "allocation_payload_guard",
+      "CREATE TRIGGER allocation_payload_guard BEFORE INSERT ON business.demo_device_allocations FOR EACH ROW EXECUTE FUNCTION business.demo_action_guard()"
+    ],
+    [
+      "business",
+      "demo_device_allocations",
+      "immutable_record",
+      "CREATE TRIGGER immutable_record BEFORE DELETE OR UPDATE ON business.demo_device_allocations FOR EACH ROW EXECUTE FUNCTION business.v12_immutable()"
+    ],
+    [
+      "business",
       "external_actions",
       "exact_external_approval",
       "CREATE TRIGGER exact_external_approval BEFORE INSERT ON business.external_actions FOR EACH ROW EXECUTE FUNCTION business.v12_external_approval_guard()"
@@ -6445,9 +7306,51 @@
     ],
     [
       "business",
+      "request_action_approvals",
+      "immutable_record",
+      "CREATE TRIGGER immutable_record BEFORE DELETE OR UPDATE ON business.request_action_approvals FOR EACH ROW EXECUTE FUNCTION business.v12_immutable()"
+    ],
+    [
+      "business",
+      "request_action_approvals",
+      "request_approval_guard",
+      "CREATE TRIGGER request_approval_guard BEFORE INSERT ON business.request_action_approvals FOR EACH ROW EXECUTE FUNCTION business.demo_action_guard()"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "immutable_record",
+      "CREATE TRIGGER immutable_record BEFORE DELETE OR UPDATE ON business.request_action_executions FOR EACH ROW EXECUTE FUNCTION business.v12_immutable()"
+    ],
+    [
+      "business",
+      "request_action_executions",
+      "request_execution_guard",
+      "CREATE TRIGGER request_execution_guard BEFORE INSERT ON business.request_action_executions FOR EACH ROW EXECUTE FUNCTION business.demo_action_guard()"
+    ],
+    [
+      "business",
+      "request_action_revisions",
+      "immutable_record",
+      "CREATE TRIGGER immutable_record BEFORE DELETE OR UPDATE ON business.request_action_revisions FOR EACH ROW EXECUTE FUNCTION business.v12_immutable()"
+    ],
+    [
+      "business",
+      "request_actions",
+      "request_identity",
+      "CREATE TRIGGER request_identity BEFORE UPDATE ON business.request_actions FOR EACH ROW EXECUTE FUNCTION business.demo_action_guard()"
+    ],
+    [
+      "business",
       "review_decisions",
       "immutable_review_decisions",
       "CREATE TRIGGER immutable_review_decisions BEFORE DELETE OR UPDATE ON business.review_decisions FOR EACH ROW EXECUTE FUNCTION business.protect_review_decision()"
+    ],
+    [
+      "business",
+      "review_decisions",
+      "independent_review",
+      "CREATE TRIGGER independent_review BEFORE INSERT ON business.review_decisions FOR EACH ROW EXECUTE FUNCTION business.task3_independent_review()"
     ],
     [
       "business",
@@ -6604,6 +7507,83 @@
       "source_versions",
       "immutable_source_manifest",
       "CREATE TRIGGER immutable_source_manifest BEFORE UPDATE ON knowledge.source_versions FOR EACH ROW EXECUTE FUNCTION business.v12_source_freeze()"
+    ]
+  ],
+  "functions": [
+    [
+      "ai",
+      "mvp_immutable_result",
+      "CREATE OR REPLACE FUNCTION ai.mvp_immutable_result()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF OLD.result IS NOT NULL AND (NEW.result IS DISTINCT FROM OLD.result OR NEW.manifest IS DISTINCT FROM OLD.manifest OR NEW.input_hash<>OLD.input_hash OR NEW.tenant_id<>OLD.tenant_id OR NEW.project_id<>OLD.project_id) THEN RAISE EXCEPTION 'Completed AI package is immutable'; END IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "demo_action_guard",
+      "CREATE OR REPLACE FUNCTION business.demo_action_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE a business.request_actions; v business.request_action_revisions; d business.request_action_approvals; t business.tickets; e business.request_action_executions; role_value text;\nBEGIN\n IF TG_TABLE_NAME='request_actions' THEN\n  IF OLD.state='EXECUTED' AND NEW IS DISTINCT FROM OLD THEN RAISE EXCEPTION 'Executed request is immutable'; END IF;\n  IF (NEW.ticket_id,NEW.tenant_id,NEW.project_id,NEW.kind) IS DISTINCT FROM (OLD.ticket_id,OLD.tenant_id,OLD.project_id,OLD.kind) THEN RAISE EXCEPTION 'Request identity is immutable'; END IF;\n  RETURN NEW;\n END IF;\n IF TG_TABLE_NAME IN ('demo_access_grants','demo_device_allocations') THEN\n  SELECT * INTO e FROM business.request_action_executions WHERE id=NEW.execution_id;\n  SELECT * INTO a FROM business.request_actions WHERE id=e.action_id;\n  SELECT * INTO v FROM business.request_action_revisions WHERE id=e.revision_id;\n  SELECT * INTO t FROM business.tickets WHERE id=a.ticket_id;\n  IF (NEW.tenant_id,NEW.project_id,NEW.user_id) IS DISTINCT FROM (a.tenant_id,a.project_id,t.\"requesterId\") THEN RAISE EXCEPTION 'Execution scope mismatch'; END IF;\n  IF TG_TABLE_NAME='demo_access_grants' THEN\n   IF a.kind<>'APPLICATION_ACCESS' OR (NEW.application_id,NEW.access_role,NEW.scope) IS DISTINCT FROM (v.exact_payload->>'applicationId',v.exact_payload->>'accessRole',v.exact_payload->>'scope') OR NEW.expires_at<>e.created_at+make_interval(days=>(v.exact_payload->>'durationDays')::integer) THEN RAISE EXCEPTION 'Grant differs from approved payload'; END IF;\n  ELSE\n   IF a.kind<>'DEVICE_PROVISIONING' OR NEW.asset_id IS DISTINCT FROM v.exact_payload->>'assetId' OR NEW.starts_at<>e.created_at OR NEW.ends_at<>e.created_at+make_interval(days=>(v.exact_payload->>'durationDays')::integer) THEN RAISE EXCEPTION 'Allocation differs from approved payload'; END IF;\n  END IF;\n  RETURN NEW;\n END IF;\n SELECT * INTO v FROM business.request_action_revisions WHERE id=NEW.revision_id;\n SELECT * INTO a FROM business.request_actions WHERE id=v.action_id;\n SELECT * INTO t FROM business.tickets WHERE id=a.ticket_id;\n IF a.current_revision_id IS DISTINCT FROM v.id OR NEW.payload_hash IS DISTINCT FROM v.payload_hash THEN RAISE EXCEPTION 'Stale request payload'; END IF;\n IF TG_TABLE_NAME='request_action_approvals' THEN\n  IF a.state<>'PENDING_APPROVAL' OR NEW.actor_id IN (v.author_id,t.\"requesterId\") THEN RAISE EXCEPTION 'Independent pending approval required'; END IF;\n  SELECT m.role INTO role_value FROM business.memberships m JOIN business.users u ON u.id=m.\"userId\" WHERE m.\"projectId\"=a.project_id AND m.\"userId\"=NEW.actor_id AND m.status='ACTIVE' AND u.status='ACTIVE' AND u.tenant_id=a.tenant_id;\n  IF role_value IS NULL OR role_value NOT IN ('APPROVER','ADMIN') THEN RAISE EXCEPTION 'Approver permission required'; END IF;\n ELSE\n  SELECT * INTO d FROM business.request_action_approvals WHERE id=NEW.approval_id;\n  IF a.state<>'APPROVED' OR NEW.action_id<>a.id OR d.revision_id<>v.id OR d.decision<>'APPROVE' OR d.payload_hash<>v.payload_hash OR d.expires_at<=now() OR d.actor_id IN (v.author_id,t.\"requesterId\") THEN RAISE EXCEPTION 'Exact current approval required'; END IF;\n  IF NOT EXISTS(SELECT 1 FROM business.memberships m JOIN business.users u ON u.id=m.\"userId\" WHERE m.\"projectId\"=a.project_id AND m.\"userId\"=d.actor_id AND m.status='ACTIVE' AND m.role IN ('APPROVER','ADMIN') AND u.status='ACTIVE' AND u.tenant_id=a.tenant_id) THEN RAISE EXCEPTION 'Approver authorization revoked'; END IF;\n  IF NOT EXISTS(SELECT 1 FROM business.memberships m JOIN business.users u ON u.id=m.\"userId\" WHERE m.\"projectId\"=a.project_id AND m.\"userId\"=t.\"requesterId\" AND m.status='ACTIVE' AND u.status='ACTIVE' AND u.tenant_id=a.tenant_id) THEN RAISE EXCEPTION 'Beneficiary authorization revoked'; END IF;\n END IF;\n RETURN NEW;\nEND $function$\n"
+    ],
+    [
+      "business",
+      "protect_attempt_evidence",
+      "CREATE OR REPLACE FUNCTION business.protect_attempt_evidence()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  IF OLD.result IS NOT NULL AND\n    (NEW.result IS DISTINCT FROM OLD.result OR NEW.\"artifactHash\" IS DISTINCT FROM OLD.\"artifactHash\" OR NEW.\"reviewId\" IS DISTINCT FROM OLD.\"reviewId\") THEN\n    RAISE EXCEPTION 'Completed attempt evidence is immutable';\n  END IF;\n  RETURN NEW;\nEND;\n$function$\n"
+    ],
+    [
+      "business",
+      "protect_review_decision",
+      "CREATE OR REPLACE FUNCTION business.protect_review_decision()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'Review decisions are append-only';\nEND;\n$function$\n"
+    ],
+    [
+      "business",
+      "task3_independent_review",
+      "CREATE OR REPLACE FUNCTION business.task3_independent_review()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE r business.review_requests; t business.tickets; p text; tenant text; actor_role text;\nBEGIN\n IF NEW.review_request_id IS NOT NULL THEN\n  SELECT * INTO r FROM business.review_requests WHERE id=NEW.review_request_id;\n  p:=r.project_id; tenant:=r.tenant_id;\n  IF r.requester_id=NEW.\"actorId\" OR (r.expected_user_id IS NOT NULL AND r.expected_user_id<>NEW.\"actorId\") THEN RAISE EXCEPTION 'Independent assigned reviewer required'; END IF;\n  IF r.expected_team_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM business.team_members WHERE team_id=r.expected_team_id AND user_id=NEW.\"actorId\") THEN RAISE EXCEPTION 'Assigned review team required'; END IF;\n END IF;\n IF COALESCE(NEW.\"attemptId\",r.attempt_id) IS NOT NULL THEN\n  SELECT tk.* INTO t FROM business.tickets tk JOIN business.workflow_instances i ON i.\"ticketId\"=tk.id JOIN business.workflow_step_attempts a ON a.\"workflowId\"=i.id WHERE a.id=COALESCE(NEW.\"attemptId\",r.attempt_id);\n ELSIF r.jira_draft_revision_id IS NOT NULL THEN\n  SELECT tk.* INTO t FROM business.tickets tk JOIN business.jira_drafts d ON d.ticket_id=tk.id JOIN business.jira_draft_revisions v ON v.draft_id=d.id WHERE v.id=r.jira_draft_revision_id;\n END IF;\n IF t.id IS NOT NULL THEN\n  p:=t.\"projectId\"; tenant:=t.\"tenantId\";\n  IF t.\"requesterId\"=NEW.\"actorId\" THEN RAISE EXCEPTION 'Self approval is forbidden'; END IF;\n END IF;\n SELECT m.role INTO actor_role FROM business.memberships m JOIN business.users u ON u.id=m.\"userId\" JOIN business.projects pr ON pr.id=m.\"projectId\" WHERE m.\"projectId\"=p AND m.\"userId\"=NEW.\"actorId\" AND m.status='ACTIVE' AND u.status='ACTIVE' AND u.tenant_id=tenant AND pr.\"tenantId\"=tenant;\n IF actor_role IS NULL OR actor_role NOT IN ('APPROVER','ADMIN') THEN RAISE EXCEPTION 'Approver permission required'; END IF;\n RETURN NEW;\nEND $function$\n"
+    ],
+    [
+      "business",
+      "v12_binding_guard",
+      "CREATE OR REPLACE FUNCTION business.v12_binding_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF (to_jsonb(NEW)-ARRAY['active','updated_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['active','updated_at']) THEN RAISE EXCEPTION 'Binding revisions are immutable'; END IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_definition_guard",
+      "CREATE OR REPLACE FUNCTION business.v12_definition_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE v text; BEGIN\nIF TG_TABLE_NAME='workflow_template_versions' THEN\n IF OLD.status='PUBLISHED' AND NEW IS DISTINCT FROM OLD THEN RAISE EXCEPTION 'Published template is immutable'; END IF;\nELSE\n v:=CASE WHEN TG_OP='DELETE' THEN OLD.template_version_id ELSE NEW.template_version_id END;\n IF (SELECT status FROM business.workflow_template_versions WHERE id=v)<>'DRAFT' THEN RAISE EXCEPTION 'Only draft graph nodes and edges may change'; END IF;\n IF TG_OP='UPDATE' AND OLD.template_version_id<>NEW.template_version_id THEN RAISE EXCEPTION 'Node version is immutable'; END IF;\nEND IF;\nIF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_external_approval_guard",
+      "CREATE OR REPLACE FUNCTION business.v12_external_approval_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF NOT EXISTS(SELECT 1 FROM business.review_decisions d JOIN business.review_requests r ON r.id=d.review_request_id JOIN business.jira_draft_revisions v ON v.id=NEW.draft_revision_id JOIN business.jira_drafts j ON j.id=v.draft_id WHERE d.id=NEW.approval_decision_id AND d.decision='APPROVE' AND r.status='APPROVED' AND r.jira_draft_revision_id=v.id AND r.target_hash=v.payload_hash AND j.tenant_id=NEW.tenant_id AND j.project_id=NEW.project_id AND j.current_revision_id=v.id) THEN RAISE EXCEPTION 'External action lacks exact authorized approval'; END IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_immutable",
+      "CREATE OR REPLACE FUNCTION business.v12_immutable()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN RAISE EXCEPTION 'Immutable evidence or decision cannot be changed'; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_relation_scope",
+      "CREATE OR REPLACE FUNCTION business.v12_relation_scope()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE j jsonb:=to_jsonb(NEW); p text; t text; parent jsonb; BEGIN\nIF TG_TABLE_NAME='tickets' AND j->>'assignee_team_id' IS NOT NULL THEN\n SELECT to_jsonb(x) INTO parent FROM business.teams x WHERE x.id=NEW.assignee_team_id;\n IF parent->>'project_id' IS DISTINCT FROM NEW.\"projectId\" OR parent->>'tenant_id' IS DISTINCT FROM NEW.\"tenantId\" THEN RAISE EXCEPTION 'Assignee scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='workflow_steps' THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_instances i JOIN business.workflow_nodes n ON n.template_version_id=i.template_version_id WHERE i.id=NEW.instance_id AND n.id=NEW.node_id) THEN RAISE EXCEPTION 'Step node version mismatch'; END IF;\nELSIF TG_TABLE_NAME='workflow_step_attempts' AND j->>'step_id' IS NOT NULL THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_steps s WHERE s.id=NEW.step_id AND s.instance_id=NEW.\"workflowId\") THEN RAISE EXCEPTION 'Attempt instance mismatch'; END IF;\nELSIF TG_TABLE_NAME='workflow_bindings' THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_template_versions v WHERE v.id=NEW.template_version_id AND v.status='PUBLISHED' AND v.project_id=NEW.project_id AND v.tenant_id=NEW.tenant_id) THEN RAISE EXCEPTION 'Binding version scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='jira_drafts' THEN\n IF NOT EXISTS(SELECT 1 FROM business.connectors c WHERE c.id=NEW.connector_id AND c.project_id=NEW.project_id AND c.tenant_id=NEW.tenant_id) THEN RAISE EXCEPTION 'Connector scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='document_versions' THEN\n IF NOT EXISTS(SELECT 1 FROM knowledge.documents d JOIN knowledge.source_versions s ON s.source_id=d.source_id WHERE d.id=NEW.document_id AND s.id=NEW.source_version_id AND s.tenant_id=d.tenant_id AND s.project_id=d.project_id) THEN RAISE EXCEPTION 'Document version scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='chunks' AND j->>'document_version_id' IS NOT NULL THEN\n IF NOT EXISTS(SELECT 1 FROM knowledge.document_versions v WHERE v.id=NEW.document_version_id AND v.document_id=NEW.document_id) THEN RAISE EXCEPTION 'Chunk version scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='review_requests' THEN\n IF NEW.attempt_id IS NOT NULL THEN SELECT to_jsonb(w) INTO parent FROM business.workflow_step_attempts a JOIN business.workflow_instances w ON w.id=a.\"workflowId\" WHERE a.id=NEW.attempt_id;\n ELSIF NEW.template_version_id IS NOT NULL THEN SELECT to_jsonb(v) INTO parent FROM business.workflow_template_versions v WHERE v.id=NEW.template_version_id;\n ELSIF NEW.source_version_id IS NOT NULL THEN SELECT to_jsonb(v) INTO parent FROM knowledge.source_versions v WHERE v.id=NEW.source_version_id;\n ELSE SELECT to_jsonb(d) INTO parent FROM business.jira_draft_revisions r JOIN business.jira_drafts d ON d.id=r.draft_id WHERE r.id=NEW.jira_draft_revision_id; END IF;\n IF parent->>'project_id' IS DISTINCT FROM NEW.project_id OR parent->>'tenant_id' IS DISTINCT FROM NEW.tenant_id THEN RAISE EXCEPTION 'Review target scope mismatch'; END IF;\nELSIF TG_TABLE_NAME='artifact_citations' THEN\n IF NOT EXISTS(SELECT 1 FROM business.workflow_artifacts a JOIN business.workflow_step_attempts st ON st.id=a.attempt_id JOIN business.workflow_instances w ON w.id=st.\"workflowId\" JOIN knowledge.chunks c ON c.id=NEW.chunk_id JOIN knowledge.documents d ON d.id=c.document_id WHERE a.id=NEW.artifact_id AND w.tenant_id=d.tenant_id AND w.project_id=d.project_id) THEN RAISE EXCEPTION 'Citation scope mismatch'; END IF;\nEND IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_review_freeze",
+      "CREATE OR REPLACE FUNCTION business.v12_review_freeze()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF (to_jsonb(NEW)-ARRAY['status','version','updated_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','version','updated_at']) THEN RAISE EXCEPTION 'Review snapshot is immutable'; END IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_same_scope",
+      "CREATE OR REPLACE FUNCTION business.v12_same_scope()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nDECLARE j jsonb:=to_jsonb(NEW); p text; t text; BEGIN\nIF TG_TABLE_NAME IN ('ticket_evidence','ticket_activity','jira_drafts') THEN SELECT \"projectId\",\"tenantId\" INTO p,t FROM business.tickets WHERE id=j->>'ticket_id';\nELSIF TG_TABLE_NAME='workflow_steps' THEN SELECT project_id,tenant_id INTO p,t FROM business.workflow_instances WHERE id=j->>'instance_id';\nELSIF TG_TABLE_NAME='ticket_links' THEN\nIF (SELECT \"projectId\" FROM business.tickets WHERE id=NEW.ticket_id) IS DISTINCT FROM (SELECT \"projectId\" FROM business.tickets WHERE id=NEW.related_ticket_id) THEN RAISE EXCEPTION 'Ticket link scope mismatch'; END IF; RETURN NEW;\nELSIF TG_TABLE_NAME='team_members' THEN\nIF NOT EXISTS(SELECT 1 FROM business.teams t JOIN business.memberships m ON m.\"projectId\"=t.project_id AND m.\"userId\"=NEW.user_id AND m.status='ACTIVE' WHERE t.id=NEW.team_id) THEN RAISE EXCEPTION 'Team membership scope mismatch'; END IF; RETURN NEW;\nEND IF;\nIF p IS NOT NULL AND (p IS DISTINCT FROM j->>'project_id' OR t IS DISTINCT FROM j->>'tenant_id') THEN RAISE EXCEPTION 'Resource scope mismatch'; END IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "v12_source_freeze",
+      "CREATE OR REPLACE FUNCTION business.v12_source_freeze()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF OLD.status<>'DRAFT' AND (to_jsonb(NEW)-ARRAY['status','version','updated_at']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','version','updated_at']) THEN RAISE EXCEPTION 'Submitted source manifest is immutable'; END IF;\nRETURN NEW; END $function$\n"
+    ],
+    [
+      "business",
+      "workflow_plan_scope",
+      "CREATE OR REPLACE FUNCTION business.workflow_plan_scope()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\n IF NOT EXISTS (\n  SELECT 1 FROM business.workflow_step_attempts a\n  JOIN business.workflow_instances w ON w.id=a.\"workflowId\"\n  JOIN business.review_requests r ON r.id=NEW.review_request_id AND r.attempt_id=a.id\n  JOIN business.users u ON u.id=NEW.author_id AND u.tenant_id=NEW.tenant_id\n  WHERE a.id=NEW.attempt_id AND w.tenant_id=NEW.tenant_id AND w.project_id=NEW.project_id\n   AND r.tenant_id=NEW.tenant_id AND r.project_id=NEW.project_id\n ) THEN RAISE EXCEPTION 'Plan revision scope mismatch'; END IF;\n RETURN NEW; END $function$\n"
+    ],
+    [
+      "knowledge",
+      "v12_chunk_guard",
+      "CREATE OR REPLACE FUNCTION knowledge.v12_chunk_guard()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$ BEGIN\nIF EXISTS(SELECT 1 FROM knowledge.document_versions d JOIN knowledge.source_versions s ON s.id=d.source_version_id WHERE d.id=OLD.document_version_id AND s.status IN ('PUBLISHED','REVOKED')) THEN RAISE EXCEPTION 'Published chunk history is immutable'; END IF;\nIF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $function$\n"
     ]
   ],
   "views": [

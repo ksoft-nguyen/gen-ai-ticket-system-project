@@ -350,11 +350,11 @@ describe("BPMN template commands", () => {
       ).rejects.toMatchObject({ code: "IMMUTABLE_DEFINITION" });
     },
   );
-  it("allows any active project user to edit draft BPMN", async () => {
+  it("blocks requesters from editing draft BPMN", async () => {
     const { call } = fixture();
     await expect(
       call("saveBpmn", { xml: await xml() }, {}, "reader"),
-    ).resolves.toMatchObject({ revision: 2 });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
   it("denies modeling and publication after membership is disabled", async () => {
     const { store, call } = fixture();

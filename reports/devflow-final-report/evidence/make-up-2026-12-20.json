@@ -1,0 +1,31 @@
+{
+  "run_date": "2026-12-20",
+  "command": "cd devflow-infrastructure && make up",
+  "result": "PASS",
+  "environment": "local Docker Compose",
+  "ai_provider": "mock (AI_PROVIDER was unset; Compose default applied)",
+  "data_preparation": "PASS",
+  "compose_healthchecks": "PASS",
+  "smoke_script": "devflow-infrastructure/tests/smoke/incident_flow.py",
+  "workflow_api": "workspace v12",
+  "project": "project-pay",
+  "synthetic_only": true,
+  "live_model_calls": 0,
+  "jira_writes": 0,
+  "ticket_id": "omitted from handoff evidence",
+  "checks": [
+    "health",
+    "auth",
+    "internal-auth",
+    "project-scope",
+    "strict-dto",
+    "v12-ai-triage",
+    "duplicate-result",
+    "self-review-blocked",
+    "incomplete-checklist",
+    "rework",
+    "stale-review",
+    "immutable-attempt",
+    "approval"
+  ]
+}

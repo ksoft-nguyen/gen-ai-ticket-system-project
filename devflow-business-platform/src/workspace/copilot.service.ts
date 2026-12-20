@@ -1,3 +1,4 @@
+import { membership } from "./authorization.js";
 import { visibleToUser } from "../common.js";
 import { randomUUID } from "node:crypto";
 import { DomainError } from "../common.js";
@@ -195,7 +196,14 @@ export class CopilotService {
         object(object(doc.document).visibility_scope),
         object(object(doc.version).visibility_scope),
       ]) {
-        if (!visibleToUser(visibility, actor.userId)) throw Error("scope");
+        if (
+          !visibleToUser(
+            visibility,
+            actor.userId,
+            await membership(db, actor, text(c.project_id)),
+          )
+        )
+          throw Error("scope");
       }
       if (
         !chunk ||

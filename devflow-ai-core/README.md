@@ -168,6 +168,11 @@ Python is pinned directly in Docker and CI. Provider tests exercise the actual
 LangChain/OpenAI SDK through an isolated HTTP transport; they do not call a paid
 model or establish live-model answer quality.
 
+The full Đề 03 suite uses real Business HTTP and an isolated disposable PostgreSQL
+database. See the [Task 3 evaluation runbook](../devflow-data-platform/datasets/evaluation/task3-v1/README.md)
+for setup, output fields, redaction and human-review steps. The no-flag mode uses a
+deterministic mock; `--real-model` is an explicit paid-provider opt-in.
+
 The API, triage worker, SDLC worker and ingestion Docker target names are preserved.
 Each installs only `requirements.txt` and runs as an unprivileged user. HTTP/event
 contracts and Compose service names remain unchanged. See

@@ -6,6 +6,7 @@ export function detailStatus(value: unknown): string {
         WAITING_REVIEW: "Awaiting review",
         WAITING_APPROVAL: "Awaiting approval",
         IN_PROGRESS: "In progress",
+        NEED_INFO: "Needs information",
         REWORK_REQUESTED: "Rework requested",
         ESCALATED_TO_HUMAN: "Needs human review",
         PENDING: "Pending",

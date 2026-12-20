@@ -35,7 +35,7 @@ import {
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { apiError, schemaRef } from "./openapi.js";
-import { DomainError, type Actor } from "../common.js";
+import { DomainError, projectRole, type Actor } from "../common.js";
 import { WorkflowService } from "../workflow/workflow.service.js";
 import {
   verifyDataRelease,
@@ -119,9 +119,18 @@ export class BusinessController {
       userId,
       tenantId,
       projectIds: members.map((m) => m.projectId),
-      role: "USER",
+      role: projectRole(members[0]?.role),
+      assignedTeamIds: members.some(
+        (m) => projectRole(m.role) === "SUPPORT_ENGINEER",
+      )
+        ? (
+            await new TypeOrmWorkspaceStore(this.db).find("team_members", {
+              user_id: userId,
+            })
+          ).map((m) => String(m.team_id))
+        : [],
       projectRoles: Object.fromEntries(
-        members.map((m) => [m.projectId, "USER"]),
+        members.map((m) => [m.projectId, projectRole(m.role)]),
       ),
     };
   }
@@ -192,7 +201,7 @@ export class BusinessController {
           username: account.username,
           email: account.email,
           displayName: String(user.display_name),
-          role: "USER" as const,
+          role: projectRole(memberships[0]?.role),
         });
     }
     return accounts;

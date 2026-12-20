@@ -142,7 +142,7 @@ sequenceDiagram
   API->>DB: Save ticket, activity and audit
   Requester->>Web: Start the published workflow
   Web->>API: POST ticket workflow-instances with Idempotency-Key
-  API->>DB: Pin template; save instance, step, attempt and outbox event
+  API->>DB: Persist template version instance step attempt and outbox event
   Worker->>DB: Claim and publish outbox event
   Worker->>MQ: workflow.step.requested.v2
   MQ->>AI: Deliver scoped attempt command
@@ -175,7 +175,7 @@ sequenceDiagram
   Web->>API: Submit decision + version/hash/checklist
   API->>DB: Verify independent approver and current target
   alt Request rework
-    API->>DB: Record feedback; preserve old result; queue new attempt
+    API->>DB: Record feedback keep old result and queue new attempt
     API-->>Web: REWORK_REQUESTED
   else Approve
     API->>DB: Record approval and advance workflow
@@ -203,30 +203,32 @@ erDiagram
   CHUNKS ||--o{ ARTIFACT_CITATIONS : supports
 ```
 
-### UI evidence
+### UI evidence by main flow
 
-These portable screenshots show the synthetic workspace screens and representative user flows.
-They are interface evidence, not Playwright results or proof of live-model quality. Captures and
-their limitations are documented in [UI evidence](reports/devflow-final-report/evidence/ui/README.md).
+These portable screenshots show synthetic workspace states for the main flows described above.
+They are UI evidence, not Playwright results or proof of live-model quality. Capture details and
+limitations are documented in [UI evidence](reports/devflow-final-report/evidence/ui/README.md).
 
-<details>
-<summary>Open the screenshot gallery</summary>
+| Main flow | Screens |
+|---|---|
+| Ticket intake and triage | [Ticket list](reports/devflow-final-report/evidence/ui/tickets.png) · [Ticket detail](reports/devflow-final-report/evidence/ui/ticket-detail.png) |
+| Workflow execution and independent review | [Workflow runtime](reports/devflow-final-report/evidence/ui/workflow-runtime.png) · [Approval package](reports/devflow-final-report/evidence/ui/approval-package.png) |
+| Employee Copilot | [Copilot workspace](reports/devflow-final-report/evidence/ui/employee-copilot.png) |
 
-**Tickets and service requests**
+<details open>
+<summary>Main-flow screenshots (click to collapse)</summary>
 
-![Ticket list and create-ticket entry point](reports/devflow-final-report/evidence/ui/tickets.png)
+**Ticket intake and triage**
 
-**Ticket details and current workflow state**
+![Ticket list with the create-ticket entry point](reports/devflow-final-report/evidence/ui/tickets.png)
 
 ![Ticket detail with status, assessment and workflow summary](reports/devflow-final-report/evidence/ui/ticket-detail.png)
 
-**Workflow runtime and generated artifacts**
+**Workflow execution and independent review**
 
-![Workflow runtime showing current step, output and review action](reports/devflow-final-report/evidence/ui/workflow-runtime.png)
+![Workflow runtime with the current step, output and review action](reports/devflow-final-report/evidence/ui/workflow-runtime.png)
 
-**Human approval package**
-
-![Pending review package with decision checklist](reports/devflow-final-report/evidence/ui/approval-package.png)
+![Pending human review package with its decision checklist](reports/devflow-final-report/evidence/ui/approval-package.png)
 
 **Employee Copilot**
 

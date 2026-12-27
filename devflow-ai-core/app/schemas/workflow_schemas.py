@@ -136,8 +136,8 @@ class Task(WireModel):
 
 
 class AiFailure(Exception):
-    def __init__(self, code: str, *, retryable: bool = False):
-        self.code, self.retryable = code, retryable
+    def __init__(self, code: str, *, retryable: bool = False, detail: str = ""):
+        self.code, self.retryable, self.detail = code, retryable, detail
         super().__init__(code)
 
 

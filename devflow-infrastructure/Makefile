@@ -18,6 +18,14 @@ PLAYWRIGHT_ENVIRONMENT ?= integration
 DEMO_PROJECT ?= devflow-local
 DEMO_SLOW_MO ?= 1000
 DEMO_PAUSE_MS ?= 2500
+DEMO_LIVE ?= 1
+
+ifneq ($(DEMO_LIVE),0)
+ifneq ($(DEMO_LIVE),1)
+$(error DEMO_LIVE must be 0 or 1)
+endif
+endif
+DEMO_LIVE_FLAG := $(if $(filter 1,$(DEMO_LIVE)),--live,)
 
 SERVICES_dependencies := postgres rabbitmq object-store
 SERVICES_business := business-api workflow-worker workspace-worker
@@ -71,9 +79,10 @@ help:
 	  '' \
 	  '  playwright-ui Open Playwright UI contract tests, including Copilot end-to-end cases (port 8082)' \
 	  '                Starts the local web app on port 4173; Docker is not required' \
-	  '  demo-workflow Run ticket → six-step workflow → review history against current stack' \
-	  '  demo-copilot  Run Copilot → ticket → workflow → cited ticket Q&A against current stack' \
-	  '                Slow browser, serialized runs; no service start/restart or port allocation' \
+	  '  demo-workflow Run live AI assessment → reviewed workflow → review history' \
+	  '  demo-copilot  Run live Copilot → ticket → workflow → cited Q&A' \
+	  '                OpenAI is default (DEMO_LIVE=1); may be billed; requires live stack' \
+	  '                Serialized runs; no service start/restart or port allocation' \
 	  '  playwright-ui-integration Open the real-stack test UI; uses exported E2E settings' \
 	  '  playwright-report Open the latest HTML report (port 9323)' \
 	  '  playwright-list   List the 100 integration cases without running them' \
@@ -173,7 +182,7 @@ playwright-ui: playwright-preflight
 	@cd "$(WEB_ROOT)" && E2E_ENVIRONMENT=ui-mocked E2E_START_WEB=true E2E_BASE_URL=http://127.0.0.1:4173 E2E_GATE_SCOPE=none pnpm exec playwright test --project="ui-$(PLAYWRIGHT_BROWSER)" --ui --ui-host=127.0.0.1 --ui-port="$(PLAYWRIGHT_UI_PORT)"
 
 demo-workflow demo-copilot: playwright-preflight
-	@python3 "$(ROOT)/scripts/run-playwright-demo.py" --scenario "$(patsubst demo-%,%,$@)" --project "$(DEMO_PROJECT)" --web-root "$(WEB_ROOT)" --slow-mo "$(DEMO_SLOW_MO)" --pause-ms "$(DEMO_PAUSE_MS)"
+	@python3 "$(ROOT)/scripts/run-playwright-demo.py" --scenario "$(patsubst demo-%,%,$@)" --project "$(DEMO_PROJECT)" --web-root "$(WEB_ROOT)" --slow-mo "$(DEMO_SLOW_MO)" --pause-ms "$(DEMO_PAUSE_MS)" $(DEMO_LIVE_FLAG)
 
 playwright-ui-integration: playwright-preflight
 	@cd "$(WEB_ROOT)" && E2E_ENVIRONMENT="$(PLAYWRIGHT_ENVIRONMENT)" E2E_START_WEB=false E2E_GATE_SCOPE=none pnpm exec playwright test --project="$(PLAYWRIGHT_BROWSER)" --ui --ui-host=127.0.0.1 --ui-port="$(PLAYWRIGHT_UI_PORT)"

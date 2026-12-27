@@ -87,7 +87,10 @@ class State(TypedDict, total=False):
 def intent(text: str, history: str = "") -> str:
     value = text.lower()
     draft = r"\b(create|prepare|draft|raise|open|submit)\b.*\b(ticket|request)\b"
-    if re.search(r"\b(?:do not|don't|never)\s+(?:create|prepare|draft|raise|open|submit)\b", value):
+    if re.search(
+        r"\b(?:do not|don't|never)\s+(?:create|prepare|draft|raise|open|submit)\b",
+        value,
+    ):
         return "knowledge"
     if re.search(draft, value) and not re.search(r"^how\b", value):
         return "draft_request"
@@ -145,7 +148,9 @@ class EmployeeCopilotGraph:
             for source in request.evidence:
                 try:
                     excerpt = InputGuard().check(str(source.get("excerpt", "")), 20000)
-                    title = InputGuard().check(str(source.get("title") or "Approved source"), 2000)
+                    title = InputGuard().check(
+                        str(source.get("title") or "Approved source"), 2000
+                    )
                 except SafetyViolation:
                     continue
                 permitted.append(
@@ -173,7 +178,9 @@ class EmployeeCopilotGraph:
                     ),
                 }
             if route != "ticket_status":
-                permitted.sort(key=lambda source: str(source["id"]).startswith("ticket:"))
+                permitted.sort(
+                    key=lambda source: str(source["id"]).startswith("ticket:")
+                )
             return {"evidence": permitted, "intent": route}
 
         async def reason(state: State) -> State:
@@ -183,7 +190,10 @@ class EmployeeCopilotGraph:
             for message in request.history[-4:]:
                 try:
                     history.append(
-                        {"role": message.role, "text": InputGuard().check(message.text[:500], 4000)}
+                        {
+                            "role": message.role,
+                            "text": InputGuard().check(message.text[:500], 4000),
+                        }
                     )
                 except SafetyViolation:
                     continue
@@ -224,8 +234,13 @@ class EmployeeCopilotGraph:
                         data["history"].pop(0)
                     elif len(data["evidence"]) > 1:
                         data["evidence"].pop()
-                    elif data["evidence"] and len(str(data["evidence"][0]["excerpt"])) > 200:
-                        data["evidence"][0]["excerpt"] = str(data["evidence"][0]["excerpt"])[:200]
+                    elif (
+                        data["evidence"]
+                        and len(str(data["evidence"][0]["excerpt"])) > 200
+                    ):
+                        data["evidence"][0]["excerpt"] = str(
+                            data["evidence"][0]["excerpt"]
+                        )[:200]
                     else:
                         raise
             completion = await self.gateway.complete(completion_request, scope)
@@ -245,13 +260,81 @@ class EmployeeCopilotGraph:
 
         async def validate(state: State) -> State:
             proposal = state["output"]
-            permitted = {str(e["id"]): str(e["excerpt"]) for e in state.get("evidence", [])}
+            if state.get("intent") == "draft_request":
+                if (
+                    proposal.answer_kind != "draft"
+                    or proposal.proposed_ticket_draft is None
+                ):
+                    raise ValueError("invalid_ticket_draft")
+                source_text = "\n".join(
+                    [m.text for m in request.history if m.role == "user"]
+                    + [request.user_text]
+                )
+                source_terms = set(re.findall(r"[a-z0-9]+", source_text.casefold()))
+                stop_terms = {
+                    "a",
+                    "an",
+                    "and",
+                    "after",
+                    "before",
+                    "for",
+                    "from",
+                    "in",
+                    "is",
+                    "of",
+                    "the",
+                    "to",
+                    "with",
+                }
+                draft = proposal.proposed_ticket_draft
+                for field in ("service", "environment", "impact", "expected", "actual"):
+                    value = getattr(draft, field)
+                    reported = re.findall(
+                        r"(?:^|[;\n])\s*" + field + r"\s*:\s*([^;\n]+)",
+                        source_text,
+                        re.I,
+                    )
+                    if reported:
+                        setattr(draft, field, reported[-1].strip())
+                    elif value:
+                        terms = set(re.findall(r"[a-z0-9]+", value.casefold()))
+                        if (
+                            terms - stop_terms
+                            and not (terms - stop_terms) <= source_terms
+                        ):
+                            setattr(draft, field, None)
+                timestamp = re.search(
+                    r"(?:^|[;\n])\s*first observed(?: at)?\s*:\s*"
+                    r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?"
+                    r"(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)",
+                    source_text,
+                    re.I,
+                )
+                if timestamp:
+                    try:
+                        draft.first_observed_at = datetime.fromisoformat(
+                            timestamp.group(1).replace("Z", "+00:00")
+                        )
+                    except ValueError:
+                        draft.first_observed_at = None
+                else:
+                    draft.first_observed_at = None
+                # Draft facts come from requester text, not retrieved knowledge.
+                # Do not persist citations the model attached to this non-answer.
+                proposal.citations = []
+            permitted = {
+                str(e["id"]): str(e["excerpt"]) for e in state.get("evidence", [])
+            }
             if any(
-                c.evidence_id not in permitted or c.quote not in permitted[c.evidence_id]
+                c.evidence_id not in permitted
+                or c.quote not in permitted[c.evidence_id]
                 for c in proposal.citations
             ):
                 raise ValueError("unverified_citation")
-            if proposal.answer_kind in {"evidence_guidance", "policy"} and not proposal.citations:
+            if (
+                proposal.answer_kind in {"evidence_guidance", "policy"}
+                and not proposal.citations
+            ):
                 raise ValueError("missing_grounding")
             if (
                 proposal.proposed_ticket_draft is not None
@@ -269,7 +352,9 @@ class EmployeeCopilotGraph:
         builder.add_edge("request_guard", "bounded_reasoning")
         builder.add_edge("bounded_reasoning", "grounding_guard")
         builder.add_edge("grounding_guard", END)
-        final = await builder.compile().ainvoke({"request": request}, {"recursion_limit": 8})
+        final = await builder.compile().ainvoke(
+            {"request": request}, {"recursion_limit": 8}
+        )
         proposal = final["output"].model_dump(mode="json")
         return {
             "contract_version": "employee-copilot.v1",
@@ -296,7 +381,9 @@ class CopilotMockModel:
         sources = [e for e in data["evidence"] if not e["id"].startswith("ticket:")]
         source = max(
             sources,
-            key=lambda e: 3 * len(terms(e["title"]) & wanted) + len(terms(e["excerpt"]) & wanted),
+            key=lambda e: (
+                3 * len(terms(e["title"]) & wanted) + len(terms(e["excerpt"]) & wanted)
+            ),
             default=None,
         )
         if source and not (terms(source["title"] + " " + source["excerpt"]) & wanted):
@@ -307,16 +394,22 @@ class CopilotMockModel:
         if data["intent"] == "draft_request":
             # Only user-reported values can become fields. Assistant suggestions are not facts.
             def reported(label: str) -> str | None:
-                found = re.findall(r"(?:^|[;\n])\s*" + label + r"\s*:\s*([^;\n]+)", context, re.I)
+                found = re.findall(
+                    r"(?:^|[;\n])\s*" + label + r"\s*:\s*([^;\n]+)", context, re.I
+                )
                 return found[-1].strip() if found else None
 
             observed = reported("first observed(?: at)?")
             if observed:
                 try:
-                    observed = datetime.fromisoformat(observed.replace("Z", "+00:00")).isoformat()
+                    observed = datetime.fromisoformat(
+                        observed.replace("Z", "+00:00")
+                    ).isoformat()
                 except ValueError:
                     observed = None
-            original = next((m for m in reversed(users) if intent(m) == "draft_request"), text)
+            original = next(
+                (m for m in reversed(users) if intent(m) == "draft_request"), text
+            )
             if intent(text) == "draft_request":
                 original = text
             environment = reported("environment") or next(
@@ -369,7 +462,9 @@ class CopilotMockModel:
             selected = passages(source["excerpt"])[:4] or [source["excerpt"]]
             documentation = bool(
                 re.search(
-                    r"\b(?:document|documentation|recordkeeping)\b|\bhow.*\brecord\b", context, re.I
+                    r"\b(?:document|documentation|recordkeeping)\b|\bhow.*\brecord\b",
+                    context,
+                    re.I,
                 )
             )
             heading = (
@@ -379,7 +474,9 @@ class CopilotMockModel:
                 if documentation
                 else "Suggested investigation"
             )
-            message = "## " + heading + "\n\n**" + safe_markdown(source["title"]) + "**\n\n"
+            message = (
+                "## " + heading + "\n\n**" + safe_markdown(source["title"]) + "**\n\n"
+            )
             for number, passage in enumerate(selected, 1):
                 quote = passage[:700]
                 message += str(number) + ". " + safe_markdown(quote) + "\n\n"

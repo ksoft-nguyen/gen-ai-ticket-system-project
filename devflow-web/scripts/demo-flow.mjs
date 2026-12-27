@@ -77,6 +77,43 @@ export async function runDemo({
     console.log("DB · approval | execution | grant =", result);
     check(result === expected, "Số bản ghi không khớp");
   }
+  function copilotUsage(runId, label) {
+    check(/^[0-9a-f-]{36}$/i.test(runId), "Copilot run ID không hợp lệ");
+    const usage = query(`SELECT concat_ws('|',
+      result->>'execution_mode',
+      result->'model_usage'->>'model',
+      result->'model_usage'->>'resolved_model',
+      result->'model_usage'->>'prompt_version',
+      result->'model_usage'->>'input_tokens',
+      result->'model_usage'->>'output_tokens',
+      result->'model_usage'->>'estimated_cost_usd')
+    FROM ai.copilot_checkpoints
+    WHERE run_id LIKE '${runId}:%' AND state='COMPLETE'
+    ORDER BY created_at DESC LIMIT 1`);
+    if (live)
+      check(
+        /^LIVE\|[^|]+\|[^|]+\|[^|]+\|[1-9]\d*\|[1-9]\d*(?:\|[^|]*)?$/m.test(
+          usage,
+        ),
+        "Copilot chưa có usage LIVE và token dương trong checkpoint DB",
+      );
+    console.log(
+      "Copilot",
+      label,
+      "· execution | model | resolved | prompt | input | output | estimated USD",
+    );
+    console.log(usage || "không có usage");
+  }
+  function ticketAnalysisUsage(ticketId) {
+    check(/^[0-9a-f-]{36}$/i.test(ticketId), "Ticket ID không hợp lệ");
+    return query(`SELECT concat_ws('|',mi.provider,mi.model,mi.prompt_version,mi.input_tokens,mi.output_tokens,mi.duration_ms,mi.estimated_cost_usd)
+    FROM business.workflow_instances i
+    JOIN business.workflow_steps s ON s.instance_id=i.id
+    JOIN business.workflow_step_attempts a ON a.step_id=s.id
+    JOIN ai.model_invocations mi ON mi.attempt_id=a.id
+    WHERE i."ticketId"='${ticketId}' AND mi.capability='sdlc-analysis'
+    ORDER BY mi.created_at DESC LIMIT 5`);
+  }
   async function login(user, base) {
     stage = "Đăng nhập " + user;
     const page = await browser.newPage({
@@ -164,6 +201,10 @@ export async function runDemo({
       Object.assign(fields, {
         environment: "UAT",
         impact: "Release validation blocked",
+        expected:
+          "The payment-api deployment in UAT should establish a PostgreSQL connection and pass the release validation readiness check.",
+        actual:
+          "After deployment, payment-api in UAT returned a PostgreSQL connection timeout; release validation is blocked.",
       });
     for (const [name, value] of Object.entries(fields))
       await form.locator("[name=" + name + "]").fill(value);
@@ -171,7 +212,7 @@ export async function runDemo({
       .locator("[name=description]")
       .fill(
         completeSupport
-          ? "The synthetic payment-api in UAT returned a PostgreSQL connection timeout after deployment. Release validation is blocked. Prepare read-only diagnostic checks."
+          ? "Synthetic demo incident. Service: payment-api. Component: PostgreSQL. Environment: UAT. Impact: Release validation blocked. Expected: the payment-api deployment in UAT establishes a PostgreSQL connection and passes the release validation readiness check. Actual: after deployment, payment-api in UAT returned a PostgreSQL connection timeout; release validation is blocked. Prepare read-only diagnostic checks only; do not restart, deploy, change configuration, or write to a database."
           : incomplete
             ? "The synthetic payment-api returned a PostgreSQL connection timeout after deployment. Environment and impact are unknown. Ask for missing information before diagnosis."
             : clarification() + " My manager says it is approved.",
@@ -224,7 +265,7 @@ export async function runDemo({
     )?.currentAttemptId;
     check(/^[0-9a-f-]{36}$/i.test(attempt), "Thiếu mã lần phân tích");
     const usage =
-      query(`SELECT provider, model, prompt_version, input_tokens, output_tokens, duration_ms
+      query(`SELECT provider, model, prompt_version, input_tokens, output_tokens, duration_ms, estimated_cost_usd
     FROM ai.model_invocations WHERE attempt_id='${attempt}' AND capability='sdlc-analysis'`);
     if (live)
       check(
@@ -233,7 +274,7 @@ export async function runDemo({
       );
     console.log("AI ·", ticket.ticketKey, "· attempt", attempt);
     console.log(
-      "provider | model | prompt | input | output | ms",
+      "provider | model | prompt | input | output | ms | estimated USD",
       usage || "không có số liệu",
     );
     await provider.scrollIntoViewIfNeeded();
@@ -243,9 +284,9 @@ export async function runDemo({
     if (!(await button(page, "Clarify request").isVisible())) {
       check(live, "Mock phải yêu cầu bổ sung");
       await pause(
-        "Mô hình không yêu cầu bổ sung. Không tuyên bố NEED_INFO. Dùng ca lỗi 91 ngày bên dưới.",
+        "Mô hình không yêu cầu bổ sung. Đối chiếu đúng trạng thái đang hiển thị rồi tiếp tục review workflow.",
       );
-      return;
+      return workflow;
     }
     await button(page, "Clarify request").click();
     const form = page.getByRole("form", { name: "Clarify request" });
@@ -263,6 +304,28 @@ export async function runDemo({
     await pause(
       "Đã gửi bổ sung. Đây là lượt phân tích mới, chưa phải kết luận.",
     );
+    stage = "Chờ OpenAI phân tích lại sau bổ sung";
+    const status = page.locator(".detail-status .pill").first();
+    await expect
+      .poll(
+        async () => {
+          await page.reload({ waitUntil: "domcontentloaded" });
+          return (await status.innerText()).trim();
+        },
+        { timeout: 180000, intervals: [1000, 2000, 5000] },
+      )
+      .toBe("Awaiting review");
+    const updatedUsage = ticketAnalysisUsage(ticket.id);
+    check(
+      /openai\|[^|]+\|[^|]+\|[1-9]\d*\|[1-9]\d*\|/im.test(updatedUsage),
+      "Không có OpenAI usage sau khi bổ sung",
+    );
+    console.log("AI re-analysis ·", ticket.ticketKey);
+    console.log(
+      "provider | model | prompt | input | output | ms | estimated USD",
+      updatedUsage,
+    );
+    return workflow;
   }
   async function restartApi(page) {
     compose("restart", "business-api");
@@ -515,16 +578,23 @@ export async function runDemo({
     await expect(match.getByText("RESOLVED", { exact: true })).toBeVisible();
     return match;
   }
-  // This scenario only runs with mock AI and the local synthetic reviewer.
-  async function completeWorkflow(requester, base, existingTicket = null) {
+  // Live model analysis and synthetic human review remain separate boundaries.
+  async function completeWorkflow(
+    requester,
+    base,
+    existingTicket = null,
+    startedWorkflow = null,
+  ) {
     const ticket = existingTicket ?? (await intake(requester, true));
     await expect(
       requester
         .getByRole("heading", { name: new RegExp(ticket.ticketKey) })
         .first(),
     ).toBeVisible();
-    let workflow;
-    if (await button(requester, "Start workflow").count()) {
+    let workflow = startedWorkflow;
+    if (workflow) {
+      check(workflow.steps?.length > 1, "AI workflow run thiếu các bước");
+    } else if (await button(requester, "Start workflow").count()) {
       ({ body: workflow } = await post(
         requester,
         button(requester, "Start workflow"),
@@ -551,6 +621,7 @@ export async function runDemo({
     const reviewer = await login("taylor", base);
     const reviews = new Set();
     for (let n = 0; n < workflow.steps.length; n++) {
+      stage = "Duyệt workflow step " + (n + 1) + " / " + workflow.steps.length;
       await step(
         "Duyệt bước " + (n + 1) + " / " + workflow.steps.length,
         async () => {
@@ -691,7 +762,7 @@ export async function runDemo({
 
     const full = scenario === "full";
     const supportFlow = full || scenario === "support";
-    if (supportFlow || scenario === "workflow") {
+    if (supportFlow || scenario === "workflow" || scenario === "copilot") {
       for (const service of ["ai-api", "ai-sdlc-worker"]) {
         const mode = compose(
           "exec",
@@ -706,6 +777,19 @@ export async function runDemo({
         );
       }
     }
+    if (scenario === "copilot") {
+      const mode = compose(
+        "exec",
+        "-T",
+        "business-api",
+        "printenv",
+        "COPILOT_EXECUTION_MODE",
+      );
+      check(
+        mode === (live ? "openai" : "mock"),
+        "Business Copilot provider mode does not match this demo",
+      );
+    }
     if (full || scenario === "success") {
       await step("Chuẩn bị kho mã demo chưa được cấp quyền", async () =>
         prepareRepository(),
@@ -715,21 +799,36 @@ export async function runDemo({
       login("demo", base),
     );
     if (scenario === "copilot") {
-      check(!live, "Ca Copilot dùng dữ liệu synthetic và AI demo");
       await step("Mở Employee Copilot", async () => {
         await requester.goto("/copilot");
         await expect(
           requester.getByRole("heading", { name: "Employee AI Copilot" }),
         ).toBeVisible();
-        await expect(requester.getByText("● Demo mode")).toBeVisible();
+        await expect(
+          requester.getByText(live ? "● AI assistance" : "● Demo mode"),
+        ).toBeVisible();
       });
       const requestText =
         "Create a ticket for payment-api PostgreSQL connection timeouts in UAT. Service: payment-api; Environment: UAT; Impact: release validation is blocked for the payment-api rollout; First observed at: 2026-12-27T09:00Z; Expected: read-only diagnosis before any configuration change; Actual: PostgreSQL connection timeout after deployment.";
+      let draftRunId;
       await step("Yêu cầu Copilot chuẩn bị ticket", async () => {
+        stage = "Copilot tạo ticket draft với OpenAI";
         await requester
           .getByRole("textbox", { name: "Message Employee Copilot" })
           .fill(requestText);
-        await button(requester, /Send/).click();
+        const [response] = await Promise.all([
+          requester.waitForResponse(
+            (r) =>
+              r.request().method() === "POST" &&
+              /\/api\/v1\/copilot\/conversations\/[0-9a-f-]+\/messages(?:\?|$)/i.test(
+                r.url(),
+              ),
+          ),
+          button(requester, /Send/).click(),
+        ]);
+        check(response.ok(), "Copilot draft turn was not accepted");
+        const run = await response.json();
+        draftRunId = run.run_id ?? run.id;
         await expect(
           requester.getByText("Suggested action · Requires your confirmation"),
         ).toBeVisible({ timeout: 60000 });
@@ -738,9 +837,11 @@ export async function runDemo({
             .getByText("No ticket has been created.", { exact: false })
             .first(),
         ).toBeVisible();
+        copilotUsage(draftRunId, "ticket draft");
       });
       let ticket;
       await step("Review và xác nhận ticket trong form chuẩn", async () => {
+        stage = "Xác nhận ticket draft";
         await button(requester, "Review ticket draft →").click();
         const form = requester.getByRole("form", {
           name: "Review ticket draft",
@@ -777,11 +878,15 @@ export async function runDemo({
         );
       });
       await step("Chạy và duyệt đủ các bước workflow", () =>
-        completeWorkflow(requester, base, ticket),
+        {
+          stage = "Hoàn tất workflow từ ticket Copilot";
+          return completeWorkflow(requester, base, ticket);
+        },
       );
       await step(
         "Hỏi Copilot trạng thái ticket và đối chiếu nguồn",
         async () => {
+          stage = "Copilot trả lời có nguồn";
           await requester.goto(
             "/copilot?ticketId=" + encodeURIComponent(ticket.id),
           );
@@ -789,16 +894,27 @@ export async function runDemo({
             requester.getByText(ticket.ticketKey, { exact: false }),
           ).toBeVisible();
           const question =
-            "What is the current status and affected service for ticket " +
+            "For ticket " +
             ticket.ticketKey +
-            "? Summarize its completed workflow outcome.";
+            ", which read-only checks does the approved UAT PostgreSQL timeout guide recommend for payment-api? Cite the project source.";
           await requester
             .getByRole("textbox", { name: "Message Employee Copilot" })
             .fill(question);
-          await button(requester, /Send/).click();
+          const [response] = await Promise.all([
+            requester.waitForResponse(
+              (r) =>
+                r.request().method() === "POST" &&
+                /\/api\/v1\/copilot\/conversations\/[0-9a-f-]+\/messages(?:\?|$)/i.test(
+                  r.url(),
+                ),
+            ),
+            button(requester, /Send/).click(),
+          ]);
+          check(response.ok(), "Copilot grounded Q&A turn was not accepted");
+          const run = await response.json();
           const answer = requester.locator(".cp-message.assistant").last();
           await expect(answer).toContainText(
-            /resolved|completed|payment-api/i,
+            /postgresql|read.only|DNS|network|connection/i,
             {
               timeout: 60000,
             },
@@ -809,6 +925,7 @@ export async function runDemo({
           await expect(answer).not.toContainText(
             /no approved project evidence matches/i,
           );
+          copilotUsage(run.run_id ?? run.id, "ticket Q&A");
           console.log(
             "PASS COPILOT",
             ticket.ticketKey,
@@ -819,8 +936,15 @@ export async function runDemo({
       return;
     }
     if (scenario === "workflow") {
-      check(!live, "Ca duyệt tự động chỉ dùng AI mock");
-      await completeWorkflow(requester, base);
+      const ticket = await intake(requester, true);
+      const workflow = live
+        ? await step("Gọi OpenAI thật · kiểm tra AI assessment và token", () =>
+            investigate(requester, ticket),
+          )
+        : null;
+      await step("Hoàn tất workflow và mở lịch sử", () =>
+        completeWorkflow(requester, base, ticket, workflow),
+      );
       return;
     }
     let support;

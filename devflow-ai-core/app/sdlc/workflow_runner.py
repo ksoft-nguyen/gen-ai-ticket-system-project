@@ -15,7 +15,12 @@ from app.sdlc.workflow_contracts import (
     State,
     ToolClient,
 )
-from app.sdlc.workflow_validation import screen, validate
+from app.sdlc.workflow_validation import (
+    repair_exact_observation_quotes,
+    sanitize_report,
+    screen,
+    validate,
+)
 
 
 class SdlcRunner:
@@ -50,7 +55,9 @@ class SdlcRunner:
         prior = await self.store.get(attempt)
         if not task.execution_allowed and not (prior and prior.get("result")):
             raise AiFailure("REVIEW_VERSION_CONFLICT")
-        claim = await self.store.claim(attempt, task.tenant_id, project, task.input_hash)
+        claim = await self.store.claim(
+            attempt, task.tenant_id, project, task.input_hash
+        )
         saved = await self.store.get(attempt)
         if claim is None:
             if not saved or not saved["result"]:
@@ -95,11 +102,16 @@ class SdlcRunner:
                     + str(clean.ticket.get("description", "")),
                 )
                 clean = clean.model_copy(
-                    update={"evidence": [e for e in clean.evidence if e.kind != "knowledge"] + hits}
+                    update={
+                        "evidence": [e for e in clean.evidence if e.kind != "knowledge"]
+                        + hits
+                    }
                 )
             if "retrieve" not in clean.capabilities:
                 clean = clean.model_copy(
-                    update={"evidence": [e for e in clean.evidence if e.kind != "knowledge"]}
+                    update={
+                        "evidence": [e for e in clean.evidence if e.kind != "knowledge"]
+                    }
                 )
             clean = clean.model_copy(
                 update={
@@ -122,11 +134,25 @@ class SdlcRunner:
                     "usage": {**saved["checkpoint"]["usage"], "resumed": True},
                 }
             repair = ""
-            for retry in range(2):
+            for retry in range(3):
                 try:
-                    report, usage = await self.gateway.generate(state["task"], repair=repair)
+                    report, usage = await self.gateway.generate(
+                        state["task"], repair=repair
+                    )
+                    report = sanitize_report(report)
                     await self.store.invocation(attempt, usage)
-                    validate(report, state["task"])
+                    try:
+                        validate(report, state["task"])
+                    except AiFailure as error:
+                        if (
+                            error.code != "LLM_OUTPUT_INVALID"
+                            or not error.detail.startswith("For each observation,")
+                            or not repair_exact_observation_quotes(
+                                report, state["task"]
+                            )
+                        ):
+                            raise
+                        validate(report, state["task"])
                     await self.store.save_checkpoint(
                         attempt,
                         claim,
@@ -137,11 +163,20 @@ class SdlcRunner:
                     )
                     return {"report": report, "usage": usage}
                 except AiFailure as error:
-                    if error.code != "LLM_OUTPUT_INVALID" or retry == 1:
+                    if error.code != "LLM_OUTPUT_INVALID" or retry == 2:
                         raise
                     repair = (
-                        "The previous response failed evidence/schema validation. Use exac"
-                        "t supplied quotes and IDs; do not invent entities or facts."
+                        "The previous response failed evidence/schema validation. Return a"
+                        " complete replacement report, not a patch. Preserve every schema"
+                        " field. Use exact supplied evidence IDs and contiguous verbatim"
+                        " quotes. Copy entity values exactly from ticket/attachment text"
+                        " or use null. Do not add ticket IDs, versions, URLs, causes, or"
+                        " facts unless they occur in supplied evidence. Keep all checks"
+                        " read-only and explicitly mark uncertainty. Validation issue: "
+                        + (
+                            error.detail
+                            or "The response did not satisfy the report contract."
+                        )
                     )
             raise AiFailure("LLM_OUTPUT_INVALID")
 
@@ -155,8 +190,12 @@ class SdlcRunner:
             allowed = {(e.evidence_id, e.content_hash) for e in fresh.evidence}
             candidate_ids = {c["ticket_id"] for c in fresh.similar_tickets}
             if any(
-                (e.evidence_id, e.content_hash) not in allowed for e in state["task"].evidence
-            ) or any(c["ticket_id"] not in candidate_ids for c in state["task"].similar_tickets):
+                (e.evidence_id, e.content_hash) not in allowed
+                for e in state["task"].evidence
+            ) or any(
+                c["ticket_id"] not in candidate_ids
+                for c in state["task"].similar_tickets
+            ):
                 raise AiFailure("SOURCE_REVOKED")
             documents = render(state["task"], report)
             manifest = await self.artifacts.publish(state["task"], documents)
@@ -167,7 +206,9 @@ class SdlcRunner:
                 300,
                 max(
                     0,
-                    datetime.fromisoformat(task.deadline_at.replace("Z", "+00:00")).timestamp()
+                    datetime.fromisoformat(
+                        task.deadline_at.replace("Z", "+00:00")
+                    ).timestamp()
                     - time.time(),
                 ),
             )

@@ -44,8 +44,12 @@ function reviewSummary(review: Row): Row {
   delete summary.target_snapshot;
   return summary;
 }
-function needsRequesterInformation(analysis: Row): boolean {
-  const report = object(analysis.report),
+function needsRequesterInformation(ticket: Row, analysis?: Row): boolean {
+  if (text(ticket.type) === "SOFTWARE_SUPPORT")
+    return ["service", "environment", "impact"].some(
+      (field) => !text(ticket[field]).trim(),
+    );
+  const report = object(analysis?.report),
     summary = object(report.summary),
     classification = object(report.classification),
     hasText = (value: unknown) =>
@@ -3419,8 +3423,13 @@ export class WorkspaceService {
             });
           }
       }
-      const needsInfo =
-        !!result.analysis && needsRequesterInformation(object(result.analysis));
+      // Model-reported investigation gaps (DNS, logs, network checks, etc.) belong
+      // in the reviewer plan. Only missing structured intake fields require a
+      // requester clarification before independent review can begin.
+      const needsInfo = needsRequesterInformation(
+        t,
+        result.analysis ? object(result.analysis) : undefined,
+      );
       const r = await this.request(
         c,
         "attempt_id",

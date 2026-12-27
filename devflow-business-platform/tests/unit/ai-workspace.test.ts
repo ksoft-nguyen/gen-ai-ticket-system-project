@@ -67,8 +67,10 @@ function missingInformationResult(base: Row): Row {
       report: {
         business_decision: null,
         requires_human_review: true,
-        summary: { missing_information: ["application and role"] },
-        classification: { missing_fields: ["application and role"] },
+        summary: {
+          missing_information: ["DNS resolution and read-only network checks"],
+        },
+        classification: { missing_fields: ["Pod logs and restart counts"] },
       },
       manifest: {
         attemptId: "attempt",
@@ -378,6 +380,39 @@ describe("AI workspace authority and recovery", () => {
     expect(
       (await store.find("reviews", { attempt_id: "attempt" }))[0]?.status,
     ).toBe("PENDING");
+  });
+  it("keeps complete support intake reviewable when the report lists technical checks", async () => {
+    const { service, store, result } = fixture();
+    await store.update(
+      "tickets",
+      { id: "ticket" },
+      {
+        service: "payment-api",
+        environment: "UAT",
+        impact: "Release validation blocked",
+      },
+    );
+    const attempt = (await store.find("attempts", { id: "attempt" }))[0]!,
+      snapshot = attempt.input_snapshot as Row;
+    await store.update(
+      "attempts",
+      { id: "attempt" },
+      {
+        input_snapshot: {
+          ...snapshot,
+          ticket: {
+            ...(snapshot.ticket as Row),
+            service: "payment-api",
+            environment: "UAT",
+            impact: "Release validation blocked",
+          },
+        },
+      },
+    );
+    await acceptMissingInformation(service, store, result);
+    expect((await store.find("tickets", { id: "ticket" }))[0]?.status).toBe(
+      "WAITING_REVIEW",
+    );
   });
   it("excludes private same-project and cross-project tickets from model context", async () => {
     const { service } = fixture();

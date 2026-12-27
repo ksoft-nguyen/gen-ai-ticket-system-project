@@ -23,6 +23,11 @@ def main() -> int:
     parser.add_argument("--web-root", type=Path, required=True)
     parser.add_argument("--slow-mo", type=int, default=1000)
     parser.add_argument("--pause-ms", type=int, default=2500)
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Require OpenAI mode in the already-running stack",
+    )
     args = parser.parse_args()
 
     if not re.fullmatch(r"devflow-local|devflow-video-[a-z0-9-]+", args.project):
@@ -50,6 +55,60 @@ def main() -> int:
         "-p",
         args.project,
     ]
+
+    def service_value(service: str, variable: str) -> str:
+        result = subprocess.run(
+            [*compose, "exec", "-T", service, "printenv", variable],
+            cwd=DOCKER_DIR,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        return result.stdout.strip() if result.returncode == 0 else ""
+
+    if args.live:
+        checks = {
+            "business-api": ("COPILOT_EXECUTION_MODE", "openai"),
+            "ai-api": ("DEVFLOW_AI_SDLC_PROVIDER", "openai"),
+            "ai-sdlc-worker": ("DEVFLOW_AI_SDLC_PROVIDER", "openai"),
+        }
+        for service, (variable, expected) in checks.items():
+            actual = service_value(service, variable)
+            if actual != expected:
+                print(
+                    f"Live demo stopped: {service} is not configured for OpenAI. "
+                    "Set AI_PROVIDER=openai in docker/.env and recreate the required "
+                    "services before running; this script does not change containers.",
+                    file=sys.stderr,
+                )
+                return 2
+        for service in ("ai-api", "ai-sdlc-worker"):
+            result = subprocess.run(
+                [
+                    *compose,
+                    "exec",
+                    "-T",
+                    service,
+                    "sh",
+                    "-c",
+                    'test -n "${DEVFLOW_AI_PROVIDER_KEY:-}"',
+                ],
+                cwd=DOCKER_DIR,
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            if result.returncode:
+                print(
+                    f"Live demo stopped: provider credential is missing in {service}. "
+                    "Configure a rotated key in ignored docker/.env; "
+                    "the key is never printed.",
+                    file=sys.stderr,
+                )
+                return 2
     port = subprocess.run(
         [*compose, "port", "web", "8080"],
         cwd=DOCKER_DIR,
@@ -90,9 +149,16 @@ def main() -> int:
             "--pause-ms",
             str(args.pause_ms),
         ]
+        if args.live:
+            command.append("--live")
         print(
             f"Running {args.scenario} against existing {args.project} at http://{address}; "
-            "no Docker service or port will be changed.",
+            + (
+                "OpenAI calls enabled; provider usage may be billed. "
+                if args.live
+                else ""
+            )
+            + "no Docker service or port will be changed.",
             flush=True,
         )
         return subprocess.run(command, cwd=args.web_root, env=env, check=False).returncode

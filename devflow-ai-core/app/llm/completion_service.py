@@ -62,7 +62,10 @@ class CompletionService:
     def quote(self, request: CompletionRequest, scope: ActorScope) -> ModelAdmission:
         """Validate a request and reserve a conservative price without calling a provider."""
         spec = self.catalog.get(request.model_alias)
-        if spec is None or scope.data_classification not in spec.allowed_classifications:
+        if (
+            spec is None
+            or scope.data_classification not in spec.allowed_classifications
+        ):
             raise ModelPolicyDenied("Model alias or data classification is not allowed")
         if not request.messages or any(
             message.role not in {"system", "user", "assistant", "tool"}
@@ -82,13 +85,17 @@ class CompletionService:
         if "structured_output" not in spec.capabilities:
             raise ModelPolicyDenied("Model does not support structured output")
         if spec.input_cost_per_million is None or spec.output_cost_per_million is None:
-            raise ModelPolicyDenied("Model pricing must be registered before a budgeted call")
+            raise ModelPolicyDenied(
+                "Model pricing must be registered before a budgeted call"
+            )
         content = json.dumps(
             {
                 "messages": [(m.role, m.content) for m in request.messages],
                 "observations": request.observations,
                 "response_schema": request.response_schema,
-                "evidence": [(e.source_id, e.source_version, e.locator) for e in request.evidence],
+                "evidence": [
+                    (e.source_id, e.source_version, e.locator) for e in request.evidence
+                ],
             },
             ensure_ascii=False,
         )
@@ -109,11 +116,18 @@ class CompletionService:
             estimated_input * spec.input_cost_per_million
             + request.max_output_tokens * spec.output_cost_per_million
         ) / 1_000_000
-        if not math.isfinite(estimated_cost) or estimated_cost > self.budget.max_cost_usd:
+        if (
+            not math.isfinite(estimated_cost)
+            or estimated_cost > self.budget.max_cost_usd
+        ):
             raise ModelBudgetExceeded("Estimated completion cost exceeds the budget")
-        return ModelAdmission(estimated_input, request.max_output_tokens, estimated_cost)
+        return ModelAdmission(
+            estimated_input, request.max_output_tokens, estimated_cost
+        )
 
-    async def complete(self, request: CompletionRequest, scope: ActorScope) -> CompletionResult:
+    async def complete(
+        self, request: CompletionRequest, scope: ActorScope
+    ) -> CompletionResult:
         self.quote(request, scope)
         spec = self.catalog[request.model_alias]
         try:
@@ -135,12 +149,24 @@ class CompletionService:
             raise
         except Exception as exc:
             self._record_failure(epoch)
+            safe_provider_codes = {
+                "LLM_OUTPUT_INVALID",
+                "MODEL_UNAVAILABLE",
+                "MODEL_REFUSED_OR_TRUNCATED",
+                "LLM_RATE_LIMITED",
+                "CONTENT_POLICY_BLOCKED",
+            }
+            code = getattr(exc, "code", None)
+            if code in safe_provider_codes:
+                raise GatewayError(code) from None
             raise GatewayError("Model provider failed") from exc
         self._record_success(epoch)
         if result.provider_model != spec.provider_model:
             raise ModelPolicyDenied("Provider returned an unregistered model")
         output_size = len(result.text.encode()) + len(
-            json.dumps([(call.name, call.arguments) for call in result.tool_calls]).encode()
+            json.dumps(
+                [(call.name, call.arguments) for call in result.tool_calls]
+            ).encode()
         )
         if output_size > self.budget.max_output_bytes:
             raise ModelBudgetExceeded("Provider output exceeds the byte budget")
@@ -178,6 +204,9 @@ class CompletionService:
             self._circuit_epoch += 1
 
     def _release_probe(self, epoch: int) -> None:
-        if epoch == self._circuit_epoch and self.breaker.state == CircuitState.HALF_OPEN:
+        if (
+            epoch == self._circuit_epoch
+            and self.breaker.state == CircuitState.HALF_OPEN
+        ):
             # Cancellation/policy rejection is not a provider outage. Permit a later probe.
             self.breaker.probe_in_flight = False

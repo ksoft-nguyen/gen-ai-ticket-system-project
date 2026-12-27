@@ -110,7 +110,16 @@ async def main() -> None:
                             flush=True,
                         )
                 print(
-                    json.dumps({"service": "ai-worker", "span": "ai.step.failed", "code": code}),
+                    json.dumps(
+                        {
+                            "service": "ai-worker",
+                            "span": "ai.step.failed",
+                            "code": code,
+                            "reason": error.detail[:180]
+                            if isinstance(error, AiFailure) and error.detail
+                            else None,
+                        }
+                    ),
                     flush=True,
                 )
                 await message.reject(requeue=False)

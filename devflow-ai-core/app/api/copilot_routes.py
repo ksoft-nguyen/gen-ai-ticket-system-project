@@ -1,6 +1,7 @@
 """Internal-only employee assistance composition; public identity remains in NestJS."""
 
 import asyncio
+import logging
 import secrets
 from typing import Annotated
 
@@ -11,8 +12,13 @@ from pydantic import BaseModel, ConfigDict
 from app.config.settings import CopilotSettings, MvpSettings, Settings
 from app.llm import CompletionService, LangChainChatModel, ModelBudget, ModelSpec
 from app.plugins.employee_copilot.checkpoint_store import CopilotCheckpointStore
-from app.plugins.employee_copilot.copilot_graph import CopilotMockModel, EmployeeCopilotGraph
+from app.plugins.employee_copilot.copilot_graph import (
+    CopilotMockModel,
+    EmployeeCopilotGraph,
+)
 from app.schemas.copilot_schemas import CopilotRequest
+
+logger = logging.getLogger(__name__)
 
 
 class ForgetRequest(BaseModel):
@@ -67,12 +73,16 @@ def install_copilot_routes(app: FastAPI, cfg: Settings) -> None:
     bearer = HTTPBearer(scheme_name="internalBearer", auto_error=False)
 
     def authorize(
-        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)] = None,
+        credentials: Annotated[
+            HTTPAuthorizationCredentials | None, Depends(bearer)
+        ] = None,
     ) -> None:
         if (
             not cfg.internal_service_token
             or credentials is None
-            or not secrets.compare_digest(credentials.credentials, cfg.internal_service_token)
+            or not secrets.compare_digest(
+                credentials.credentials, cfg.internal_service_token
+            )
         ):
             raise HTTPException(401, "Service authentication required")
         if store is None:
@@ -94,7 +104,26 @@ def install_copilot_routes(app: FastAPI, cfg: Settings) -> None:
         try:
             async with admission:
                 return await store.execute(body, graph)
-        except Exception:
+        except Exception as error:
+            known_codes = {
+                "LLM_OUTPUT_INVALID",
+                "MODEL_UNAVAILABLE",
+                "MODEL_REFUSED_OR_TRUNCATED",
+                "LLM_RATE_LIMITED",
+                "CONTENT_POLICY_BLOCKED",
+                "MODEL_BUDGET_EXCEEDED",
+                "unverified_citation",
+                "missing_grounding",
+                "unsolicited_ticket_draft",
+                "invalid_ticket_draft",
+                "unverified_ticket_field",
+            }
+            detail = str(error) if str(error) in known_codes else type(error).__name__
+            logger.warning(
+                "ai.copilot.turn_failed error_type=%s reason=%s",
+                type(error).__name__,
+                detail,
+            )
             raise HTTPException(503, "MODEL_UNAVAILABLE") from None
 
     @app.post(

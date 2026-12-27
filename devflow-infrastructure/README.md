@@ -206,9 +206,11 @@ make playwright-ui-integration     # Open the 100-case real-stack suite
 make playwright-report             # Open the most recent generated HTML report
 make playwright-list               # Discover cases without starting services
 make playwright-test               # Run the integrated P0 release gate
-make demo-workflow DEMO_SLOW_MO=1200 DEMO_PAUSE_MS=3000  # Existing stack: ticket + workflow + review history
-make demo-copilot DEMO_SLOW_MO=1200 DEMO_PAUSE_MS=3000   # Existing stack: Copilot + workflow + cited Q&A
+make demo-workflow DEMO_SLOW_MO=1200 DEMO_PAUSE_MS=3000  # Live AI analysis + workflow + review history
+make demo-copilot DEMO_SLOW_MO=1200 DEMO_PAUSE_MS=3000   # Live Copilot + workflow + cited Q&A
 ```
+
+Both targets use OpenAI by default (`DEMO_LIVE=1`) and can incur provider charges. Configure a rotated key only in ignored `docker/.env`, then recreate `business-api`, `ai-api` and `ai-sdlc-worker` so their provider mode is live. The demo runner verifies the configured provider and key presence without printing the key; it does not start, restart or allocate ports. Use `DEMO_LIVE=0` only against a stack configured for mock mode.
 
 `make playwright` is an alias for `make playwright-ui`. The UI opens at
 `http://127.0.0.1:8082`; click a test or **Run all** to execute it. Mocked UI mode

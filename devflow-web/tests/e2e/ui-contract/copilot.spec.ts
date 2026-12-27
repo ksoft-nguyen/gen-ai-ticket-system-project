@@ -362,3 +362,78 @@ test("@ui-contract re-signing in after reload restores the same persisted Copilo
     "The cause remains unverified",
   );
 });
+
+test("CP-E2E-021 @ui-contract Copilot ticket confirmation opens its workflow runtime", async ({
+  page,
+}) => {
+  const fixture = await copilotFixture(page);
+  await send(
+    page,
+    "Create a ticket for payment-api PostgreSQL timeout in UAT; impact is release validation blocked.",
+  );
+  await expect(
+    page.getByText("Not submitted · Review required.", { exact: false }),
+  ).toBeVisible();
+  expect(fixture.createdCount()).toBe(0);
+
+  await page
+    .getByRole("button", { name: "Review ticket draft →", exact: true })
+    .click();
+  const review = page.getByRole("form", { name: "Review ticket draft" });
+  await expect(review.getByLabel("Affected service")).toHaveValue(
+    "payment-api",
+  );
+  await review
+    .getByLabel("Business impact")
+    .fill("Release validation for payment-api is blocked");
+  await review
+    .getByRole("button", { name: "Create Ticket", exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/\/tickets\/copilot-created-ticket$/);
+  expect(fixture.createdCount()).toBe(1);
+  const confirmation = fixture.calls.find((call) =>
+    call.path.endsWith("/confirm"),
+  );
+  expect(confirmation?.body.version).toBe(1);
+  expect(confirmation?.body.fields.impact).toContain("Release validation");
+
+  await page
+    .getByRole("button", { name: "Start workflow", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/workflows\/runtime\/copilot-instance$/);
+  await expect(page.locator(".runtime-summary")).toContainText(
+    "INC-3001 · Payment API UAT deployment failure",
+  );
+  await expect(page.locator(".runtime-step-list .step")).toHaveCount(2);
+  await expect(
+    page.getByTestId("runtime-step-copilot-step-triage"),
+  ).toContainText("Review payment API evidence");
+});
+
+test("CP-E2E-022 @ui-contract linked-ticket question returns status with a verifiable ticket citation", async ({
+  page,
+}) => {
+  const fixture = await copilotFixture(page);
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Ticket Details", exact: true })
+    .click();
+  await page.getByRole("link", { name: "✦ Ask Copilot", exact: true }).click();
+  await expect(page.locator(".cp-rail")).toContainText("INC-1041");
+
+  await send(page, "What is the current status and progress of this ticket?");
+  await expect(page.getByRole("log")).toContainText(
+    "INC-1041 is currently OPEN",
+  );
+  const citation = page
+    .locator(".cp-source-list")
+    .getByRole("button", { name: /INC-1041/ });
+  await expect(citation).toBeVisible();
+  await citation.click();
+  await expect(page.getByRole("dialog")).toContainText("Status: OPEN");
+  expect(
+    fixture.calls.some((call) => call.path.endsWith("/ticket-reference")),
+  ).toBe(true);
+  expect(fixture.createdCount()).toBe(0);
+});

@@ -1,5 +1,9 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { PageTitle, Card, Badge } from "../components";
 import {
   useLiveWorkspace,
@@ -50,7 +54,21 @@ export function TicketDetail() {
 }
 function TicketView({ ticket: t, teams }: { ticket: Row; teams: Row[] }) {
   const id = key(t),
-    [tab, setTab] = useState("overview"),
+    [params, setParams] = useSearchParams(),
+    selectedTab = params.get("tab") ?? "",
+    tab = ["evidence", "activity", "related"].includes(selectedTab)
+      ? selectedTab
+      : "overview",
+    setTab = (value: string) =>
+      setParams(
+        (prev) => {
+          if (value === "overview") prev.delete("tab");
+          else prev.set("tab", value);
+          return prev;
+        },
+        { replace: true },
+      ),
+    finished = ["RESOLVED", "CLOSED"].includes(str(t.status)),
     dialog = useDialog(),
     navigate = useNavigate(),
     { locale } = useLiveWorkspace(),
@@ -104,6 +122,11 @@ function TicketView({ ticket: t, teams }: { ticket: Row; teams: Row[] }) {
         >
           ✦ Ask Copilot
         </Link>
+        {finished && (
+          <Link className="btn" to="/workflows/runtime?view=successful">
+            Successful tickets
+          </Link>
+        )}
         {capability(t, "canEditDraft") && !t.workflow && (
           <button
             className="btn"
@@ -497,7 +520,10 @@ function TicketView({ ticket: t, teams }: { ticket: Row; teams: Row[] }) {
           <Card
             title="Workflow"
             badge={
-              <Badge>{detailStatus(workflow.status) || "Not started"}</Badge>
+              <Badge>
+                {detailStatus(workflow.status) ||
+                  (finished ? "Completed" : "Not started")}
+              </Badge>
             }
           >
             {t.workflow ? (
@@ -533,7 +559,9 @@ function TicketView({ ticket: t, teams }: { ticket: Row; teams: Row[] }) {
               </>
             ) : (
               <p className="muted small">
-                Start the assigned workflow to begin investigation.
+                {finished
+                  ? "This ticket is complete. Review its execution in Activity."
+                  : "Start the assigned workflow to begin investigation."}
               </p>
             )}
           </Card>

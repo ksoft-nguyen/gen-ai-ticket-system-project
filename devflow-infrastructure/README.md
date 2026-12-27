@@ -206,6 +206,8 @@ make playwright-ui-integration     # Open the 100-case real-stack suite
 make playwright-report             # Open the most recent generated HTML report
 make playwright-list               # Discover cases without starting services
 make playwright-test               # Run the integrated P0 release gate
+make demo-workflow DEMO_SLOW_MO=1200 DEMO_PAUSE_MS=3000  # Existing stack: ticket + workflow + review history
+make demo-copilot DEMO_SLOW_MO=1200 DEMO_PAUSE_MS=3000   # Existing stack: Copilot + workflow + cited Q&A
 ```
 
 `make playwright` is an alias for `make playwright-ui`. The UI opens at
@@ -228,6 +230,15 @@ The interactive UI permits selecting individual cases; `playwright-test` applies
 the P0 release gate. See the [web E2E guide](../devflow-web/docs/e2e/README.md) for
 setup, scoped accounts and currently blocked service prerequisites. Environment
 files and credentials are not loaded automatically by these Makefile commands.
+
+The two `demo-*` targets use the already-running Compose project `devflow-local`
+and its existing Web port 8080. They do not start, build, restart or stop any
+container, allocate a host port, or reset the database. A host lock serializes
+the two runs. Each opens a headed browser with 1000 ms action slowdown and
+2500 ms pauses between named stages. Override `DEMO_PROJECT` if your running
+stack has another supported Compose project name, and override `DEMO_SLOW_MO`
+or `DEMO_PAUSE_MS` to change timing. Demo tickets and conversation records are
+written to the current stack and remain there for review.
 
 ## Data operations
 

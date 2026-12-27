@@ -194,8 +194,33 @@ describe("Versioned human action plans", () => {
     await decide(pending, "reviewer");
     expect((await read()).editable).toBe(false);
     expect(store.tables.instances![0]!.status).toBe("COMPLETED");
+    expect(store.tables.tickets![0]!.status).toBe("RESOLVED");
+    expect(
+      store.tables.activity!.filter((a) => a.event_type === "Ticket resolved"),
+    ).toHaveLength(1);
     await expect(save(1)).rejects.toMatchObject({ code: "PLAN_LOCKED" });
   });
+  it.each(["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "EXECUTED"])(
+    "checks the access action after the final workflow review (%s)",
+    async (state) => {
+      const { store, decide } = fixture();
+      const ticket = store.tables.tickets![0]!;
+      ticket.type = "APPLICATION_ACCESS";
+      store.tables.request_actions = [
+        { id: "grant", ticket_id: ticket.id, state },
+      ];
+      await decide(store.tables.reviews![0]!);
+      expect(store.tables.instances![0]!.status).toBe("COMPLETED");
+      expect(ticket.status).toBe(
+        state === "EXECUTED" ? "RESOLVED" : "IN_PROGRESS",
+      );
+      expect(
+        store.tables.activity!.filter(
+          (a) => a.event_type === "Ticket resolved",
+        ),
+      ).toHaveLength(state === "EXECUTED" ? 1 : 0);
+    },
+  );
   it("uses stable command keys and optimistic versions for concurrent edits", async () => {
     const { store, save } = fixture(),
       command = randomUUID();

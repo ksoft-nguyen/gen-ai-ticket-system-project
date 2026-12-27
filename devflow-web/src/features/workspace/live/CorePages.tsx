@@ -5,7 +5,12 @@ import { RequestApprovalQueue } from "./RequestActions";
 import { ActionPlanEditor } from "./ActionPlanEditor";
 import { AiInvestigation, AttemptComparison } from "./AiInvestigation";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { PageTitle, Card, Kpi, Badge } from "../components";
 import { MarkdownDocumentReader } from "../../workflow-runtime";
@@ -231,6 +236,9 @@ export function Tickets() {
   return (
     <>
       <PageTitle title="Tickets & Service Requests">
+        <Link className="btn" to="/workflows/runtime?view=successful">
+          Successful tickets
+        </Link>
         <button
           className="btn primary"
           onClick={() =>
@@ -278,6 +286,7 @@ export function Tickets() {
                 "IN_PROGRESS",
                 "WAITING_REVIEW",
                 "RESOLVED",
+                "CLOSED",
                 "REJECTED",
               ].map((v) => (
                 <option key={v} value={v}>
@@ -313,14 +322,91 @@ export function Tickets() {
   );
 }
 export { TicketDetail } from "./TicketDetailView";
+function SuccessfulTickets() {
+  const { projectId } = useLiveWorkspace();
+  const [search, setSearch] = useState("");
+  return (
+    <Card title="Successful tickets">
+      <p className="muted">
+        Resolved and closed tickets in this project, most recently updated
+        first. Open a ticket’s activity to review its decisions and execution.
+      </p>
+      <div className="filters filterbar">
+        <input
+          className="input"
+          type="search"
+          aria-label="Search successful tickets"
+          placeholder="Search by ticket ID or title"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+      <Listing
+        key={JSON.stringify([projectId, search])}
+        operation="tickets"
+        params={{ projectId }}
+        query={{ status: "SUCCESSFUL", q: search.trim() }}
+        columns={[
+          ticketColumns[0]!,
+          statusColumn,
+          column("updatedAt", "Last updated (UTC)"),
+          {
+            label: "History",
+            render: (ticket) => (
+              <div className="actions">
+                <Link
+                  className="btn tiny"
+                  to={
+                    "/tickets/" +
+                    encodeURIComponent(key(ticket)) +
+                    "?tab=activity"
+                  }
+                >
+                  View activity
+                </Link>
+                {Boolean(ticket.workflowId) && (
+                  <Link
+                    className="btn tiny"
+                    to={
+                      "/workflows/runtime/" +
+                      encodeURIComponent(str(ticket.workflowId))
+                    }
+                  >
+                    Inspect workflow
+                  </Link>
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
+    </Card>
+  );
+}
+
 export function Runtime() {
   const { projectId } = useLiveWorkspace(),
-    { id } = useParams();
+    { id } = useParams(),
+    [params] = useSearchParams();
+  const history = !id && params.get("view") === "successful";
   return (
     <>
-      <PageTitle title="Workflow Runtime" />
+      <PageTitle title="Workflow Runtime">
+        <Link
+          className="btn"
+          to={
+            history
+              ? "/workflows/runtime"
+              : "/workflows/runtime?view=successful"
+          }
+        >
+          {history ? "All workflows" : "Successful tickets"}
+        </Link>
+      </PageTitle>
       {id ? (
         <Instance id={id} key={id} />
+      ) : history ? (
+        <SuccessfulTickets />
       ) : (
         <Card>
           <Listing

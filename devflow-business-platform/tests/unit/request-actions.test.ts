@@ -295,6 +295,84 @@ describe("Ticket authorization and exact demo action approval", () => {
       store.tables.audit!.filter((a) => a.action === "Demo action executed"),
     ).toHaveLength(1);
   });
+  it("resolves only after execution and keeps a single permission-scoped history entry", async () => {
+    const { service, call, create, submit, decide, execute, store } = fixture();
+    const history = async (userId: string) =>
+      (
+        (await service.handle(
+          { userId, tenantId: "tenant" },
+          "tickets",
+          { projectId: "project" },
+          {},
+          { status: "SUCCESSFUL" },
+        )) as Row
+      ).items;
+    const approved = await decide(await submit(await create()));
+    expect(await history("employee")).toEqual([]);
+    await execute(approved);
+    await execute(approved);
+    expect(await history("employee")).toEqual([
+      expect.objectContaining({
+        id: "access",
+        status: "RESOLVED",
+        version: 2,
+        workflow_id: null,
+      }),
+    ]);
+    expect(await history("other")).toEqual([]);
+    expect(await history("unassigned")).toEqual([]);
+    expect(await history("admin")).toHaveLength(1);
+    expect(
+      store.tables.activity!.filter((a) => a.event_type === "Ticket resolved"),
+    ).toHaveLength(1);
+    expect(
+      store.tables.audit!.filter((a) => a.action === "Ticket resolved"),
+    ).toHaveLength(1);
+    const detail = await call("employee", "ticketDetail", {
+      projectId: "project",
+      ticketId: "access",
+    });
+    expect(detail.capabilities).toMatchObject({
+      canStartWorkflow: false,
+      canEditDraft: false,
+      canPrepareRequestAction: false,
+    });
+    await expect(create()).rejects.toMatchObject({ code: "TICKET_CLOSED" });
+    await expect(
+      call("employee", "start", { ticketId: "access" }),
+    ).rejects.toMatchObject({ code: "TICKET_CLOSED" });
+  });
+  it("waits for every requested action before resolving", async () => {
+    const { create, submit, decide, execute, store } = fixture();
+    store.tables.demo_applications![0]!.allowed_roles = ["read", "write"];
+    const first = await decide(await submit(await create()));
+    const second = await decide(
+      await submit(await create("access", { accessRole: "write" })),
+    );
+    await execute(first);
+    expect(store.tables.tickets![0]!.status).not.toBe("RESOLVED");
+    await execute(second);
+    expect(store.tables.tickets![0]!.status).toBe("RESOLVED");
+  });
+  it("does not finish an active workflow when its action is executed", async () => {
+    const { create, submit, decide, execute, store } = fixture();
+    store.tables.instances = [
+      { id: "flow", ticket_id: "access", status: "WAITING_REVIEW" },
+    ];
+    store.tables.tickets![0]!.status = "WAITING_REVIEW";
+    await execute(await decide(await submit(await create())));
+    expect(store.tables.tickets![0]!.status).toBe("WAITING_REVIEW");
+    expect(
+      store.tables.activity!.some((a) => a.event_type === "Ticket resolved"),
+    ).toBe(false);
+  });
+  it("resolves the device ticket after its allocation", async () => {
+    const { create, submit, decide, execute, store } = fixture();
+    await execute(await decide(await submit(await create("device"))));
+    expect(store.tables.tickets!.find((t) => t.id === "device")!.status).toBe(
+      "RESOLVED",
+    );
+  });
   it("persists one device allocation and prevents a second request taking that device", async () => {
     const { create, submit, decide, execute, store } = fixture();
     const first = await submit(await create("device")),

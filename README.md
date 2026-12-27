@@ -279,7 +279,80 @@ to run the [evaluator](devflow-ai-core/tests/evaluation/task3_evaluation.py) or 
 records semantic `PASS`/`FAIL` separately from the automated result and remains `NOT_REVIEWED`
 until a reviewer completes it.
 
-The [current report PDF](reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf) includes a 6:30 recording run sheet for the success path, self-review denial, missing-input path and live-model evidence. The recorded 5–8 minute video is still a submission item to complete.
+### Run the video demo in Playwright UI
+
+Use Node 24, pnpm 10.32.1 and Docker Desktop. From the repository root, start a separate
+demo stack on the local ports. Stop any other stack using those ports first. If the demo
+stack is already running, reuse its project name and run only the last command.
+
+```sh
+pnpm --dir devflow-web install --frozen-lockfile
+pnpm --dir devflow-web exec playwright install chromium
+export COMPOSE_PROJECT_NAME=devflow-video-ui
+AI_PROVIDER=mock OPENAI_API_KEY='' make -C devflow-infrastructure up
+pnpm --dir devflow-web demo:ui
+```
+
+Open [Playwright UI](http://127.0.0.1:8082), expand
+[devflow.spec.mjs](devflow-web/tests/demo/devflow.spec.mjs) and click **▶ Run** beside a test.
+Each test signs in and creates its own tickets. **Run all** runs six mock cases sequentially, or five in live mode.
+Use **Actions** to revisit a step. Keep local traces and the Network tab private because
+they can contain session data.
+
+| Test | What to show |
+| --- | --- |
+| 01 | AI assessment for a support ticket, provider usage and clarification when requested |
+| 02 | A 91-day permission request rejected with HTTP 422 |
+| 03 | A requester's self-approval denied with HTTP 403 |
+| 04 | Independent approval, simulated execution and retry with exactly one grant |
+| 05 | Full recording flow linking the support ticket and access request, including both denials |
+| 06 | Complete every step of a software support workflow and reopen its history (mock AI only) |
+
+Choose **05 alone** for a continuous recording. Cases 04 and 05 each restart the isolated
+Business API twice. When the seeded grant already exists, each new success run adds a
+synthetic repository with the same access policy to preserve previous approvals and grants.
+For manual narration pauses use `pnpm --dir devflow-web demo:success` in the same shell.
+To stop the demo, exit the runner and use `make -C devflow-infrastructure down` with the
+same exported project name.
+
+Mock mode does not demonstrate a paid model call. For live evidence, configure a private
+`OPENAI_API_KEY` in the ignored `devflow-infrastructure/docker/.env`, stop the UI runner
+and run the following in the same shell. **01 and 05 can both incur charges**. Run only the
+desired test and leave automatic reruns disabled.
+
+```sh
+AI_PROVIDER=openai AI_PROVIDER_URL=https://api.openai.com/v1 docker compose \
+  -p "$COMPOSE_PROJECT_NAME" --env-file devflow-infrastructure/docker/.env \
+  -f devflow-infrastructure/docker/compose.yaml up -d --no-deps --force-recreate --wait ai-api ai-sdlc-worker
+DEVFLOW_DEMO_LIVE=1 pnpm --dir devflow-web demo:ui
+```
+
+The [shared demo steps](devflow-web/scripts/demo-flow.mjs) check provider and token usage
+in the UI and in PostgreSQL for the current attempt. The [report PDF](reports/devflow-final-report/DevFlow_Bao_cao_do_an.pdf)
+contains the recording outline. Nguyễn Trung Kiên owns end-to-end delivery, applying course
+material on retrieval and agents with Codex assistance. A narrated video remains a separate deliverable.
+
+### Review successful tickets
+
+In **Workflow Runtime → Successful tickets**, search by ticket key or title. You can also
+open the [successful tickets list](http://127.0.0.1:8080/workflows/runtime?view=successful)
+from **Tickets & Requests**. Select the correct project first. **View activity** shows the
+ticket timeline. **Inspect workflow** appears for completed workflow instances and lets you
+review individual steps, attempts, documents and the workflow history.
+
+The Business API records resolution and the corresponding activity in PostgreSQL within
+the final operation's transaction. A workflow must finish all its steps. For access and
+device requests the approved actions must also execute successfully. A standalone request
+can complete without a workflow instance. Each ticket has its own status, so resolving an
+access request leaves a linked support ticket unchanged. The list includes `RESOLVED` and
+legacy `CLOSED` tickets visible to the signed-in user in the selected project.
+
+Run `make -C devflow-infrastructure up` for the intended Compose project to apply
+[migration 0026](devflow-data-platform/liquibase/postgres/changelog/changes/0026_resolve_executed_tickets.sql).
+It repairs old open or in-progress requests only when every action has a recorded execution
+and no workflow is unfinished. No data reset is needed.
+
+### Playwright test matrix
 
 The Web repository also has a 100-ID Playwright case matrix. UI-mocked tests check browser
 controls and response handling; real-stack integration cases require the isolated environment

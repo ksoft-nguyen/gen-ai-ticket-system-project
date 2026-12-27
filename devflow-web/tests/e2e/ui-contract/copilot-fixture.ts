@@ -150,8 +150,11 @@ export async function copilotFixture(
           contextTicketId: body.contextTicketId,
           ticketContext: body.contextTicketId
             ? {
-                id: "ticket-1",
-                ticketKey: "INC-1041",
+                id: body.contextTicketId,
+                ticketKey:
+                  body.contextTicketId === "copilot-created-ticket"
+                    ? "INC-3001"
+                    : "INC-1041",
                 title: "Payment API pods restart after UAT deployment",
                 status: "OPEN",
               }
@@ -216,6 +219,9 @@ export async function copilotFixture(
           const text = thread!._question || "",
             draftIntent = /create|prepare|draft/i.test(text),
             policyIntent = /github/i.test(text),
+            ticketStatusIntent =
+              Boolean(thread!.ticketContext) &&
+              /status|state|progress/i.test(text),
             restricted =
               projectId === "project-city" && text.includes("INC-1041"),
             answerId = "answer-" + run.id;
@@ -224,31 +230,46 @@ export async function copilotFixture(
               ? "Ticket not found or not authorized in this project."
               : draftIntent
                 ? "## Ticket draft prepared\nNo ticket has been created. Review the fields before submission."
-                : options.injection
-                  ? '# Unsafe source\n\n<script>window.__copilot_xss=1</script>\n\n[bad](javascript:alert%281%29)\n\n[external](https://invalid.example/)\n\n<iframe src="https://invalid.example/"></iframe>'
-                  : policyIntent
-                    ? "## Access policy\nThe repository owner approves read access and expiry."
-                    : "## Suggested investigation\nThe cause remains unverified. Review the authorized evidence before changing configuration.",
+                : ticketStatusIntent
+                  ? `## Ticket status\n${thread!.ticketContext!.ticketKey} is currently ${thread!.ticketContext!.status}. The ticket remains linked to this conversation.`
+                  : options.injection
+                    ? '# Unsafe source\n\n<script>window.__copilot_xss=1</script>\n\n[bad](javascript:alert%281%29)\n\n[external](https://invalid.example/)\n\n<iframe src="https://invalid.example/"></iframe>'
+                    : policyIntent
+                      ? "## Access policy\nThe repository owner approves read access and expiry."
+                      : "## Suggested investigation\nThe cause remains unverified. Review the authorized evidence before changing configuration.",
             answerKind: restricted
               ? "not_authorized"
               : draftIntent
                 ? "draft"
-                : policyIntent
-                  ? "policy"
-                  : "evidence_guidance",
+                : ticketStatusIntent
+                  ? "ticket_status"
+                  : policyIntent
+                    ? "policy"
+                    : "evidence_guidance",
             citations: restricted
               ? []
-              : [
-                  {
-                    id: policyIntent ? "KB-034" : "KB-014",
-                    kind: "knowledge",
-                    sourceId: policyIntent ? "KB-034" : "KB-014",
-                    title: policyIntent
-                      ? "GitHub access policy"
-                      : "Connectivity runbook",
-                    sourceVersion: "3",
-                  },
-                ],
+              : ticketStatusIntent
+                ? [
+                    {
+                      id: "ticket-reference",
+                      kind: "ticket",
+                      ticketId: thread!.ticketContext!.id,
+                      ticketKey: thread!.ticketContext!.ticketKey,
+                      status: thread!.ticketContext!.status,
+                      title: thread!.ticketContext!.title,
+                    },
+                  ]
+                : [
+                    {
+                      id: policyIntent ? "KB-034" : "KB-014",
+                      kind: "knowledge",
+                      sourceId: policyIntent ? "KB-034" : "KB-014",
+                      title: policyIntent
+                        ? "GitHub access policy"
+                        : "Connectivity runbook",
+                      sourceVersion: "3",
+                    },
+                  ],
             executionMode: "SIMULATED",
           };
           if (draftIntent) {
@@ -300,7 +321,20 @@ export async function copilotFixture(
     } else if (path.endsWith("/feedback")) {
       value = { saved: true };
     } else if (path.includes("/citations/")) {
-      if (options.stale) {
+      const answerId = path.split("/")[1],
+        citationThread = Object.values(conversations).find((conversation) =>
+          conversation.messages?.some((message) => message.id === answerId),
+        );
+      if (path.endsWith("/ticket-reference") && citationThread?.ticketContext)
+        value = {
+          id: "ticket-reference",
+          kind: "ticket",
+          ticketId: citationThread.ticketContext.id,
+          ticketKey: citationThread.ticketContext.ticketKey,
+          title: citationThread.ticketContext.title,
+          status: citationThread.ticketContext.status,
+        };
+      else if (options.stale) {
         status = 404;
         value = {
           error: { code: "SOURCE_UNAVAILABLE", message: "Source unavailable" },

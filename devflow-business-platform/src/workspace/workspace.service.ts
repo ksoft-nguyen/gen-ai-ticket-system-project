@@ -56,6 +56,10 @@ function needsRequesterInformation(analysis: Row): boolean {
     hasText(classification.missing_fields)
   );
 }
+const successful = (ticket: Row) =>
+  ["RESOLVED", "CLOSED"].includes(text(ticket.status));
+const terminal = (ticket: Row) =>
+  successful(ticket) || ticket.status === "REJECTED";
 const uid = () => randomUUID();
 const writeOps = new Set([
   "requestCreate",
@@ -575,10 +579,10 @@ export class WorkspaceService {
       ? this.store.transaction(actor.tenantId + ":" + projectId, work)
       : work(this.store);
   }
-  private page(items: Row[], query: Row): Row {
+  private page(items: Row[], query: Row, sortBy = "created_at"): Row {
     let result = [...items].sort(
       (a, b) =>
-        text(b.created_at).localeCompare(text(a.created_at)) ||
+        text(b[sortBy]).localeCompare(text(a[sortBy])) ||
         text(b.id).localeCompare(text(a.id)),
     );
     for (const key of [
@@ -652,6 +656,45 @@ export class WorkspaceService {
   }
   private base(c: Context): Row {
     return { id: uid(), tenant_id: c.actor.tenantId, project_id: c.projectId };
+  }
+  // Both paths run under the same project transaction as the final approval or execution.
+  private async finishTicket(
+    c: Context,
+    ticket: Row,
+    legacy = false,
+  ): Promise<void> {
+    if (terminal(ticket)) return;
+    const where = { ticket_id: ticket.id };
+    const instances = await c.db.find("instances", where);
+    if (instances.some((i) => i.status !== "COMPLETED")) return;
+    const actions = await c.db.find("request_actions", where);
+    const needsExecution =
+      !legacy &&
+      ["APPLICATION_ACCESS", "DEVICE_PROVISIONING"].includes(text(ticket.type));
+    const pending =
+      (needsExecution && !actions.length) ||
+      actions.some((a) => a.state !== "EXECUTED");
+    if (pending && !instances.length) return;
+    const status = pending ? "IN_PROGRESS" : legacy ? "CLOSED" : "RESOLVED";
+    const changed = await c.db.update(
+      "tickets",
+      { id: ticket.id, version: ticket.version },
+      {
+        status,
+        version: Number(ticket.version) + 1,
+        updated_at: new Date().toISOString(),
+      },
+    );
+    if (!changed.length)
+      fail("PRECONDITION_FAILED", "Ticket changed during completion", 412);
+    if (pending) return;
+    const details = {
+      status,
+      workflowId: instances[0]?.id ?? null,
+      actionIds: actions.map((a) => a.id),
+    };
+    await this.activity(c, ticket.id, "Ticket resolved", details);
+    await this.audit(c, "Ticket resolved", "ticket", ticket.id, details);
   }
   private async audit(
     c: Context,
@@ -780,13 +823,22 @@ export class WorkspaceService {
         "requestDecide",
         "requestExecute",
       ].includes(op)
-    )
-      return new RequestActions(db, actor, projectId, c.role).handle(
-        op,
-        p,
-        b,
-        c.headers,
-      );
+    ) {
+      if (op === "requestCreate" && terminal(await ticket()))
+        fail("TICKET_CLOSED", "Cannot add an action to a finished ticket");
+      const result = await new RequestActions(
+        db,
+        actor,
+        projectId,
+        c.role,
+      ).handle(op, p, b, c.headers);
+      if (op === "requestExecute" && result.state === "EXECUTED")
+        await this.finishTicket(
+          c,
+          await this.ticket(db, actor, text(result.ticket_id)),
+        );
+      return result;
+    }
     switch (op) {
       case "ticketDetail": {
         const t = await ticket();
@@ -828,9 +880,21 @@ export class WorkspaceService {
         );
       case "tickets": {
         const visible: Row[] = [];
-        for (const t of await scoped("tickets"))
-          if (await this.visibleTicket(db, actor, t)) visible.push(t);
-        return this.page(visible, q);
+        const history = q.status === "SUCCESSFUL";
+        const workflows = new Map<unknown, unknown>();
+        if (history)
+          for (const i of await scoped("instances"))
+            if (i.status === "COMPLETED") workflows.set(i.ticket_id, i.id);
+        for (const t of await scoped("tickets")) {
+          if (history && !successful(t)) continue;
+          if (await this.visibleTicket(db, actor, t))
+            visible.push(
+              history ? { ...t, workflow_id: workflows.get(t.id) ?? null } : t,
+            );
+        }
+        return history
+          ? this.page(visible, { ...q, status: undefined }, "updated_at")
+          : this.page(visible, q);
       }
       case "dashboard": {
         const ts: Row[] = [];
@@ -1137,6 +1201,8 @@ export class WorkspaceService {
       }
       case "start": {
         const t = await ticket();
+        if (terminal(t))
+          fail("TICKET_CLOSED", "Cannot start a finished ticket");
         if ((await db.find("instances", { ticket_id: t.id })).length)
           fail("WORKFLOW_EXISTS", "A workflow already exists for this ticket");
         const binding = await this.one(db, "bindings", {
@@ -1923,7 +1989,8 @@ export class WorkspaceService {
   }
   private capabilities(c: Context, ticket?: Row): Row {
     const canEdit =
-      c.role !== "APPROVER" || ticket?.requester_id === c.actor.userId;
+      (!ticket || !terminal(ticket)) &&
+      (c.role !== "APPROVER" || ticket?.requester_id === c.actor.userId);
     return {
       canReview: ["APPROVER", "ADMIN"].includes(c.role),
       canStartWorkflow: canEdit,
@@ -2653,16 +2720,10 @@ export class WorkspaceService {
             { id: i.id },
             { status: "COMPLETED", version: Number(i.version) + 1 },
           );
-          await db.update(
-            "tickets",
-            { id: t.id },
-            {
-              status:
-                r.checklist_version_id === "legacy-quality-v1"
-                  ? "CLOSED"
-                  : "RESOLVED",
-              version: Number(t.version) + 1,
-            },
+          await this.finishTicket(
+            c,
+            t,
+            r.checklist_version_id === "legacy-quality-v1",
           );
         }
       } else {

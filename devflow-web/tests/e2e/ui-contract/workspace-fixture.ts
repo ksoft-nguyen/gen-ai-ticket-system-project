@@ -175,11 +175,52 @@ export async function workspaceFixture(
         id: "created-ticket",
         ticketKey: "PAY-3001",
       };
-    } else if (path.endsWith("/tickets") && method === "GET")
+    } else if (
+      /^\/tickets\/[^/]+\/workflow-instances$/.test(path) &&
+      method === "POST"
+    )
+      value = { id: "copilot-instance" };
+    else if (path === "/workflow-instances/copilot-instance")
+      value = {
+        id: "copilot-instance",
+        ticketId: "copilot-created-ticket",
+        ticketKey: "INC-3001",
+        ticketTitle: "Payment API UAT deployment failure",
+        templateLabel: "Payment API incident workflow · v1",
+        currentStepId: "copilot-step-triage",
+        status: "RUNNING",
+        steps: [
+          {
+            id: "copilot-step-triage",
+            state: "READY",
+            node: { name: "Review payment API evidence", kind: "ai" },
+            attempts: [],
+          },
+          {
+            id: "copilot-step-approval",
+            state: "PENDING",
+            node: { name: "Reviewer decision", kind: "review" },
+            attempts: [],
+          },
+        ],
+      };
+    else if (path.endsWith("/tickets") && method === "GET")
       value = envelope(path.includes("project-city") ? [] : [ticket]);
-    else if (path.includes("/projects/") && path.includes("/tickets/"))
-      value = { ...ticket, id: path.split("/").at(-1) };
-    else if (path.endsWith("/teams"))
+    else if (path.includes("/projects/") && path.includes("/tickets/")) {
+      const id = path.split("/").at(-1);
+      value = {
+        ...ticket,
+        id,
+        ...(id === "copilot-created-ticket"
+          ? {
+              ticketKey: "INC-3001",
+              title: "Payment API UAT deployment failure",
+              status: "OPEN",
+              workflow: null,
+            }
+          : {}),
+      };
+    } else if (path.endsWith("/teams"))
       value = envelope([
         {
           id: "team-1",

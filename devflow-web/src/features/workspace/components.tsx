@@ -10,7 +10,9 @@ export function Badge({
   const status = String(children);
   const tone =
     color ??
-    (/Approved|Published|Resolved|Completed|Succeeded|Executed/i.test(status)
+    (/Approved|Published|Resolved|Closed|Completed|Succeeded|Executed/i.test(
+      status,
+    )
       ? "green"
       : /Rejected|Failed|Blocked/i.test(status)
         ? "red"

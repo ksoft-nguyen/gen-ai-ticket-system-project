@@ -16,6 +16,7 @@ export function detailStatus(value: unknown): string {
         RUNNING: "Running",
         OPEN: "Open",
         RESOLVED: "Resolved",
+        CLOSED: "Closed",
         REJECTED: "Rejected",
       } as Record<string, string>
     )[status] ?? status.replaceAll("_", " ")
